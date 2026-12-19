@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""src/ 를 묶어 index.html 을 만든다. 과목 내용은 courses/*.js 로 따로 둔다."""
+import pathlib, re
+R = pathlib.Path(__file__).parent
+src = R / 'src'
+t = (src / 'index.tpl.html').read_text()
+t = t.replace('/*CSS*/', (src / 'style.css').read_text())
+t = t.replace('/*JS_CORE*/', (src / 'core.js').read_text() + '\n' + (src / 'labs.js').read_text() + '\n' + (src / 'games.js').read_text())
+order = ['m1', 'm2', 'm3', 'c1', 'c2', 'al', 'ca', 'pr', 'c2b']
+cs = [c for c in order if (R / 'courses' / f'{c}.js').exists()]
+t = t.replace('<!--COURSES-->', '\n'.join(f'<script src="courses/{c}.js"></script>' for c in cs))
+t = t.replace('/*JS_APP*/', (src / 'app.js').read_text())
+(R / 'index.html').write_text(t)
+print('index.html', len(t.encode()) // 1024, 'KB, 과목:', cs)

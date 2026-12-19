@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>수학 노선도</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --paper:#f6f4ee; --ink:#1d2230; --mute:#646a7a; --rule:#d9d5ca; --white:#fff;
+  --sign:#20263a; --hl:#ffd84d; --red:#e2483d; --blue:#2f6fdb; --green:#3aa655; --orange:#f08a1c;
+  --line:#3aa655;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Pretendard,'Pretendard Variable','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;font-size:16px}
+button{font-family:inherit;cursor:pointer;color:inherit}
+input,select{font-family:inherit}
+a{color:inherit}
+.hide{display:none!important}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.86em;line-height:1.05;margin:0 .12em}
+.fr>i{font-style:normal;padding:0 .15em}
+.fr>i:first-child{border-bottom:.09em solid currentColor}
+
+/* 상단 안내판 */
+.bar{display:flex;align-items:center;gap:16px;padding:12px 28px;background:var(--sign);color:#fff;position:sticky;top:0;z-index:20}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.5px;background:none;border:none;color:#fff;padding:0}
+.logo i{display:inline-block;width:26px;height:26px;border-radius:50%;border:5px solid #fff}
+.search{flex:1;max-width:520px;position:relative}
+.search input{width:100%;border:none;border-radius:999px;padding:11px 18px 11px 40px;font-size:16px;background:#fff;color:var(--ink);outline:none}
+.search::before{content:'⌕';position:absolute;left:16px;top:50%;transform:translateY(-52%);color:var(--mute);font-size:18px}
+.results{position:absolute;left:0;right:0;top:48px;background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 10px 30px #0003;overflow:hidden;max-height:60vh;overflow-y:auto}
+.results button{display:flex;gap:10px;align-items:center;width:100%;border:none;background:none;text-align:left;padding:11px 16px;font-size:15px;border-bottom:1px solid #eee}
+.results button:hover,.results button.sel{background:var(--paper)}
+.results small{color:var(--mute)}
+.results .empty{padding:14px 16px;color:var(--mute)}
+.chips{display:flex;gap:6px;margin-left:auto}
+.chip{border:2px solid #ffffff40;border-radius:999px;padding:7px 14px;font-size:15px;color:#fff;background:none;min-height:40px}
+.chip.on{background:#fff;color:var(--sign);border-color:#fff;font-weight:700}
+.ldot{display:inline-block;width:14px;height:14px;border-radius:50%;border:4px solid;background:#fff;flex:none}
+
+/* 홈 */
+.home{padding:18px 28px 28px;max-width:1500px;margin:0 auto}
+.hrow{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:6px;flex-wrap:wrap}
+.hrow h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-1px}
+.hrow p{margin:4px 0 0;color:var(--mute);font-size:16px}
+.legend{display:flex;gap:14px;font-size:14px;color:var(--mute);align-items:center;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;font-size:12px;font-weight:800;color:#fff;flex:none}
+.b-k{background:#1d2230}.b-s{background:#2f6fdb}.b-x{background:#f08a1c}.b-g{background:#e2483d}
+.mapbox{background:#fff;border:1px solid var(--rule);border-radius:18px;padding:8px 6px 4px;margin-top:10px;overflow-x:auto}
+#map{display:block;min-width:900px}
+#map .st{cursor:pointer}
+#map .st:hover circle,#map .st:hover rect{stroke-width:6}
+#map text{font-family:inherit}
+.below{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-top:16px}
+.panel{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:14px 18px}
+.panel h3{margin:0 0 10px;font-size:17px}
+.apps{display:flex;gap:10px;flex-wrap:wrap}
+.app{display:flex;align-items:center;gap:10px;border:1.5px solid var(--rule);border-radius:12px;padding:10px 14px;font-size:15px;background:var(--paper);text-decoration:none;min-height:48px}
+.app:hover{border-color:var(--ink)}
+.app b{display:block;font-size:15px}.app small{color:var(--mute);font-size:13px}
+.app .dot{width:12px;height:12px;border-radius:50%}
+.recent{display:flex;gap:8px;flex-wrap:wrap}
+.stn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:7px 14px 7px 8px;font-size:15px;background:var(--paper);border:1.5px solid var(--rule);min-height:40px}
+.stn:hover{border-color:var(--ink)}
+.muted{color:var(--mute);font-size:15px}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-size:16px;z-index:99;box-shadow:0 8px 20px #0003}
+
+/* 개념 화면 */
+.concept{padding:16px 28px 26px;max-width:1500px;margin:0 auto}
+.sign{display:flex;align-items:stretch;border-radius:14px;overflow:hidden;border:1px solid var(--rule);background:#fff}
+.sign .line{background:var(--line);color:#fff;font-weight:800;font-size:18px;padding:14px 18px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.sign .line i{width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 9px var(--line)}
+.sign .name{flex:1;padding:10px 20px;min-width:0}
+.sign .name small{color:var(--mute);font-size:14px}
+.sign .name b{display:block;font-size:26px;letter-spacing:-.6px}
+.sign .nav{display:flex;align-items:center;gap:8px;padding:0 14px}
+.navbtn{border:1.5px solid var(--rule);background:var(--paper);border-radius:10px;padding:8px 12px;font-size:14px;min-height:40px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navbtn:hover{border-color:var(--ink)}
+.navbtn:disabled{opacity:.35;cursor:default}
+.track{display:flex;align-items:center;margin:14px 40px 34px}
+.track .seg{height:6px;background:var(--line);flex:1}
+.track .seg.later{opacity:.3}
+.track .st{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--line);flex:none;position:relative;padding:0}
+.track .st.done{background:var(--line)}
+.track .st.now{width:28px;height:28px;border-width:6px;box-shadow:0 0 0 5px color-mix(in srgb,var(--line) 25%,transparent)}
+.track .st span{position:absolute;top:24px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:var(--mute)}
+.track .st.now span{top:32px;color:var(--ink);font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(380px,470px) 1fr;gap:18px}
+.box{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:14px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tab{border:none;background:var(--paper);border-radius:999px;padding:8px 14px;font-size:15px;color:var(--mute);display:flex;align-items:center;gap:6px;min-height:40px}
+.tab.on{background:var(--ink);color:#fff;font-weight:700}
+.tab.ph{display:none}
+
+/* 카드 */
+.card{aspect-ratio:1/1;border-radius:14px;position:relative;overflow:hidden;background:#eef3fc;user-select:none}
+.card .no{position:absolute;top:16px;left:20px;font-weight:800;font-size:15px;color:var(--line)}
+.card h2{position:absolute;left:24px;right:24px;top:44px;margin:0;font-size:29px;line-height:1.28;letter-spacing:-1px;font-weight:800}
+.card h2 em{font-style:normal;background:linear-gradient(transparent 58%,var(--hl) 58%)}
+.card .fig{position:absolute;left:14px;right:14px;top:128px;bottom:96px;display:flex;align-items:center;justify-content:center}
+.card .fig svg{width:100%;height:100%}
+.card p{position:absolute;left:24px;right:24px;bottom:20px;margin:0;font-size:17px;line-height:1.5;color:#353c4d;min-height:52px;display:flex;align-items:flex-end}
+.card .big{font-size:42px;font-weight:800;letter-spacing:-1px;text-align:center;line-height:1.35}
+.card .big.m{font-size:31px}.card .big.s{font-size:23px;line-height:1.5}
+.card .big small{display:block;font-size:20px;color:var(--mute);font-weight:600;letter-spacing:0}
+.card .tapL,.card .tapR{position:absolute;top:0;bottom:0;width:30%;background:none;border:none;z-index:2}
+.card .tapL{left:0}.card .tapR{right:0}
+.cardnav{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px}
+.cardnav button{border:1.5px solid var(--ink);background:#fff;border-radius:12px;min-width:80px;min-height:44px;font-size:15px;font-weight:700}
+.cardnav button.main{background:var(--ink);color:#fff}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--rule)}.dots i.on{background:var(--line);width:22px;border-radius:4px}
+
+/* 쉬운 설명 */
+.easy{font-size:17px;line-height:1.6}
+.easy em{font-style:normal;background:linear-gradient(transparent 60%,var(--hl) 60%)}
+.easy .one{font-size:21px;font-weight:800;letter-spacing:-.4px;background:var(--paper);border-left:6px solid var(--line);padding:12px 16px;border-radius:8px;margin-bottom:14px;line-height:1.45}
+.easy h4{margin:14px 0 6px;font-size:15px;color:var(--mute);letter-spacing:.5px}
+.easy ul{margin:0;padding-left:20px}
+.easy li{margin:3px 0}
+.easy .miss li::marker{content:'✕  ';color:var(--red);font-weight:800}
+.chk{display:flex;flex-direction:column;gap:8px}
+.chkq{display:flex;align-items:center;gap:10px;background:var(--paper);border-radius:10px;padding:8px 12px}
+.chkq b{flex:1;font-weight:600}
+.chkq button{border:1.5px solid var(--rule);background:#fff;border-radius:8px;padding:6px 12px;font-size:14px;min-height:36px;white-space:nowrap}
+.chkq .ans{font-weight:800;color:var(--blue)}
+
+/* 실험대 */
+.lab{display:flex;flex-direction:column;gap:12px}
+.labhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.labhead h3{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
+.labhead .eq{font-size:26px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.labbody{display:grid;grid-template-columns:1fr 250px;gap:14px;align-items:start}
+.stage{width:100%;border-radius:12px;background:#fbfbf8;border:1px solid var(--rule);overflow:hidden}
+.stage svg{display:block;width:100%;height:auto}
+.ctrl{display:flex;flex-direction:column;gap:12px}
+.ctrl label{font-size:15px;display:flex;justify-content:space-between;font-weight:700}
+.ctrl input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:2px 0 0}
+.ctrl input[type=number]{width:100%;font-size:18px;padding:8px 10px;border:1.5px solid var(--rule);border-radius:10px}
+.ctrl .btns{display:flex;gap:6px;flex-wrap:wrap}
+.ctrl .btns button,.lbtn{border:1.5px solid var(--ink);background:#fff;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:700;min-height:42px}
+.ctrl .btns button.on{background:var(--ink);color:#fff}
+.lbtn:disabled{opacity:.35;cursor:default}
+.note{background:var(--paper);border-radius:12px;padding:10px 12px;font-size:15.5px;line-height:1.55}
+.note b{color:var(--blue)}
+.note .r{color:var(--red);font-weight:800}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.act{border:1.5px solid var(--ink);background:#fff;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:700;display:flex;gap:8px;align-items:center;text-decoration:none;min-height:46px}
+.act.main{background:var(--ink);color:#fff}
+.transfer{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--mute);flex-wrap:wrap}
+.xfer{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:999px;padding:6px 14px 6px 8px;color:var(--ink);font-weight:700;background:#fff;font-size:14.5px;min-height:40px}
+.xfer.soon{border-style:dashed;color:var(--mute);border-color:#b8bcc6;font-weight:600}
+
+/* 게임 */
+.game{display:flex;flex-direction:column;gap:12px;min-height:420px}
+.ghead{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:16px}
+.gbar{height:8px;border-radius:4px;background:var(--paper);overflow:hidden}
+.gbar i{display:block;height:100%;background:var(--line);transition:width .3s}
+.gq{font-size:25px;font-weight:800;letter-spacing:-.5px;line-height:1.4;text-align:center;padding:18px 8px;min-height:110px;display:flex;align-items:center;justify-content:center}
+.gch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gch button{border:2px solid var(--rule);background:#fff;border-radius:14px;font-size:21px;font-weight:700;min-height:66px;padding:8px}
+.gch button:hover{border-color:var(--ink)}
+.gch button.ok{background:#e7f6ea;border-color:var(--green)}
+.gch button.no{background:#fdecea;border-color:var(--red)}
+.gch button kbd{font-family:inherit;font-size:12px;color:var(--mute);margin-right:6px}
+.gend{text-align:center;padding:20px 0}
+.gend .score{font-size:64px;font-weight:800;letter-spacing:-2px}
+.gend .stars{font-size:40px;letter-spacing:6px;color:var(--hl);-webkit-text-stroke:1px #c9a300}
+.gstart{text-align:center;padding:30px 10px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.gstart h3{font-size:24px;margin:0}
+.combo{color:var(--orange)}
+
+/* 크게 보기 */
+.present{position:fixed;inset:0;background:#141824;z-index:50;display:flex;align-items:center;justify-content:center}
+.present .card{height:min(92vh,92vw);width:min(92vh,92vw);aspect-ratio:auto}
+.present .card h2{font-size:4.6vh;top:7vh;left:5vh;right:5vh}
+.present .card .no{font-size:2.2vh;top:3vh;left:5vh}
+.present .card .fig{top:21vh;bottom:16vh}
+.present .card p{font-size:2.9vh;bottom:3.5vh;left:5vh;right:5vh}
+.present .card .big{font-size:7vh}
+.present .card .big.m{font-size:31px}.card .big.s{font-size:23px;line-height:1.5}
+.card .big small{font-size:3vh}
+.present .pclose{position:fixed;top:16px;right:20px;background:#fff2;color:#fff;border:none;border-radius:10px;padding:10px 16px;font-size:16px}
+.present .phint{position:fixed;bottom:14px;left:0;right:0;text-align:center;color:#ffffff80;font-size:14px}
+
+/* 인쇄 */
+.printsheet{display:none}
+@media print{
+  body{background:#fff}
+  body>*:not(.printsheet){display:none!important}
+  .printsheet{display:block;font-size:13pt;line-height:1.6;color:#000}
+  .printsheet h1{font-size:20pt;margin:0 0 4pt}
+  .printsheet .meta{color:#555;margin-bottom:10pt;font-size:11pt}
+  .printsheet .one{border:1.5pt solid #000;padding:8pt 12pt;font-weight:700;margin:8pt 0}
+  .printsheet .q{margin:10pt 0 46pt}
+  .printsheet .ans{margin-top:30pt;border-top:1pt dashed #999;padding-top:6pt;font-size:10pt;color:#555}
+  @page{size:A4;margin:16mm}
+}
+
+/* 폰 */
+@media (max-width:900px){
+  .bar{padding:10px 14px;gap:10px;flex-wrap:wrap}
+  .logo{font-size:19px}
+  .search{order:3;flex-basis:100%;max-width:none}
+  .chips .chip{padding:6px 10px;font-size:14px}
+  .home,.concept{padding:12px 12px 24px}
+  .below{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr}
+  .sign .name b{font-size:21px}
+  .sign .nav{display:none}
+  .sign .line{padding:10px 12px;font-size:16px}
+  .track{margin:12px 16px 30px}
+  .track .st span{display:none}
+  .track .st.now span{display:block;font-size:12px}
+  .labbody{grid-template-columns:1fr}
+  .tab.ph{display:flex}
+  .grid.ph-card .labbox,.grid.ph-lab .cardbox{display:none}
+  .card h2{font-size:24px}
+  .card .big{font-size:32px}.card .big.m{font-size:24px}.card .big.s{font-size:18px}
+  .gq{font-size:21px}
+}
+
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:40px;font-size:18px">불러오는 중…</p></div>
+<noscript><p style="padding:40px">이 앱은 자바스크립트가 필요해요.</p></noscript>
+<script>
+/* 수학 노선도 — 공통 도구, 노선 목록, 그림(카드용) */
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const LS = { get(k, d) { try { const v = localStorage.getItem('mr_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('mr_' + k, JSON.stringify(v)); } catch (e) {} } };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+/* 음수는 진짜 빼기표(−) */
+const N = v => { if (typeof v !== 'number') return v; const r = Math.round(v * 1000) / 1000; return r < 0 ? '−' + Math.abs(r) : String(r); };
+const P = v => v < 0 ? '(' + N(v) + ')' : N(v);           // 괄호 친 수
+const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+const sup = n => String(n).split('').map(c => SUP[c]).join('');
+const frac = (a, b) => `<span class="fr"><i>${a}</i><i>${b}</i></span>`;
+/* 분수 a/b를 약분해서 보여줌 */
+function fracN(a, b) { if (b < 0) { a = -a; b = -b; } const g = gcd(a, b) || 1; a /= g; b /= g; if (b === 1) return N(a); return (a < 0 ? '−' : '') + frac(Math.abs(a), b); }
+/* π 계수: (a/b)π */
+function piStr(a, b) { const g = gcd(a, b) || 1; a /= g; b /= g; if (a === 0) return '0'; if (b === 1) return (a === 1 ? '' : a) + 'π'; return frac(a, b) + 'π'; }
+/* 데이터 글 꾸미기: *강조*, {a|b} 분수, ^2 위첨자 */
+function md(s) {
+  return String(s == null ? '' : s)
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/\{([^{}|]+)\|([^{}|]+)\}/g, (m, a, b) => frac(a, b))
+    .replace(/\^(\d+)/g, (m, d) => sup(d));
+}
+/* 소인수분해 */
+function factorize(n) { const f = []; let m = n; for (let p = 2; p * p <= m; p++) { while (m % p === 0) { f.push(p); m /= p; } } if (m > 1) f.push(m); return f; }
+function factorMap(n) { const o = {}; factorize(n).forEach(p => o[p] = (o[p] || 0) + 1); return o; }
+function factorStr(n) { const o = factorMap(n); return Object.keys(o).map(p => p + (o[p] > 1 ? sup(o[p]) : '')).join(' × '); }
+const isPrime = n => n > 1 && factorize(n).length === 1;
+
+/* ---------- 노선 목록(모든 과목) ---------- */
+const LINES = [
+  { id: 'm1', name: '중1', color: '#3aa655', band: 'mid', st: ['소인수분해', '정수와 유리수', '문자와 식', '일차방정식', '좌표평면과 그래프', '기본 도형', '작도와 합동', '평면도형', '입체도형', '자료의 정리'] },
+  { id: 'm2', name: '중2', color: '#00a3a3', band: 'mid', st: ['유리수와 순환소수', '식의 계산', '일차부등식', '연립방정식', '일차함수', '삼각형·사각형의 성질', '닮음', '피타고라스 정리', '확률'] },
+  { id: 'm3', name: '중3', color: '#2f6fdb', band: 'mid', st: ['제곱근과 실수', '곱셈공식·인수분해', '이차방정식', '이차함수', '삼각비', '원의 성질', '대푯값과 산포도', '상관관계'] },
+  { id: 'c1', name: '공통수학1', color: '#f08a1c', band: 'com', st: ['다항식의 연산', '나머지정리', '인수분해', '복소수', '이차방정식과 이차함수', '여러 가지 방정식·부등식', '경우의 수', '순열과 조합', '행렬'] },
+  { id: 'c2', name: '공통수학2', color: '#e2483d', band: 'com', st: ['평면좌표', '직선의 방정식', '원의 방정식', '도형의 이동', '집합', '명제', '함수', '유리함수', '무리함수'] },
+  { id: 'al', name: '대수', color: '#8b55c9', band: 'sel', st: ['지수', '로그', '지수·로그함수', '삼각함수', '삼각함수 그래프', '사인·코사인법칙', '등차·등비수열', '수열의 합', '수학적 귀납법'] },
+  { id: 'ca', name: '미적분Ⅰ', color: '#9a6a3a', band: 'sel', st: ['함수의 극한', '연속', '미분계수', '도함수', '도함수의 활용', '부정적분', '정적분', '정적분의 활용'] },
+  { id: 'pr', name: '확률과 통계', color: '#e04d93', band: 'sel', st: ['중복순열', '같은 것이 있는 순열', '중복조합', '이항정리', '확률의 뜻', '조건부확률', '확률분포', '정규분포', '통계적 추정'] },
+  { id: 'c2b', name: '미적분Ⅱ · 기하', color: '#4b5a6e', band: 'sel', st: ['수열의 극한', '여러 가지 미분법', '여러 가지 적분법', '이차곡선', '공간좌표', '벡터'] },
+];
+/* 환승(학년을 넘어 이어지는 단원) [노선, 역번호, 노선, 역번호] */
+const XFER = [['m1', 4, 'm2', 4], ['m2', 4, 'm3', 3], ['m3', 3, 'c1', 4], ['m2', 7, 'm3', 4], ['m1', 7, 'm3', 5], ['c1', 7, 'pr', 0], ['c2', 6, 'al', 2], ['m2', 8, 'pr', 4], ['m1', 9, 'm3', 6]];
+const APPS = [
+  { name: '수학 그림', sub: '그래프·도형을 시험지 그림으로', url: 'https://hongjongtt-sys.github.io/math-figure/', c: '#e07b2a' },
+  { name: '프린트 슬라이드', sub: '학습지 PDF를 문항별 화면으로', url: 'https://hongjongtt-sys.github.io/class_slides/', c: '#7a2e3b' },
+  { name: '확통 방탈출', sub: 'LAPLACE 연구소', url: 'https://hongjongtt-sys.github.io/laplace-escape/', c: '#0a9fb0' },
+];
+
+/* 과목 데이터 저장소: courses/*.js 가 MATH.add(...)로 넣음 */
+const MATH = window.MATH = { courses: {}, add(c) { this.courses[c.id] = c; } };
+
+/* ---------- SVG 좌표평면 도우미 ---------- */
+function Plane(W, H, xr, yr, pad = 0) {
+  const sx = (W - 2 * pad) / (xr[1] - xr[0]), sy = (H - 2 * pad) / (yr[1] - yr[0]);
+  const X = x => pad + (x - xr[0]) * sx, Y = y => H - pad - (y - yr[0]) * sy;
+  return {
+    W, H, X, Y, sx, sy, xr, yr,
+    grid(step = 1, col = '#e9e6dc') { let s = ''; for (let x = Math.ceil(xr[0] / step) * step; x <= xr[1]; x += step) s += `<line x1="${X(x)}" y1="0" x2="${X(x)}" y2="${H}" stroke="${col}"/>`; for (let y = Math.ceil(yr[0] / step) * step; y <= yr[1]; y += step) s += `<line x1="0" y1="${Y(y)}" x2="${W}" y2="${Y(y)}" stroke="${col}"/>`; return s; },
+    axes(ticks = true, fs = 13) {
+      let s = `<line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="#6b7080" stroke-width="1.6"/><line x1="${X(0)}" y1="0" x2="${X(0)}" y2="${H}" stroke="#6b7080" stroke-width="1.6"/>`;
+      s += `<text x="${W - 12}" y="${Y(0) - 8}" font-size="${fs + 2}" fill="#6b7080" font-style="italic">x</text><text x="${X(0) + 8}" y="16" font-size="${fs + 2}" fill="#6b7080" font-style="italic">y</text>`;
+      if (ticks) { const st = (xr[1] - xr[0]) > 24 ? 5 : (xr[1] - xr[0]) > 14 ? 2 : 1; for (let x = Math.ceil(xr[0]); x <= xr[1]; x++) if (x && x % st === 0) s += `<text x="${X(x)}" y="${Y(0) + fs + 4}" font-size="${fs}" fill="#8a8f9c" text-anchor="middle">${N(x)}</text>`;
+        for (let y = Math.ceil(yr[0]); y <= yr[1]; y++) if (y && y % st === 0) s += `<text x="${X(0) - 6}" y="${Y(y) + 4}" font-size="${fs}" fill="#8a8f9c" text-anchor="end">${N(y)}</text>`;
+        s += `<text x="${X(0) - 5}" y="${Y(0) + fs + 3}" font-size="${fs}" fill="#8a8f9c" text-anchor="end">O</text>`; }
+      return s;
+    },
+    path(f, a = xr[0], b = xr[1], n = 400) { let d = '', on = false; for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, y = f(x); if (!isFinite(y) || y > yr[1] + 50 || y < yr[0] - 50) { on = false; continue; } d += (on ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(y).toFixed(1); on = true; } return d; },
+  };
+}
+const svgWrap = (W, H, inner, extra = '') => `<svg viewBox="0 0 ${W} ${H}" ${extra} xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+const T = (x, y, t, o = {}) => `<text x="${x}" y="${y}" font-size="${o.fs || 16}" fill="${o.c || '#1d2230'}" text-anchor="${o.a || 'middle'}" font-weight="${o.w || 600}"${o.it ? ' font-style="italic"' : ''}>${t}</text>`;
+const arrowDef = (id, c) => `<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`;
+
+/* ---------- 카드 그림 ---------- */
+function figure(f, line) {
+  if (!f) return '';
+  if (f.big) { const n = f.big.replace(/<[^>]+>|\{|\}|\*/g, '').length; return `<div class="big ${n > 26 ? 's' : n > 15 ? 'm' : ''}">${md(f.big)}${f.sub ? `<small>${md(f.sub)}</small>` : ''}</div>`; }
+  if (0) return `<div class="big">${md(f.big)}${f.sub ? `<small>${md(f.sub)}</small>` : ''}</div>`;
+  if (f.svg) return svgWrap(400, 220, f.svg);
+  if (f.tree) return treeSVG(f.tree, 400, 220);
+  if (f.sieve) return sieveSVG(f.sieve);
+  if (f.nl) return nlSVG(f.nl);
+  if (f.fn || f.pts) return fnSVG(f);
+  if (f.tbl) return tblHTML(f.tbl);
+  return '';
+}
+function fnSVG(f) {
+  const W = 400, H = 220, p = Plane(W, H, f.x || [-6, 6], f.y || [-3.3, 3.3]);
+  let s = (f.grid !== 0 ? p.grid() : '') + p.axes(true, 11);
+  (f.fn || []).forEach(g => { const fn = new Function('x', 'return ' + g.e); s += `<path d="${p.path(fn, g.dom ? g.dom[0] : undefined, g.dom ? g.dom[1] : undefined)}" fill="none" stroke="${g.c || '#2f6fdb'}" stroke-width="${g.w || 4}" ${g.d ? 'stroke-dasharray="6 6"' : ''} stroke-linecap="round"/>`; if (g.lab) s += T(p.X(g.lab[0]), p.Y(g.lab[1]), g.lab[2], { c: g.c || '#2f6fdb', fs: 15, w: 800 }); });
+  (f.pts || []).forEach(q => { s += `<circle cx="${p.X(q[0])}" cy="${p.Y(q[1])}" r="6" fill="${q[3] || '#e2483d'}"/>`; if (q[2]) s += T(p.X(q[0]) + (q[4] || 10), p.Y(q[1]) - 10, q[2], { a: 'start', fs: 15, w: 800, c: q[3] || '#e2483d' }); });
+  return svgWrap(W, H, s);
+}
+function nlSVG(o) {
+  const W = 400, H = 150, a = o.min ?? -5, b = o.max ?? 5, X = v => 24 + (v - a) * (W - 48) / (b - a), y = 96;
+  let s = `<defs>${arrowDef('nla', '#1d2230')}${arrowDef('nlr', '#e2483d')}${arrowDef('nlb', '#2f6fdb')}</defs><line x1="10" y1="${y}" x2="${W - 8}" y2="${y}" stroke="#1d2230" stroke-width="2.5" marker-end="url(#nla)"/>`;
+  const step = (b - a) > 16 ? 2 : 1;
+  for (let v = a; v <= b; v++) { s += `<line x1="${X(v)}" y1="${y - 6}" x2="${X(v)}" y2="${y + 6}" stroke="#1d2230" stroke-width="${v ? 1.5 : 3}"/>`; if (v % step === 0) s += T(X(v), y + 26, N(v), { fs: 14, w: v ? 500 : 800, c: v ? '#646a7a' : '#1d2230' }); }
+  (o.arrows || []).forEach((q, i) => { const c = q[2] || '#2f6fdb', yy = y - 16 - i * 26; s += `<path d="M${X(q[0])} ${yy} L${X(q[1])} ${yy}" stroke="${c}" stroke-width="4" marker-end="url(#${c === '#e2483d' ? 'nlr' : 'nlb'})"/>`; if (q[3]) s += T((X(q[0]) + X(q[1])) / 2, yy - 8, q[3], { fs: 14, c, w: 800 }); });
+  (o.pts || []).forEach(q => { s += `<circle cx="${X(q[0])}" cy="${y}" r="7" fill="${q[2] || '#e2483d'}"/>`; if (q[1]) s += T(X(q[0]), y - 16, q[1], { fs: 15, w: 800, c: q[2] || '#e2483d' }); });
+  (o.brace || []).forEach(q => { const c = q[3] || '#f08a1c'; s += `<path d="M${X(q[0])} ${y + 38} q0 8 8 8 L${X(q[1]) - 8} ${y + 46} q8 0 8 -8" fill="none" stroke="${c}" stroke-width="2.5"/>`; s += T((X(q[0]) + X(q[1])) / 2, y + 66 > H ? H - 2 : y + 52, '', {}); if (q[2]) s += T((X(q[0]) + X(q[1])) / 2, y - 20, q[2], { fs: 15, w: 800, c }); });
+  return svgWrap(W, H, s);
+}
+function treeSVG(n, W = 400, H = 220, big = false) {
+  const levels = []; let m = n; while (!isPrime(m) && m > 1) { const p = factorize(m)[0]; levels.push([m, p, m / p]); m = m / p; }
+  const dy = Math.min(big ? 70 : 52, (H - 40) / (levels.length + 1)), fs = big ? 22 : 17, r = big ? 20 : 16;
+  let s = '', x = big ? W * 0.35 : W * 0.38, y = 26;
+  if (!levels.length) return svgWrap(W, H, `<circle cx="${W / 2}" cy="${H / 2}" r="${r + 6}" fill="#fdecea" stroke="#e2483d" stroke-width="3"/>` + T(W / 2, H / 2 + 6, n, { fs: fs + 4, w: 800, c: '#e2483d' }));
+  s += T(x, y + 6, n, { fs: fs + 2, w: 800 });
+  const step = big ? 46 : 34;
+  levels.forEach(([v, p, q], i) => {
+    const y1 = y + dy, lx = x - step, rx = x + step;
+    s += `<line x1="${x}" y1="${y + 12}" x2="${lx}" y2="${y1 - r}" stroke="#9aa0ad" stroke-width="2"/><line x1="${x}" y1="${y + 12}" x2="${rx}" y2="${y1 - r + 6}" stroke="#9aa0ad" stroke-width="2"/>`;
+    s += `<circle cx="${lx}" cy="${y1 - 5}" r="${r}" fill="#fdecea" stroke="#e2483d" stroke-width="2.5"/>` + T(lx, y1 + 1, p, { fs, w: 800, c: '#e2483d' });
+    if (isPrime(q)) s += `<circle cx="${rx}" cy="${y1 - 5}" r="${r}" fill="#fdecea" stroke="#e2483d" stroke-width="2.5"/>` + T(rx, y1 + 1, q, { fs, w: 800, c: '#e2483d' });
+    else s += T(rx, y1 + 1, q, { fs: fs + 1, w: 800 });
+    x = rx; y = y1;
+  });
+  return svgWrap(W, H, s);
+}
+function sieveSVG(n) {
+  const cols = 10, rows = Math.ceil(n / cols), W = 400, H = 220, cw = Math.min(38, (W - 20) / cols), ch = Math.min(38, (H - 10) / rows), ox = (W - cw * cols) / 2, oy = (H - ch * rows) / 2;
+  let s = '';
+  for (let i = 1; i <= n; i++) { const c = (i - 1) % cols, r = Math.floor((i - 1) / cols), pr = isPrime(i); s += `<rect x="${ox + c * cw + 2}" y="${oy + r * ch + 2}" width="${cw - 4}" height="${ch - 4}" rx="6" fill="${pr ? '#fdecea' : i === 1 ? '#eee' : '#fff'}" stroke="${pr ? '#e2483d' : '#d9d5ca'}" stroke-width="${pr ? 2.5 : 1}"/>` + T(ox + c * cw + cw / 2, oy + r * ch + ch / 2 + 5, i, { fs: 14, c: pr ? '#e2483d' : '#9aa0ad', w: pr ? 800 : 500 }); }
+  return svgWrap(W, H, s);
+}
+function tblHTML(t) {
+  return `<table style="border-collapse:collapse;font-size:17px;background:#fff;border-radius:8px;overflow:hidden">${t.map((r, i) => `<tr>${r.map(c => `<${i ? 'td' : 'th'} style="border:1.5px solid #c9c5ba;padding:6px 12px;text-align:center;${i ? '' : 'background:#f0ede4'}">${md(c)}</${i ? 'td' : 'th'}>`).join('')}</tr>`).join('')}</table>`;
+}
+
+/* 실험대 틀 — 개념 데이터의 lab:{t:'이름', ...} 로 고름 */
+'use strict';
+const sl = (id, label, min, max, step, val, col) => `<div><label><span style="color:${col || 'inherit'}">${label}</span><span data-v="${id}"></span></label><input type="range" data-k="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+const btns = (id, list, on) => `<div class="btns" data-g="${id}">${list.map(([v, t]) => `<button data-b="${v}" class="${v == on ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+/* 실험대 화면 틀: 무대(svg) + 오른쪽 조절판 */
+function labFrame(root, ctrlHTML, update, opt = {}) {
+  root.innerHTML = `<div class="labbody"><div class="stage"></div><div class="ctrl">${ctrlHTML}<div class="note"></div></div></div>`;
+  opt.eq = opt.eq || $('.labhead .eq');
+  const st = $('.stage', root), note = $('.note', root), val = {}, grp = {};
+  $$('[data-k]', root).forEach(i => { val[i.dataset.k] = +i.value; i.oninput = () => { val[i.dataset.k] = +i.value; go(); }; });
+  $$('[data-g]', root).forEach(g => { const on = $('.on', g); grp[g.dataset.g] = on ? on.dataset.b : null; $$('button', g).forEach(b => b.onclick = () => { $$('button', g).forEach(x => x.classList.remove('on')); b.classList.add('on'); grp[g.dataset.g] = b.dataset.b; go(); }); });
+  $$('[data-act]', root).forEach(b => b.onclick = () => { update.act && update.act(b.dataset.act, val, grp); go(); });
+  function go() {
+    $$('[data-v]', root).forEach(s => s.textContent = opt.fmt && opt.fmt[s.dataset.v] ? opt.fmt[s.dataset.v](val[s.dataset.v]) : N(val[s.dataset.v]));
+    const r = update(val, grp) || {}; st.innerHTML = r.svg || ''; note.innerHTML = r.note || ''; note.style.display = r.note ? '' : 'none';
+    if (opt.eq) opt.eq.innerHTML = r.eq || '';
+  }
+  go(); return go;
+}
+const LABS = {};
+
+/* 1. 소인수분해 나무 / 최대공약수·최소공배수 */
+LABS.factor = (root, o, eq) => {
+  if (o.mode === 'gcd') {
+    return labFrame(root, sl('a', '수 A', 2, 120, 1, o.a || 24, '#2f6fdb') + sl('b', '수 B', 2, 120, 1, o.b || 36, '#e2483d') + btns('m', [['g', '최대공약수'], ['l', '최소공배수']], o.show || 'g'), (v, g) => {
+      const A = factorMap(v.a), B = factorMap(v.b), ps = [...new Set([...Object.keys(A), ...Object.keys(B)])].map(Number).sort((x, y) => x - y);
+      const W = 520, rowH = 44, H = 70 + rowH * (ps.length + 1);
+      let s = T(110, 34, '소수', { fs: 15, c: '#646a7a' }) + T(220, 34, 'A = ' + v.a, { fs: 17, c: '#2f6fdb', w: 800 }) + T(330, 34, 'B = ' + v.b, { fs: 17, c: '#e2483d', w: 800 }) + T(445, 34, g.m === 'g' ? '작은 쪽' : '큰 쪽', { fs: 15, c: '#646a7a' });
+      let res = 1, parts = [];
+      ps.forEach((p, i) => {
+        const y = 70 + i * rowH, a = A[p] || 0, b = B[p] || 0, e = g.m === 'g' ? Math.min(a, b) : Math.max(a, b);
+        s += `<rect x="20" y="${y - 26}" width="${W - 40}" height="${rowH - 6}" rx="8" fill="${i % 2 ? '#fff' : '#f6f4ee'}"/>`;
+        s += T(110, y, p, { fs: 18, w: 800 }) + T(220, y, a ? p + (a > 1 ? sup(a) : '') : '없음', { fs: 18, c: a ? '#2f6fdb' : '#b9bcc6' }) + T(330, y, b ? p + (b > 1 ? sup(b) : '') : '없음', { fs: 18, c: b ? '#e2483d' : '#b9bcc6' });
+        s += T(445, y, e ? p + (e > 1 ? sup(e) : '') : '—', { fs: 20, w: 800, c: e ? '#1d2230' : '#b9bcc6' });
+        if (e) { res *= p ** e; parts.push(p + (e > 1 ? sup(e) : '')); }
+      });
+      const yy = 70 + ps.length * rowH; s += `<line x1="380" y1="${yy - 30}" x2="510" y2="${yy - 30}" stroke="#1d2230" stroke-width="2"/>` + T(445, yy, res, { fs: 24, w: 800, c: '#f08a1c' });
+      const name = g.m === 'g' ? '최대공약수' : '최소공배수';
+      return { svg: svgWrap(W, H + 10, s), eq: `${name} = ${parts.join(' × ') || '1'} = ${res}`,
+        note: g.m === 'g' ? `공통인 소수를 <b>지수가 작은 쪽</b>으로 곱해.${res === 1 ? '<br><span class="r">최대공약수가 1 → 서로소!</span>' : ''}` : `모든 소수를 <b>지수가 큰 쪽</b>으로 곱해.<br>A × B = ${v.a * v.b}<br>최대공약수 × 최소공배수 = ${gcd(v.a, v.b) * res}` };
+    });
+  }
+  return labFrame(root, sl('n', '수', 2, 200, 1, o.n || 72), v => {
+    const n = v.n, f = factorMap(n), ks = Object.keys(f); const cnt = ks.reduce((s, p) => s * (f[p] + 1), 1);
+    return { svg: treeSVG(n, 520, 360, true), eq: n + ' = ' + factorStr(n),
+      note: isPrime(n) ? `<span class="r">${n}은 소수!</span><br>1과 ${n} 말고는 나누어떨어지는 수가 없어.` : `빨간 동그라미가 소인수야.<br>약수 개수 = ${ks.map(p => '(' + f[p] + '+1)').join('×')} = <b>${cnt}개</b>` };
+  });
+};
+
+/* 2. 에라토스테네스의 체 */
+LABS.sieve = (root, o, eq) => {
+  let k = 1; const n = 100, ps = [2, 3, 5, 7];
+  const ctrl = `<div class="btns"><button data-act="next">다음 체 거르기 ▶</button><button data-act="reset">처음부터</button></div>`;
+  const up = () => {
+    const cur = ps.slice(0, k - 1), out = i => i === 1 || cur.some(p => i !== p && i % p === 0);
+    let s = ''; const cw = 50, ox = 10, oy = 10;
+    for (let i = 1; i <= n; i++) { const c = (i - 1) % 10, r = Math.floor((i - 1) / 10), o_ = out(i), isP = cur.includes(i), last = k > 1 && i !== ps[k - 2] && i % ps[k - 2] === 0;
+      s += `<rect x="${ox + c * cw + 2}" y="${oy + r * cw + 2}" width="${cw - 4}" height="${cw - 4}" rx="8" fill="${isP ? '#fdecea' : o_ ? '#efeee9' : '#fff'}" stroke="${isP ? '#e2483d' : last ? '#f08a1c' : '#d9d5ca'}" stroke-width="${isP || last ? 3 : 1}"/>` + T(ox + c * cw + cw / 2, oy + r * cw + cw / 2 + 6, i, { fs: 17, c: isP ? '#e2483d' : o_ ? '#c4c2bb' : '#1d2230', w: isP ? 800 : 600 });
+      if (o_ && i > 1) s += `<line x1="${ox + c * cw + 12}" y1="${oy + r * cw + cw - 12}" x2="${ox + c * cw + cw - 12}" y2="${oy + r * cw + 12}" stroke="#c4c2bb" stroke-width="2"/>`; }
+    const left = [...Array(n)].map((_, i) => i + 1).filter(i => !out(i)).length;
+    return { svg: svgWrap(520, 520, s), eq: k === 1 ? '1은 소수가 아니야' : `${ps[k - 2]}의 배수 지우기`,
+      note: k === 1 ? '버튼을 눌러 2의 배수부터 지워 봐. 자기 자신은 남겨!' : k <= 4 ? `남은 수 ${left}개. 다음은 ${ps[k - 1]}의 배수.` : `<b>끝!</b> 남은 ${left}개가 모두 소수야.<br>7×7=49, 11×11=121 &gt; 100 이라 11의 배수는 이미 다 지워졌어.` };
+  };
+  up.act = a => { if (a === 'next') k = Math.min(5, k + 1); else k = 1; };
+  return labFrame(root, ctrl, up);
+};
+
+/* 3. 거듭제곱 */
+LABS.power = (root, o) => labFrame(root, sl('a', '밑', 2, 10, 1, 2, '#2f6fdb') + sl('n', '지수', 1, 10, 1, 5, '#e2483d'), v => {
+  const W = 520, H = 300, n = v.n; let s = '';
+  const bw = Math.min(46, 460 / n);
+  for (let i = 0; i < n; i++) s += `<rect x="${30 + i * (bw + 4)}" y="40" width="${bw}" height="46" rx="8" fill="#eef3fc" stroke="#2f6fdb" stroke-width="2"/>` + T(30 + i * (bw + 4) + bw / 2, 70, v.a, { fs: 20, w: 800, c: '#2f6fdb' });
+  s += T(30, 120, `${v.a}을 ${n}번 곱했어`, { a: 'start', fs: 16, c: '#646a7a' });
+  const vals = []; for (let i = 1; i <= n; i++) vals.push(v.a ** i);
+  const mx = Math.log10(vals[n - 1] + 1); vals.forEach((x, i) => { const h = Math.max(4, Math.log10(x + 1) / mx * 130); s += `<rect x="${30 + i * (bw + 4)}" y="${280 - h}" width="${bw}" height="${h}" fill="${i === n - 1 ? '#e2483d' : '#c9d6f2'}" rx="4"/>`; });
+  s += T(30, 296, '', {});
+  return { svg: svgWrap(W, H, s), eq: `${v.a}${sup(n)} = ${vals[n - 1].toLocaleString()}`, note: `${[...Array(n)].map(() => v.a).join(' × ')} = <b>${vals[n - 1].toLocaleString()}</b><br>막대: 지수가 1씩 늘 때마다 ${v.a}배씩 커져(눈금은 줄여서 그림).` };
+});
+
+/* 4. 수직선 — 정수의 덧셈·뺄셈 / 절댓값 / 곱셈 부호 */
+LABS.nline = (root, o) => {
+  const mode = o.mode || 'add';
+  const W = 560, H = 230, a0 = -12, b0 = 12, X = v => 24 + (v - a0) * (W - 48) / (b0 - a0), y = 160;
+  const base = () => { let s = `<defs>${arrowDef('la', '#1d2230')}${arrowDef('lb', '#2f6fdb')}${arrowDef('lr', '#e2483d')}${arrowDef('lg', '#9aa0ad')}</defs><line x1="8" y1="${y}" x2="${W - 6}" y2="${y}" stroke="#1d2230" stroke-width="2.5" marker-end="url(#la)" marker-start="url(#la)"/>`; for (let v = a0; v <= b0; v++) { s += `<line x1="${X(v)}" y1="${y - 6}" x2="${X(v)}" y2="${y + 6}" stroke="#1d2230" stroke-width="${v ? 1.4 : 3}"/>`; if (v % 2 === 0) s += T(X(v), y + 26, N(v), { fs: 14, c: v ? '#646a7a' : '#1d2230', w: v ? 500 : 800 }); } return s; };
+  const arr = (x1, x2, yy, c, m, lab) => `<path d="M${X(x1)} ${yy} L${X(x2)} ${yy}" stroke="${c}" stroke-width="5" marker-end="url(#${m})"/>` + (lab ? T((X(x1) + X(x2)) / 2, yy - 10, lab, { fs: 15, c, w: 800 }) : '');
+  if (mode === 'abs') return labFrame(root, sl('a', 'a', -10, 10, 1, -7, '#2f6fdb') + sl('b', 'b', -10, 10, 1, 4, '#e2483d'), v => {
+    let s = base();
+    s += `<path d="M${X(0)} ${y + 40} L${X(v.a)} ${y + 40}" stroke="#2f6fdb" stroke-width="4" stroke-dasharray="2 6" stroke-linecap="round"/>` + T((X(0) + X(v.a)) / 2, y + 58, '|' + N(v.a) + '| = ' + Math.abs(v.a), { fs: 14, c: '#2f6fdb' });
+    s += `<path d="M${X(0)} ${y - 40} L${X(v.b)} ${y - 40}" stroke="#e2483d" stroke-width="4" stroke-dasharray="2 6" stroke-linecap="round"/>` + T((X(0) + X(v.b)) / 2, y - 50, '|' + N(v.b) + '| = ' + Math.abs(v.b), { fs: 14, c: '#e2483d' });
+    s += `<circle cx="${X(v.a)}" cy="${y}" r="9" fill="#2f6fdb"/><circle cx="${X(v.b)}" cy="${y}" r="9" fill="#e2483d"/>`;
+    const cmp = v.a < v.b ? '<' : v.a > v.b ? '>' : '=';
+    return { svg: svgWrap(W, H, s), eq: `${N(v.a)} ${cmp} ${N(v.b)}`, note: `절댓값 = 0에서 떨어진 거리.<br>수직선에서 <b>오른쪽에 있는 수가 더 커</b>.${v.a < 0 && v.b < 0 ? '<br><span class="r">음수끼리는 절댓값이 큰 쪽이 더 작아!</span>' : ''}` };
+  });
+  if (mode === 'mul') return labFrame(root, sl('a', '곱하는 수 a', -4, 4, 1, -3, '#2f6fdb') + sl('b', '몇 번 b', -3, 3, 1, 2, '#e2483d'), v => {
+    let s = base(); const r = v.a * v.b, n = Math.abs(v.b);
+    for (let i = 0; i < n; i++) s += arr(i * v.a, (i + 1) * v.a, y - 34 - i * 22, '#9aa0ad', 'lg');
+    if (v.b < 0) s += arr(n * v.a, r, y - 34 - n * 22, '#e2483d', 'lr', '방향 뒤집기');
+    s += `<circle cx="${X(r)}" cy="${y}" r="9" fill="#f08a1c"/>` + T(X(r), y + 50, N(r), { fs: 20, w: 800, c: '#f08a1c' });
+    const sg = (v.a < 0) !== (v.b < 0) ? '−' : '+';
+    return { svg: svgWrap(W, H, s), eq: `${P(v.a)} × ${P(v.b)} = ${N(r)}`, note: r === 0 ? '0을 곱하면 언제나 0.' : `${N(v.a)}만큼 ${n}번 가면 ${N(v.a * n)}.${v.b < 0 ? '<br>곱하는 수가 음수면 <b>방향을 뒤집어</b>.' : ''}<br>부호가 ${(v.a < 0) !== (v.b < 0) ? '다르면' : '같으면'} 결과는 <b>${sg}</b>` };
+  });
+  return labFrame(root, sl('a', '처음 수 a', -6, 6, 1, 3, '#2f6fdb') + sl('b', '더하거나 빼는 수 b', -6, 6, 1, -5, '#e2483d') + btns('op', [['+', '더하기 +'], ['-', '빼기 −']], '+'), (v, g) => {
+    let s = base(); const b2 = g.op === '+' ? v.b : -v.b, r = v.a + b2;
+    s += arr(0, v.a, y - 34, '#2f6fdb', 'lb', N(v.a)); if (b2) s += arr(v.a, r, y - 72, '#e2483d', 'lr', (b2 > 0 ? '+' : '') + N(b2));
+    s += `<circle cx="${X(r)}" cy="${y}" r="9" fill="#f08a1c"/>` + T(X(r), y + 50, N(r), { fs: 20, w: 800, c: '#f08a1c' });
+    const e = `${N(v.a)} ${g.op === '+' ? '+' : '−'} ${P(v.b)} = ${N(r)}`;
+    return { svg: svgWrap(W, H, s), eq: e, note: g.op === '-' ? `빼기는 <b>부호를 바꿔 더하기</b>야.<br>${N(v.a)} − ${P(v.b)} = ${N(v.a)} + ${P(-v.b)}` : `더하는 수가 양수면 오른쪽, 음수면 <b>왼쪽</b>으로 가.` };
+  });
+};
+
+/* 5. 식의 값 */
+LABS.subst = (root, o) => labFrame(root, sl('a', 'x의 계수 a', -5, 5, 1, o.a ?? 2, '#e2483d') + sl('b', '상수항 b', -9, 9, 1, o.b ?? 3, '#3aa655') + sl('x', 'x에 넣을 수', -4, 4, 1, -1, '#2f6fdb'), v => {
+  const term = v.a === 0 ? '' : (v.a === 1 ? '' : v.a === -1 ? '−' : N(v.a)) + 'x', ex = (term || '') + (v.b ? (term ? (v.b > 0 ? ' + ' : ' − ') + Math.abs(v.b) : N(v.b)) : (term ? '' : '0'));
+  const val = x => v.a * x + v.b, W = 540, H = 260; let s = '';
+  for (let x = -4; x <= 4; x++) { const cx = 40 + (x + 4) * 58, on = x === v.x, y0 = val(x); s += `<rect x="${cx - 26}" y="20" width="52" height="40" rx="8" fill="${on ? '#2f6fdb' : '#fff'}" stroke="#d9d5ca"/>` + T(cx, 47, N(x), { fs: 17, c: on ? '#fff' : '#1d2230', w: 800 }); s += `<rect x="${cx - 26}" y="66" width="52" height="40" rx="8" fill="${on ? '#f08a1c' : '#f6f4ee'}"/>` + T(cx, 93, N(y0), { fs: 17, c: on ? '#fff' : '#1d2230', w: 800 });
+    const h = y0 * 6, top = 190 - Math.max(h, 0); s += `<rect x="${cx - 14}" y="${top}" width="28" height="${Math.max(2, Math.abs(h))}" fill="${on ? '#f08a1c' : '#d4dbec'}" rx="3"/>`; }
+  s += T(12, 47, 'x', { a: 'start', fs: 15, c: '#646a7a', it: 1 }) + T(8, 93, '값', { a: 'start', fs: 14, c: '#646a7a' }) + `<line x1="10" y1="190" x2="530" y2="190" stroke="#9aa0ad"/>`;
+  const sub = (v.a === 0 ? '' : (v.a === 1 ? '' : v.a === -1 ? '−' : N(v.a) + ' × ') + P(v.x)) + (v.b ? (v.b > 0 ? ' + ' : ' − ') + Math.abs(v.b) : '');
+  return { svg: svgWrap(W, H, s), eq: ex, note: `x = ${N(v.x)} 을 넣으면<br>${sub || '0'} = <b>${N(val(v.x))}</b>${v.x < 0 ? '<br>음수를 넣을 땐 <b>괄호</b>를 꼭!' : ''}` };
+});
+
+/* 6. 대수 타일 — 동류항 */
+LABS.tiles = (root, o) => labFrame(root, sl('a', '앞 식 x의 개수', -4, 4, 1, 3, '#2f6fdb') + sl('b', '앞 식 상수', -4, 4, 1, -2, '#2f6fdb') + sl('c', '뒤 식 x의 개수', -4, 4, 1, -1, '#e2483d') + sl('d', '뒤 식 상수', -4, 4, 1, 4, '#e2483d') + btns('op', [['+', '더하기'], ['-', '빼기']], '+'), (v, g) => {
+  const c = g.op === '+' ? v.c : -v.c, d = g.op === '+' ? v.d : -v.d, rx = v.a + c, rc = v.b + d;
+  const W = 560, H = 330; let s = '';
+  const xt = (x, y, neg) => `<rect x="${x}" y="${y}" width="22" height="64" rx="4" fill="${neg ? '#fdecea' : '#e6eefc'}" stroke="${neg ? '#e2483d' : '#2f6fdb'}" stroke-width="2"/>` + T(x + 11, y + 38, neg ? '−x' : 'x', { fs: 12, c: neg ? '#e2483d' : '#2f6fdb', w: 800 });
+  const ut = (x, y, neg) => `<rect x="${x}" y="${y}" width="22" height="22" rx="4" fill="${neg ? '#fdecea' : '#fff4d6'}" stroke="${neg ? '#e2483d' : '#c99a00'}" stroke-width="2"/>` + T(x + 11, y + 16, neg ? '−' : '1', { fs: 12, c: neg ? '#e2483d' : '#8a6a00', w: 800 });
+  const row = (y, nx, nu, label, col) => { let t = T(14, y + 40, label, { a: 'start', fs: 14, c: col }), x = 92; for (let i = 0; i < Math.abs(nx); i++) { t += xt(x, y, nx < 0); x += 26; } x += 14; for (let i = 0; i < Math.abs(nu); i++) { t += ut(x, y + 21, nu < 0); x += 26; } return t; };
+  s += row(10, v.a, v.b, '앞 식', '#2f6fdb') + row(90, c, d, g.op === '+' ? '뒤 식' : '뒤 식 부호↔', '#e2483d');
+  const zx = Math.min(Math.abs(v.a), Math.abs(c)) * (Math.sign(v.a) !== Math.sign(c) ? 1 : 0), zu = Math.min(Math.abs(v.b), Math.abs(d)) * (Math.sign(v.b) !== Math.sign(d) ? 1 : 0);
+  s += `<line x1="10" y1="180" x2="550" y2="180" stroke="#1d2230" stroke-width="2"/>` + row(200, rx, rc, '합치면', '#f08a1c');
+  if (zx + zu) s += T(14, 310, `x타일 ${zx}쌍, 1타일 ${zu}쌍이 +, −로 만나 0이 됐어`, { a: 'start', fs: 14, c: '#646a7a', w: 500 });
+  const f = (p, q) => { const t = p === 0 ? '' : (p === 1 ? '' : p === -1 ? '−' : N(p)) + 'x'; return (t + (q ? (t ? (q > 0 ? ' + ' : ' − ') + Math.abs(q) : N(q)) : (t ? '' : '0'))); };
+  return { svg: svgWrap(W, H, s), eq: `(${f(v.a, v.b)}) ${g.op === '+' ? '+' : '−'} (${f(v.c, v.d)}) = ${f(rx, rc)}`, note: `<b>x끼리, 수끼리</b>만 모을 수 있어(동류항).${g.op === '-' ? '<br>빼기는 뒤 식의 <span class="r">부호를 전부 바꿔서</span> 더해.' : ''}` };
+});
+
+/* 7. 저울 — 등식의 성질 */
+LABS.balance = (root, o) => {
+  let st = null;
+  const reset = v => { st = { L: { x: v.a, u: v.b }, R: { x: 0, u: v.a * v.sol + v.b }, tilt: 0, msg: '' }; };
+  const ctrl = sl('a', 'x 상자 개수', 1, 4, 1, 2, '#2f6fdb') + sl('b', '왼쪽 추', 0, 8, 1, 3, '#f08a1c') + sl('sol', '숨은 답 x', 1, 6, 1, 4, '#9aa0ad') +
+    `<div class="btns"><button data-act="sub1">양쪽에서 추 1개 빼기</button><button data-act="div">양쪽을 상자 수로 나누기</button><button data-act="bad">왼쪽에서만 1개 빼기</button><button data-act="reset">처음으로</button></div>`;
+  let key = '';
+  const up = (v) => {
+    const k = v.a + ',' + v.b + ',' + v.sol; if (k !== key) { key = k; reset(v); }
+    const W = 560, H = 300, tilt = st.tilt; let s = '';
+    const ang = tilt * 7, cx = 280, cy = 90, L = 190, rad = ang * Math.PI / 180;
+    const lx = cx - L * Math.cos(rad), ly = cy - L * Math.sin(rad), rx = cx + L * Math.cos(rad), ry = cy + L * Math.sin(rad);
+    s += `<path d="M${cx - 40} 280 L${cx} ${cy} L${cx + 40} 280 Z" fill="#d9d5ca"/><line x1="${lx}" y1="${ly}" x2="${rx}" y2="${ry}" stroke="#1d2230" stroke-width="7" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="9" fill="#1d2230"/>`;
+    const pan = (px, py, side) => { let t = `<line x1="${px}" y1="${py}" x2="${px - 60}" y2="${py + 70}" stroke="#9aa0ad" stroke-width="2"/><line x1="${px}" y1="${py}" x2="${px + 60}" y2="${py + 70}" stroke="#9aa0ad" stroke-width="2"/><path d="M${px - 84} ${py + 70} L${px + 84} ${py + 70} L${px + 66} ${py + 84} L${px - 66} ${py + 84} Z" fill="#9aa0ad"/>`;
+      const items = []; for (let i = 0; i < side.x; i++) items.push('x'); for (let i = 0; i < side.u; i++) items.push('u');
+      const perRow = 7; items.forEach((it, i) => { const r = Math.floor(i / perRow), c = i % perRow, n = Math.min(perRow, items.length - r * perRow), x0 = px - n * 12 + c * 24, y0 = py + 66 - (r + 1) * 24;
+        t += it === 'x' ? `<rect x="${x0}" y="${y0}" width="22" height="22" rx="4" fill="#2f6fdb"/>` + T(x0 + 11, y0 + 16, 'x', { fs: 14, c: '#fff', w: 800, it: 1 }) : `<circle cx="${x0 + 11}" cy="${y0 + 11}" r="10" fill="#f08a1c"/>` + T(x0 + 11, y0 + 16, '1', { fs: 12, c: '#fff', w: 800 }); });
+      return t; };
+    s += pan(lx, ly, st.L) + pan(rx, ry, st.R);
+    const side = S => [S.x ? (S.x === 1 ? 'x' : S.x + 'x') : '', S.u ? String(S.u) : ''].filter(Boolean).join(' + ') || '0';
+    const e = `${side(st.L)} ${tilt ? '≠' : '='} ${side(st.R)}`;
+    return { svg: svgWrap(W, H, s), eq: e, note: st.msg || '양쪽에 <b>똑같이</b> 하면 저울은 계속 평평해. 그게 등식의 성질!' };
+  };
+  up.act = (a, v) => {
+    if (a === 'reset') { reset(v); return; }
+    if (st.tilt) { st.tilt = 0; reset(v); }
+    if (a === 'sub1') { if (st.L.u > 0 && st.R.u > 0) { st.L.u--; st.R.u--; st.msg = '양쪽에서 1씩 뺐어. 여전히 평평!'; } else st.msg = '왼쪽에 뺄 추가 없어. 이제 나누기를 해 봐.'; }
+    if (a === 'div') { if (st.L.u === 0 && st.L.x > 1 && st.R.u % st.L.x === 0) { st.R.u /= st.L.x; st.L.x = 1; st.msg = `<span class="r">x = ${st.R.u}</span> 찾았다!`; } else if (st.L.x === 1 && st.L.u === 0) st.msg = `이미 x = ${st.R.u} 이야.`; else st.msg = '먼저 왼쪽 추를 다 빼야 깔끔하게 나눠져.'; }
+    if (a === 'bad') { if (st.L.u > 0) { st.L.u--; st.tilt = 1; st.msg = '<span class="r">한쪽만 빼면 기울어져!</span> 등식이 깨졌어.'; } else st.msg = '왼쪽에 뺄 추가 없어.'; }
+  };
+  return labFrame(root, ctrl, up);
+};
+
+/* 8. 좌표평면의 점 */
+LABS.coord = (root, o) => labFrame(root, sl('x', 'x좌표', -5, 5, 1, 3, '#2f6fdb') + sl('y', 'y좌표', -5, 5, 1, -2, '#e2483d'), v => {
+  const p = Plane(520, 400, [-6, 6], [-4.6, 4.6]); let s = p.grid() + p.axes();
+  [['제1사분면', 3, 3.6], ['제2사분면', -3, 3.6], ['제3사분면', -3, -3.9], ['제4사분면', 3, -3.9]].forEach(q => s += T(p.X(q[1]), p.Y(q[2]), q[0], { fs: 15, c: '#b9bcc6' }));
+  s += `<line x1="${p.X(v.x)}" y1="${p.Y(v.y)}" x2="${p.X(v.x)}" y2="${p.Y(0)}" stroke="#2f6fdb" stroke-width="2.5" stroke-dasharray="5 5"/><line x1="${p.X(v.x)}" y1="${p.Y(v.y)}" x2="${p.X(0)}" y2="${p.Y(v.y)}" stroke="#e2483d" stroke-width="2.5" stroke-dasharray="5 5"/>`;
+  s += `<circle cx="${p.X(v.x)}" cy="${p.Y(v.y)}" r="9" fill="#1d2230"/>` + T(p.X(v.x) + 12, p.Y(v.y) - 12, `P(${N(v.x)}, ${N(v.y)})`, { a: 'start', fs: 18, w: 800 });
+  const q = v.x && v.y ? (v.x > 0 ? (v.y > 0 ? '제1사분면' : '제4사분면') : (v.y > 0 ? '제2사분면' : '제3사분면')) : (v.x === 0 && v.y === 0 ? '원점' : v.x === 0 ? 'y축 위' : 'x축 위');
+  return { svg: svgWrap(520, 400, s), eq: `P(${N(v.x)}, ${N(v.y)})`, note: `순서쌍은 <b>(x좌표, y좌표)</b> 순서.<br>지금 위치: <b>${q}</b>${!v.x || !v.y ? '<br>축 위의 점은 어느 사분면에도 속하지 않아.' : `<br>부호 (${v.x > 0 ? '+' : '−'}, ${v.y > 0 ? '+' : '−'})`}` };
+});
+
+/* 9. 정비례·반비례 */
+LABS.prop = (root, o) => {
+  const inv = o.mode === 'inverse';
+  return labFrame(root, sl('a', 'a', -6, 6, 1, inv ? 4 : 2, '#e2483d') + sl('x', '점의 x', inv ? 1 : -4, 4, inv ? 0.5 : 0.5, 2, '#2f6fdb'), v => {
+    const a = v.a || 1, p = Plane(520, 400, [-6, 6], [-6, 6]), f = inv ? (x => a / x) : (x => a * x); let s = p.grid() + p.axes();
+    if (inv) { s += `<path d="${p.path(f, 0.05, 6)}" stroke="#1d2230" stroke-width="4" fill="none"/><path d="${p.path(f, -6, -0.05)}" stroke="#1d2230" stroke-width="4" fill="none"/>`; }
+    else s += `<path d="${p.path(f)}" stroke="#1d2230" stroke-width="4" fill="none"/>`;
+    const x = v.x, y = f(x);
+    if (inv) s += `<rect x="${Math.min(p.X(0), p.X(x))}" y="${Math.min(p.Y(0), p.Y(y))}" width="${Math.abs(p.X(x) - p.X(0))}" height="${Math.abs(p.Y(y) - p.Y(0))}" fill="#f08a1c" opacity=".18"/>`;
+    s += `<circle cx="${p.X(x)}" cy="${p.Y(y)}" r="8" fill="#e2483d"/>` + T(p.X(x) + 10, p.Y(y) - 12, `(${N(x)}, ${N(Math.round(y * 100) / 100)})`, { a: 'start', fs: 16, w: 800, c: '#e2483d' });
+    const tbl = [1, 2, 3, 4].map(t => `${t}→${N(Math.round(f(t) * 100) / 100)}`).join(', ');
+    return { svg: svgWrap(520, 400, s), eq: inv ? `y = ${frac(N(a), 'x')}` : `y = ${a === 1 ? '' : a === -1 ? '−' : N(a)}x`,
+      note: inv ? `x × y = <b>${N(a)}</b> 로 늘 같아(주황 넓이).<br>x가 2배, 3배 → y는 ${frac(1, 2)}배, ${frac(1, 3)}배<br>x: ${tbl}${a < 0 ? '<br>a &lt; 0 → 제2·4사분면' : '<br>a &gt; 0 → 제1·3사분면'}` : `${frac('y', 'x')} = <b>${N(a)}</b> 로 늘 같아.<br>x가 2배, 3배 → y도 2배, 3배<br>원점을 지나는 직선. ${a > 0 ? '오른쪽 위로' : '오른쪽 아래로'}` };
+  }, { fmt: { x: x => N(x) } });
+};
+
+/* 10. 각 — 맞꼭지각 / 평행선과 동위각·엇각 */
+LABS.angle = (root, o) => {
+  if (o.mode === 'parallel') return labFrame(root, sl('t', '가로지르는 선의 각', 30, 150, 1, 60, '#1d2230') + sl('d', '아래 직선 기울이기', -20, 20, 1, 0, '#9aa0ad') + btns('m', [['c', '동위각'], ['a', '엇각']], 'c'), (v, g) => {
+    const W = 540, H = 360, y1 = 120, y2 = 250, th = v.t * Math.PI / 180, dd = v.d * Math.PI / 180; let s = '';
+    const ix1 = 270 - (y1 - 185) / Math.tan(th) * -1, k = 1 / Math.tan(th);
+    const X1 = 270 + (185 - y1) * k, X2 = 270 - (y2 - 185) * k;
+    s += `<line x1="20" y1="${y1}" x2="520" y2="${y1}" stroke="#1d2230" stroke-width="3.5"/>` + T(30, y1 - 10, 'l', { a: 'start', it: 1, fs: 18 });
+    s += `<line x1="${X2 - 250 * Math.cos(dd)}" y1="${y2 + 250 * Math.sin(dd)}" x2="${X2 + 250 * Math.cos(dd)}" y2="${y2 - 250 * Math.sin(dd)}" stroke="#1d2230" stroke-width="3.5"/>` + T(30, y2 - 10 + (X2 - 30) * Math.sin(dd), 'm', { a: 'start', it: 1, fs: 18 });
+    const tx = 185 / Math.tan(th); s += `<line x1="${270 + 185 * k}" y1="${0}" x2="${270 - 175 * k}" y2="${360}" stroke="#646a7a" stroke-width="2.5"/>`;
+    const arc = (cx, cy, a0, a1, c, lab) => { const r = 30, p0 = [cx + r * Math.cos(a0), cy - r * Math.sin(a0)], p1 = [cx + r * Math.cos(a1), cy - r * Math.sin(a1)]; const mid = (a0 + a1) / 2; return `<path d="M${cx} ${cy} L${p0[0]} ${p0[1]} A${r} ${r} 0 0 0 ${p1[0]} ${p1[1]} Z" fill="${c}" opacity=".35"/>` + T(cx + 52 * Math.cos(mid), cy - 52 * Math.sin(mid) + 6, lab, { fs: 17, w: 800, c }); };
+    const A = v.t, top1 = th, bot2 = th + dd;
+    const lowerAng = Math.round(v.t + v.d);
+    if (g.m === 'c') { s += arc(X1, y1, 0, top1, '#e2483d', A + '°') + arc(X2, y2, dd, th, '#2f6fdb', Math.round(v.t - v.d) + '°'); }
+    else { s += arc(X1, y1, Math.PI, Math.PI + th, '#e2483d', A + '°') + arc(X2, y2, dd, th, '#2f6fdb', Math.round(v.t - v.d) + '°'); }
+    const par = v.d === 0;
+    return { svg: svgWrap(W, H, s), eq: par ? 'l ∥ m' : 'l ∦ m', note: par ? `두 직선이 평행하면 <b>${g.m === 'c' ? '동위각' : '엇각'}의 크기가 같아</b>.<br>${g.m === 'c' ? '동위각: 같은 위치' : '엇각: 엇갈린 위치(안쪽, 반대편)'}` : `<span class="r">평행이 아니면 두 각이 달라져!</span><br>거꾸로, 두 각이 같으면 평행이야.` };
+  });
+  return labFrame(root, sl('t', '각도', 15, 165, 1, 50, '#e2483d'), v => {
+    const W = 520, H = 340, cx = 260, cy = 170, t = v.t * Math.PI / 180, L = 230; let s = '';
+    s += `<line x1="${cx - L}" y1="${cy}" x2="${cx + L}" y2="${cy}" stroke="#1d2230" stroke-width="3.5"/><line x1="${cx - L * Math.cos(t)}" y1="${cy + L * Math.sin(t)}" x2="${cx + L * Math.cos(t)}" y2="${cy - L * Math.sin(t)}" stroke="#1d2230" stroke-width="3.5"/>`;
+    const arc = (a0, a1, c, lab, r = 46) => { const p0 = [cx + r * Math.cos(a0), cy - r * Math.sin(a0)], p1 = [cx + r * Math.cos(a1), cy - r * Math.sin(a1)], mid = (a0 + a1) / 2, big = a1 - a0 > Math.PI ? 1 : 0; return `<path d="M${cx} ${cy} L${p0[0]} ${p0[1]} A${r} ${r} 0 ${big} 0 ${p1[0]} ${p1[1]} Z" fill="${c}" opacity=".3"/>` + T(cx + (r + 26) * Math.cos(mid), cy - (r + 26) * Math.sin(mid) + 6, lab, { fs: 18, w: 800, c }); };
+    s += arc(0, t, '#e2483d', v.t + '°') + arc(Math.PI, Math.PI + t, '#e2483d', v.t + '°') + arc(t, Math.PI, '#2f6fdb', (180 - v.t) + '°', 36) + arc(Math.PI + t, 2 * Math.PI, '#2f6fdb', (180 - v.t) + '°', 36);
+    return { svg: svgWrap(W, H, s), eq: `∠a = ∠c = ${v.t}°`, note: `마주 보는 각(맞꼭지각)은 <b>크기가 같아</b>.<br>옆에 붙은 두 각은 합이 180°<br>${v.t}° + ${180 - v.t}° = 180°` };
+  });
+};
+
+/* 11. 정육면체 — 두 모서리의 위치 관계 */
+LABS.cube = (root, o) => {
+  const V = { A: [0, 0, 1], B: [1, 0, 1], C: [1, 1, 1], D: [0, 1, 1], E: [0, 0, 0], F: [1, 0, 0], G: [1, 1, 0], H: [0, 1, 0] };
+  const E = ['AB', 'BC', 'CD', 'DA', 'EF', 'FG', 'GH', 'HE', 'AE', 'BF', 'CG', 'DH'];
+  const pr = p => [140 + p[0] * 220 + p[1] * 110, 330 - p[2] * 220 - p[1] * 90];
+  return labFrame(root, btns('e', [['AB', 'AB'], ['AE', 'AE'], ['BC', 'BC']], 'AB'), (v, g) => {
+    const ref = g.e, dir = e => V[e[1]].map((c, i) => c - V[e[0]][i]);
+    const rel = e => { if (e === ref) return 'me'; if ([...e].some(c => ref.includes(c))) return 'meet'; const a = dir(e), b = dir(ref); if (a.every((c, i) => Math.abs(c) === Math.abs(b[i]))) return 'par'; return 'skew'; };
+    const col = { me: '#1d2230', meet: '#2f6fdb', par: '#3aa655', skew: '#e2483d' }; const cnt = { meet: 0, par: 0, skew: 0 }; let s = '';
+    E.forEach(e => { const r = rel(e); if (r !== 'me') cnt[r]++; const p = pr(V[e[0]]), q = pr(V[e[1]]); s += `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${col[r]}" stroke-width="${r === 'me' ? 9 : 5}" stroke-linecap="round" ${r === 'skew' ? 'stroke-dasharray="10 7"' : ''}/>`; });
+    Object.keys(V).forEach(k => { const p = pr(V[k]); s += `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#1d2230"/>` + T(p[0] + (V[k][0] ? 16 : -16), p[1] + (V[k][2] ? -8 : 20), k, { fs: 17, w: 800 }); });
+    return { svg: svgWrap(520, 360, s), eq: `모서리 ${ref} 기준`, note: `<span style="color:#2f6fdb;font-weight:800">파랑</span> 만난다 ${cnt.meet}개<br><span style="color:#3aa655;font-weight:800">초록</span> 평행 ${cnt.par}개<br><span style="color:#e2483d;font-weight:800">빨강 점선</span> 꼬인 위치 ${cnt.skew}개<br>꼬인 위치 = 만나지도, 평행하지도 않음(공간에서만!)` };
+  });
+};
+
+/* 12. 세 변으로 삼각형 만들기 */
+LABS.tri3 = (root, o) => labFrame(root, sl('a', '변 a', 1, 12, 1, 7, '#e2483d') + sl('b', '변 b', 1, 12, 1, 4, '#2f6fdb') + sl('c', '변 c', 1, 12, 1, 5, '#3aa655'), v => {
+  const W = 540, H = 340, sc = 34, a = v.a, b = v.b, c = v.c, mx = Math.max(a, b, c), ok = mx < a + b + c - mx; let s = '';
+  const x0 = 270 - a * sc / 2, y0 = 290;
+  s += `<line x1="${x0}" y1="${y0}" x2="${x0 + a * sc}" y2="${y0}" stroke="#e2483d" stroke-width="6" stroke-linecap="round"/>` + T(x0 + a * sc / 2, y0 + 30, 'a = ' + a, { fs: 16, c: '#e2483d', w: 800 });
+  if (ok) {
+    const cosA = (b * b + a * a - c * c) / (2 * a * b), ang = Math.acos(cosA), px = x0 + a * sc - b * sc * Math.cos(ang), py = y0 - b * sc * Math.sin(ang);
+    s += `<line x1="${x0 + a * sc}" y1="${y0}" x2="${px}" y2="${py}" stroke="#2f6fdb" stroke-width="6" stroke-linecap="round"/><line x1="${x0}" y1="${y0}" x2="${px}" y2="${py}" stroke="#3aa655" stroke-width="6" stroke-linecap="round"/>`;
+    s += T((x0 + a * sc + px) / 2 + 22, (y0 + py) / 2, 'b', { fs: 17, c: '#2f6fdb', w: 800 }) + T((x0 + px) / 2 - 22, (y0 + py) / 2, 'c', { fs: 17, c: '#3aa655', w: 800 });
+  } else {
+    s += `<circle cx="${x0 + a * sc}" cy="${y0}" r="${b * sc}" fill="none" stroke="#2f6fdb" stroke-dasharray="4 6" opacity=".5"/><circle cx="${x0}" cy="${y0}" r="${c * sc}" fill="none" stroke="#3aa655" stroke-dasharray="4 6" opacity=".5"/>`;
+    s += `<line x1="${x0 + a * sc}" y1="${y0}" x2="${x0 + a * sc - b * sc}" y2="${y0 - 6}" stroke="#2f6fdb" stroke-width="6" stroke-linecap="round"/><line x1="${x0}" y1="${y0}" x2="${x0 + c * sc}" y2="${y0 - 12}" stroke="#3aa655" stroke-width="6" stroke-linecap="round"/>`;
+  }
+  const o2 = [a, b, c].sort((x, y) => x - y);
+  return { svg: svgWrap(W, H, s), eq: ok ? '삼각형 완성!' : '안 만들어져', note: `가장 긴 변 ${o2[2]}, 나머지 두 변의 합 ${o2[0]} + ${o2[1]} = ${o2[0] + o2[1]}<br>${ok ? `${o2[2]} &lt; ${o2[0] + o2[1]} 이니까 <b>만들어져</b>.` : `<span class="r">${o2[2]} ≥ ${o2[0] + o2[1]} → 두 변이 만나지 못해!</span>`}<br>점선 원은 컴퍼스로 그린 자취야.` };
+});
+
+/* 13. 작도 단계 */
+LABS.construct = (root, o) => {
+  let k = 0; const seg = o.mode !== 'angle';
+  const steps = seg ? ['선분 AB가 있어.', '직선 l을 긋고 그 위에 점 P를 찍어.', '컴퍼스로 AB의 길이를 재.', '컴퍼스를 그대로 P에 꽂고 원을 그려 l과 만나는 점을 Q라 해.', '완성! PQ = AB'] :
+    ['∠XOY가 있어. 반직선 PQ를 그어.', 'O를 중심으로 원을 그려 두 변과 만나는 점 A, B.', '같은 반지름으로 P를 중심으로 원을 그려 C.', '컴퍼스로 AB의 길이를 재.', 'C를 중심으로 AB 길이의 원을 그려 D.', 'P와 D를 이으면 완성! ∠DPC = ∠XOY'];
+  const up = () => {
+    const W = 540, H = 330; let s = `<defs>${arrowDef('ca', '#1d2230')}</defs>`;
+    const arc = (cx, cy, r, a0, a1, c = '#f08a1c') => { const p0 = [cx + r * Math.cos(a0), cy - r * Math.sin(a0)], p1 = [cx + r * Math.cos(a1), cy - r * Math.sin(a1)]; return `<path d="M${p0[0]} ${p0[1]} A${r} ${r} 0 0 0 ${p1[0]} ${p1[1]}" fill="none" stroke="${c}" stroke-width="2.5"/>`; };
+    const dot = (x, y, l, dx = 0, dy = -14) => `<circle cx="${x}" cy="${y}" r="5" fill="#1d2230"/>` + T(x + dx, y + dy, l, { fs: 17, w: 800 });
+    if (seg) {
+      s += `<line x1="60" y1="80" x2="250" y2="80" stroke="#1d2230" stroke-width="3.5"/>` + dot(60, 80, 'A') + dot(250, 80, 'B');
+      if (k >= 1) s += `<line x1="30" y1="240" x2="510" y2="240" stroke="#1d2230" stroke-width="2.5"/>` + dot(120, 240, 'P', 0, 26) + T(500, 230, 'l', { it: 1 });
+      if (k >= 2) s += arc(60, 80, 190, -0.15, 0.15) + `<line x1="60" y1="80" x2="250" y2="80" stroke="#f08a1c" stroke-width="2" stroke-dasharray="4 4"/>`;
+      if (k >= 3) s += arc(120, 240, 190, -0.25, 0.25) + `<circle cx="120" cy="240" r="190" fill="none" stroke="#f08a1c" stroke-width="1" stroke-dasharray="3 7" opacity=".5"/>`;
+      if (k >= 4) s += `<line x1="120" y1="240" x2="310" y2="240" stroke="#e2483d" stroke-width="6"/>` + dot(120, 240, 'P', 0, 26) + dot(310, 240, 'Q', 0, 26);
+    } else {
+      const O = [80, 150], a = 0.75, P = [300, 290];
+      s += `<line x1="${O[0]}" y1="${O[1]}" x2="${O[0] + 180}" y2="${O[1]}" stroke="#1d2230" stroke-width="3"/><line x1="${O[0]}" y1="${O[1]}" x2="${O[0] + 180 * Math.cos(a)}" y2="${O[1] - 180 * Math.sin(a)}" stroke="#1d2230" stroke-width="3"/>` + dot(O[0], O[1], 'O', -12, 6) + T(O[0] + 190, O[1] + 6, 'X', { a: 'start' }) + T(O[0] + 190 * Math.cos(a), O[1] - 190 * Math.sin(a), 'Y');
+      s += `<line x1="${P[0]}" y1="${P[1]}" x2="${P[0] + 210}" y2="${P[1]}" stroke="#1d2230" stroke-width="3"/>` + dot(P[0], P[1], 'P', -12, 6) + T(P[0] + 215, P[1] + 6, 'Q', { a: 'start' });
+      const r = 100;
+      if (k >= 1) s += arc(O[0], O[1], r, -0.2, a + 0.2) + dot(O[0] + r, O[1], 'A', 8, 20) + dot(O[0] + r * Math.cos(a), O[1] - r * Math.sin(a), 'B', -12, -8);
+      if (k >= 2) s += arc(P[0], P[1], r, -0.2, a + 0.3) + dot(P[0] + r, P[1], 'C', 8, 20);
+      if (k >= 3) s += `<line x1="${O[0] + r}" y1="${O[1]}" x2="${O[0] + r * Math.cos(a)}" y2="${O[1] - r * Math.sin(a)}" stroke="#f08a1c" stroke-width="2" stroke-dasharray="4 4"/>`;
+      const ch = 2 * r * Math.sin(a / 2);
+      if (k >= 4) s += arc(P[0] + r, P[1], ch, 1.6, 2.6, '#2f6fdb') + dot(P[0] + r * Math.cos(a), P[1] - r * Math.sin(a), 'D', 12, -6);
+      if (k >= 5) s += `<line x1="${P[0]}" y1="${P[1]}" x2="${P[0] + 210 * Math.cos(a)}" y2="${P[1] - 210 * Math.sin(a)}" stroke="#e2483d" stroke-width="5"/>`;
+    }
+    return { svg: svgWrap(W, H, s), eq: `${k + 1} / ${steps.length} 단계`, note: `<b>${k + 1}.</b> ${steps[k]}<br><span style="color:#646a7a">눈금 없는 자: 선 긋기<br>컴퍼스: 원 그리기, 길이 옮기기</span>` };
+  };
+  up.act = a => { if (a === 'next') k = Math.min(steps.length - 1, k + 1); else if (a === 'prev') k = Math.max(0, k - 1); else k = 0; };
+  return labFrame(root, `<div class="btns"><button data-act="prev">◀ 이전</button><button data-act="next">다음 ▶</button><button data-act="reset">처음</button></div>`, up);
+};
+
+/* 14. 다각형 — 내각의 합, 대각선 */
+LABS.polygon = (root, o) => labFrame(root, sl('n', '꼭짓점 개수 n', 3, 12, 1, o.n || 6, '#2f6fdb') + btns('m', [['one', '한 꼭짓점에서 대각선'], ['all', '모든 대각선'], ['ext', '외각']], o.show || 'one'), (v, g) => {
+  const n = v.n, W = 520, H = 380, cx = 260, cy = 195, R = 160; const P = [...Array(n)].map((_, i) => { const a = -Math.PI / 2 - Math.PI / n + i * 2 * Math.PI / n; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
+  let s = ''; const cols = ['#fde7c8', '#dbe7fb', '#e2f3e5', '#fadde9'];
+  if (g.m === 'one') for (let i = 1; i < n - 1; i++) s += `<path d="M${P[0]} L${P[i]} L${P[i + 1]} Z" fill="${cols[i % 4]}" stroke="none"/>`;
+  s += `<path d="M${P.map(p => p.join(' ')).join(' L')} Z" fill="${g.m === 'one' ? 'none' : '#f6f4ee'}" stroke="#1d2230" stroke-width="3.5"/>`;
+  if (g.m === 'one') for (let i = 2; i < n - 1; i++) s += `<line x1="${P[0][0]}" y1="${P[0][1]}" x2="${P[i][0]}" y2="${P[i][1]}" stroke="#2f6fdb" stroke-width="2.5"/>`;
+  if (g.m === 'all') for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) if (!(i === 0 && j === n - 1)) s += `<line x1="${P[i][0]}" y1="${P[i][1]}" x2="${P[j][0]}" y2="${P[j][1]}" stroke="#2f6fdb" stroke-width="1.6" opacity=".7"/>`;
+  if (g.m === 'ext') P.forEach((p, i) => { const q = P[(i + 1) % n], d = [q[0] - p[0], q[1] - p[1]], L = Math.hypot(...d); s += `<line x1="${q[0]}" y1="${q[1]}" x2="${q[0] + d[0] / L * 60}" y2="${q[1] + d[1] / L * 60}" stroke="#e2483d" stroke-width="2.5" stroke-dasharray="5 4"/>`; });
+  P.forEach(p => s += `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#1d2230"/>`);
+  const sum = 180 * (n - 2), one = Math.round(sum / n * 100) / 100, diag = n * (n - 3) / 2;
+  const name = { 3: '삼각형', 4: '사각형', 5: '오각형', 6: '육각형', 7: '칠각형', 8: '팔각형', 9: '구각형', 10: '십각형', 11: '십일각형', 12: '십이각형' }[n];
+  return { svg: svgWrap(W, H, s), eq: g.m === 'all' ? `대각선 ${diag}개` : g.m === 'ext' ? '외각의 합 = 360°' : `내각의 합 = ${sum}°`,
+    note: g.m === 'one' ? `${name}: 한 꼭짓점에서 대각선 ${n - 3}개 → 삼각형 <b>${n - 2}개</b><br>180° × ${n - 2} = <b>${sum}°</b><br>정${name}의 한 내각 = ${one}°` : g.m === 'all' ? `한 꼭짓점에서 ${n - 3}개씩 n개 → 두 번씩 셌으니 ÷2<br>${frac(`${n}×${n - 3}`, 2)} = <b>${diag}개</b>` : `외각의 합은 n과 상관없이 <b>360°</b><br>정${name}의 한 외각 = ${Math.round(360 / n * 100) / 100}°` };
+});
+
+/* 15. 부채꼴 */
+LABS.sector = (root, o) => labFrame(root, sl('r', '반지름 r', 1, 10, 1, 6, '#2f6fdb') + sl('t', '중심각', 10, 360, 10, 120, '#e2483d'), v => {
+  const W = 520, H = 360, cx = 260, cy = 180, R = 15 * v.r + 10, t = v.t * Math.PI / 180; let s = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#d9d5ca" stroke-width="2" stroke-dasharray="4 5"/>`;
+  const p1 = [cx + R * Math.cos(-t), cy + R * Math.sin(-t)];
+  if (v.t >= 360) s += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#fde7c8" stroke="#1d2230" stroke-width="3"/>`;
+  else s += `<path d="M${cx} ${cy} L${cx + R} ${cy} A${R} ${R} 0 ${v.t > 180 ? 1 : 0} 0 ${p1[0]} ${p1[1]} Z" fill="#fde7c8" stroke="#1d2230" stroke-width="3"/>` + `<path d="M${cx + R} ${cy} A${R} ${R} 0 ${v.t > 180 ? 1 : 0} 0 ${p1[0]} ${p1[1]}" fill="none" stroke="#e2483d" stroke-width="6"/>`;
+  s += T(cx + R / 2, cy + 22, 'r = ' + v.r, { fs: 15, c: '#2f6fdb', w: 800 }) + T(cx + 26 * Math.cos(-t / 2), cy + 26 * Math.sin(-t / 2) + 6, v.t + '°', { fs: 14, c: '#e2483d', w: 800 });
+  const L = piStr(2 * v.r * v.t, 360), S = piStr(v.r * v.r * v.t, 360);
+  return { svg: svgWrap(W, H, s), eq: `호 = ${L}, 넓이 = ${S}`, note: `원 전체의 ${frac(v.t, 360)} 만큼이야.<br>호의 길이 = 2π × ${v.r} × ${frac(v.t, 360)} = <b>${L}</b><br>넓이 = π × ${v.r}² × ${frac(v.t, 360)} = <b>${S}</b><br>중심각이 2배면 호도 넓이도 2배(정비례).` };
+});
+
+/* 16. 입체도형 — 다면체 / 회전체 / 겉넓이·부피 */
+LABS.solid = (root, o) => {
+  const mode = o.mode || 'poly';
+  const proj = (p, rot) => { const c = Math.cos(rot), s_ = Math.sin(rot), x = p[0] * c - p[1] * s_, y = p[0] * s_ + p[1] * c; return [260 + x * 120, 220 - p[2] * 150 + y * 40, y]; };
+  if (mode === 'poly') return labFrame(root, btns('k', [['prism', '각기둥'], ['pyr', '각뿔'], ['frus', '각뿔대']], 'prism') + sl('n', '밑면 n각형', 3, 8, 1, 5, '#2f6fdb') + sl('r', '돌려 보기', 0, 360, 5, 20), (v, g) => {
+    const n = v.n, rot = v.r * Math.PI / 180, k = g.k; let pts = [], edges = [];
+    for (let i = 0; i < n; i++) { const a = i * 2 * Math.PI / n; pts.push([Math.cos(a), Math.sin(a), 0]); }
+    if (k === 'prism' || k === 'frus') { const sc = k === 'frus' ? .5 : 1; for (let i = 0; i < n; i++) { const a = i * 2 * Math.PI / n; pts.push([sc * Math.cos(a), sc * Math.sin(a), 1]); } for (let i = 0; i < n; i++) edges.push([i, (i + 1) % n], [n + i, n + (i + 1) % n], [i, n + i]); }
+    else { pts.push([0, 0, 1.15]); for (let i = 0; i < n; i++) edges.push([i, (i + 1) % n], [i, n]); }
+    const Pp = pts.map(p => proj(p, rot)); let s = '';
+    edges.forEach(([a, b]) => { const back = (Pp[a][2] + Pp[b][2]) / 2 < -0.25 && !(k === 'pyr' && false); s += `<line x1="${Pp[a][0]}" y1="${Pp[a][1]}" x2="${Pp[b][0]}" y2="${Pp[b][1]}" stroke="#1d2230" stroke-width="${back ? 2 : 3.5}" ${back ? 'stroke-dasharray="6 6" opacity=".55"' : ''}/>`; });
+    Pp.forEach(p => s += `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#e2483d"/>`);
+    const Vn = k === 'pyr' ? n + 1 : 2 * n, En = k === 'pyr' ? 2 * n : 3 * n, Fn = k === 'pyr' ? n + 1 : n + 2;
+    const nm = ['', '', '', '삼', '사', '오', '육', '칠', '팔'][n] + '각' + { prism: '기둥', pyr: '뿔', frus: '뿔대' }[k];
+    return { svg: svgWrap(520, 340, s), eq: nm, note: `꼭짓점 <b>${Vn}</b>개, 모서리 <b>${En}</b>개, 면 <b>${Fn}</b>개<br>${Fn}면체야.<br>꼭짓점 − 모서리 + 면 = ${Vn} − ${En} + ${Fn} = <b>2</b>` };
+  });
+  if (mode === 'rev') return labFrame(root, btns('k', [['rect', '직사각형'], ['tri', '직각삼각형'], ['semi', '반원'], ['trap', '사다리꼴']], 'rect') + btns('c', [['none', '자르지 않기'], ['v', '축을 품게 자르기'], ['h', '축에 수직으로 자르기']], 'none'), (v, g) => {
+    const W = 540, H = 340, ax = 150; let s = `<line x1="${ax}" y1="20" x2="${ax}" y2="320" stroke="#e2483d" stroke-width="2" stroke-dasharray="8 6"/>` + T(ax, 16, '회전축', { fs: 13, c: '#e2483d' });
+    const prof = { rect: [[0, 0], [70, 0], [70, 200], [0, 200]], tri: [[0, 0], [80, 0], [0, 200]], semi: [...Array(21)].map((_, i) => { const a = -Math.PI / 2 + i * Math.PI / 20; return [100 * Math.cos(a), 100 + 100 * Math.sin(a)]; }), trap: [[0, 0], [90, 0], [50, 200], [0, 200]] }[g.k];
+    const base = 280, toXY = (p, cx) => [cx + p[0], base - p[1]];
+    s += `<path d="M${prof.map(p => toXY(p, ax).join(' ')).join(' L')} Z" fill="#e6eefc" stroke="#2f6fdb" stroke-width="3"/>` + T(ax + 40, 310, '이 도형을 돌리면 →', { fs: 13, c: '#646a7a', a: 'start' });
+    const cx = 400; const r = y => { let best = 0; for (let i = 0; i < prof.length; i++) { const a = prof[i], b = prof[(i + 1) % prof.length]; if ((a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]) best = Math.max(best, a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])); } return best; };
+    const ys = [...new Set(prof.map(p => p[1]))].sort((a, b) => a - b), top = Math.max(...ys);
+    let L = '', R = ''; for (let y = 0; y <= top; y += 4) { const rr = r(y); L += (y ? 'L' : 'M') + (cx - rr) + ' ' + (base - y); R = 'L' + (cx + rr) + ' ' + (base - y) + R; }
+    s += `<path d="${L}${R.replace(/^L/, 'L')}Z" fill="${g.c === 'v' ? '#fde7c8' : '#eef3fc'}" stroke="#1d2230" stroke-width="2.5"/>`;
+    [0, top].forEach(y => { const rr = r(y); if (rr > 2) s += `<ellipse cx="${cx}" cy="${base - y}" rx="${rr}" ry="${rr * .25}" fill="${y ? '#fff' : 'none'}" stroke="#1d2230" stroke-width="2.5" ${y ? '' : 'stroke-dasharray="0"'}/>`; });
+    if (g.c === 'h') { const y = top * .45, rr = r(y); s += `<ellipse cx="${cx}" cy="${base - y}" rx="${rr}" ry="${rr * .25}" fill="#f08a1c" opacity=".8" stroke="#c05f00" stroke-width="2"/>`; }
+    const nm = { rect: '원기둥', tri: '원뿔', semi: '구', trap: '원뿔대' }[g.k];
+    return { svg: svgWrap(W, H, s), eq: nm, note: g.c === 'v' ? '회전축을 품은 평면으로 자르면 <b>선대칭도형</b>이 나와(주황).' : g.c === 'h' ? '회전축에 수직으로 자르면 단면은 언제나 <b>원</b>!' : `평면도형을 한 직선(회전축)을 중심으로 한 바퀴 돌린 입체 = 회전체.<br>모선: 옆면을 만드는 선분.` };
+  });
+  return labFrame(root, btns('k', [['cyl', '원기둥'], ['cone', '원뿔'], ['sph', '구']], 'cyl') + sl('r', '반지름 r', 1, 6, 1, 3, '#2f6fdb') + sl('h', '높이 h', 1, 10, 1, 5, '#e2483d'), (v, g) => {
+    const W = 540, H = 340, cx = 270, sc = 22, r = v.r * sc, h = v.h * sc, by = 290; let s = '';
+    if (g.k === 'cyl') s += `<path d="M${cx - r} ${by} L${cx - r} ${by - h} M${cx + r} ${by} L${cx + r} ${by - h}" stroke="#1d2230" stroke-width="3"/><ellipse cx="${cx}" cy="${by - h}" rx="${r}" ry="${r * .3}" fill="#e6eefc" stroke="#1d2230" stroke-width="3"/><path d="M${cx - r} ${by} A${r} ${r * .3} 0 0 0 ${cx + r} ${by}" fill="none" stroke="#1d2230" stroke-width="3"/><path d="M${cx - r} ${by} A${r} ${r * .3} 0 0 1 ${cx + r} ${by}" fill="none" stroke="#1d2230" stroke-width="2" stroke-dasharray="6 6" opacity=".5"/>`;
+    if (g.k === 'cone') s += `<path d="M${cx - r} ${by} L${cx} ${by - h} L${cx + r} ${by}" fill="#e6eefc" stroke="#1d2230" stroke-width="3"/><path d="M${cx - r} ${by} A${r} ${r * .3} 0 0 0 ${cx + r} ${by}" fill="#e6eefc" stroke="#1d2230" stroke-width="3"/><path d="M${cx - r} ${by} A${r} ${r * .3} 0 0 1 ${cx + r} ${by}" fill="none" stroke="#1d2230" stroke-width="2" stroke-dasharray="6 6" opacity=".5"/><line x1="${cx}" y1="${by}" x2="${cx}" y2="${by - h}" stroke="#e2483d" stroke-dasharray="5 5" stroke-width="2"/>`;
+    if (g.k === 'sph') s += `<circle cx="${cx}" cy="${by - r - 20}" r="${r}" fill="#e6eefc" stroke="#1d2230" stroke-width="3"/><ellipse cx="${cx}" cy="${by - r - 20}" rx="${r}" ry="${r * .3}" fill="none" stroke="#1d2230" stroke-width="2" stroke-dasharray="6 6" opacity=".6"/>`;
+    const yy = g.k === 'sph' ? by - r - 20 : by; s += `<line x1="${cx}" y1="${yy}" x2="${cx + r}" y2="${yy}" stroke="#2f6fdb" stroke-width="3"/>` + T(cx + r / 2, yy - 8, 'r', { c: '#2f6fdb', it: 1 });
+    if (g.k !== 'sph') s += T(cx - r - 18, by - h / 2, 'h', { c: '#e2483d', it: 1 });
+    const R = v.r, Hh = v.h; let area, vol, how;
+    if (g.k === 'cyl') { area = piStr(2 * R * R + 2 * R * Hh, 1); vol = piStr(R * R * Hh, 1); how = `겉넓이 = 밑넓이×2 + 옆넓이<br>= 2π·${R}² + 2π·${R}·${Hh} = <b>${area}</b><br>부피 = 밑넓이×높이 = <b>${vol}</b>`; }
+    else if (g.k === 'cone') { const l = Math.sqrt(R * R + Hh * Hh); const ok = Number.isInteger(Math.round(l * 1000) / 1000) ? l : null; vol = piStr(R * R * Hh, 3); how = `부피 = ${frac(1, 3)} × 밑넓이 × 높이<br>= ${frac(1, 3)} × π·${R}² × ${Hh} = <b>${vol}</b><br>같은 밑면·높이 원기둥의 ${frac(1, 3)}!` + (ok ? `<br>모선 ${ok}, 겉넓이 = ${piStr(R * R + R * ok, 1)}` : ''); }
+    else { area = piStr(4 * R * R, 1); vol = piStr(4 * R ** 3, 3); how = `겉넓이 = 4πr² = <b>${area}</b><br>부피 = ${frac(4, 3)}πr³ = <b>${vol}</b>`; }
+    return { svg: svgWrap(W, H, s), eq: g.k === 'cone' ? `V = ${vol}` : `S = ${area}, V = ${vol}`, note: how };
+  });
+};
+
+/* 17. 자료 — 줄기와 잎 / 도수분포표·히스토그램 / 상대도수 */
+const SAMPLE = [52, 58, 61, 63, 64, 67, 68, 70, 71, 72, 73, 75, 76, 77, 78, 79, 81, 82, 84, 85, 86, 88, 91, 94, 97];
+LABS.hist = (root, o) => {
+  let data = SAMPLE.slice();
+  const newData = () => { const n = 25, m = rnd(65, 80); data = [...Array(n)].map(() => Math.max(40, Math.min(100, Math.round(m + (Math.random() + Math.random() + Math.random() - 1.5) * 26)))).sort((a, b) => a - b); };
+  const mode = o.mode || 'hist';
+  if (mode === 'stem') { const up = () => {
+    const stems = {}; data.forEach(d => { const s = Math.floor(d / 10); (stems[s] = stems[s] || []).push(d % 10); });
+    let s = T(70, 30, '줄기', { fs: 16, c: '#646a7a' }) + T(250, 30, '잎', { fs: 16, c: '#646a7a' }) + `<line x1="110" y1="14" x2="110" y2="${50 + Object.keys(stems).length * 46}" stroke="#1d2230" stroke-width="2.5"/>`;
+    Object.keys(stems).sort().forEach((k, i) => { const y = 66 + i * 46; s += T(70, y, k, { fs: 22, w: 800, c: '#2f6fdb' }); stems[k].sort((a, b) => a - b).forEach((l, j) => s += T(135 + j * 30, y, l, { fs: 22, w: 700 })); });
+    return { svg: svgWrap(520, 70 + Object.keys(stems).length * 46, s), eq: `자료 ${data.length}개`, note: `줄기 = 십의 자리, 잎 = 일의 자리<br>(${'5|2'}는 52점)<br>잎이 가장 많은 줄기: <b>${Object.keys(stems).reduce((a, b) => stems[a].length >= stems[b].length ? a : b)}0점대</b><br>잎은 작은 수부터 써.` };
+  }; up.act = () => newData(); return labFrame(root, `<div class="btns"><button data-act="new">새 자료 만들기</button></div>`, up); }
+  if (mode === 'rel') {
+    const A = [3, 6, 7, 3, 1], B = [2, 6, 12, 7, 3], labs = ['50~60', '60~70', '70~80', '80~90', '90~100'];
+    return labFrame(root, btns('m', [['f', '도수로 보기'], ['r', '상대도수로 보기']], 'f'), (v, g) => {
+      const W = 540, H = 340, sa = A.reduce((a, b) => a + b), sb = B.reduce((a, b) => a + b), rel = g.m === 'r';
+      const val = (arr, s, i) => rel ? arr[i] / s : arr[i], mx = rel ? 0.45 : 13, X = i => 70 + i * 90, Y = y => 290 - y / mx * 250;
+      let s = `<line x1="40" y1="290" x2="520" y2="290" stroke="#1d2230" stroke-width="2"/><line x1="40" y1="290" x2="40" y2="30" stroke="#1d2230" stroke-width="2"/>`;
+      for (let t = 0; t <= (rel ? 4 : 12); t += rel ? 1 : 3) { const y = rel ? t / 10 : t; s += `<line x1="36" y1="${Y(y)}" x2="520" y2="${Y(y)}" stroke="#eee"/>` + T(32, Y(y) + 5, rel ? y.toFixed(1) : y, { a: 'end', fs: 12, c: '#646a7a', w: 500 }); }
+      labs.forEach((l, i) => s += T(X(i) + 25, 312, l, { fs: 12, c: '#646a7a', w: 500 }));
+      [[A, sa, '#2f6fdb', 'A반 ' + sa + '명'], [B, sb, '#e2483d', 'B반 ' + sb + '명']].forEach(([arr, sm, c, nm], k) => { s += `<path d="M${arr.map((_, i) => X(i) + 25 + ' ' + Y(val(arr, sm, i))).join(' L')}" fill="none" stroke="${c}" stroke-width="4"/>`; arr.forEach((_, i) => s += `<circle cx="${X(i) + 25}" cy="${Y(val(arr, sm, i))}" r="6" fill="${c}"/>`); s += T(380, 50 + k * 24, '● ' + nm, { a: 'start', fs: 15, c, w: 800 }); });
+      return { svg: svgWrap(W, H, s), eq: rel ? '상대도수 = 도수 ÷ 전체' : '도수(명)', note: rel ? `A반 70~80점: 7 ÷ ${sa} = <b>${(7 / sa).toFixed(2)}</b><br>B반 70~80점: 12 ÷ ${sb} = <b>${(12 / sb).toFixed(2)}</b><br>전체 수가 다를 땐 <b>상대도수</b>로 비교!` : '도수만 보면 B반이 거의 다 많아 보여.<br>그런데 B반은 사람 수 자체가 더 많아.<br>→ 상대도수 버튼을 눌러 봐.' };
+    });
+  }
+  const up = (v, g) => {
+    const w = v.w, lo = Math.floor(Math.min(...data) / w) * w, hi = Math.ceil((Math.max(...data) + 1) / w) * w, k = (hi - lo) / w, f = [...Array(k)].map((_, i) => data.filter(d => d >= lo + i * w && d < lo + (i + 1) * w).length), mx = Math.max(...f);
+    const W = 540, H = 340, bx = 50, bw = 460 / k, Y = y => 290 - y / (mx + 1) * 250; let s = `<line x1="${bx - 6}" y1="290" x2="520" y2="290" stroke="#1d2230" stroke-width="2"/><line x1="${bx - 6}" y1="290" x2="${bx - 6}" y2="30" stroke="#1d2230" stroke-width="2"/>`;
+    for (let t = 0; t <= mx + 1; t += mx > 8 ? 2 : 1) s += T(bx - 12, Y(t) + 5, t, { a: 'end', fs: 12, c: '#646a7a', w: 500 }) + `<line x1="${bx - 6}" y1="${Y(t)}" x2="520" y2="${Y(t)}" stroke="#f0eee8"/>`;
+    f.forEach((c, i) => { s += `<rect x="${bx + i * bw}" y="${Y(c)}" width="${bw}" height="${290 - Y(c)}" fill="#dbe7fb" stroke="#2f6fdb" stroke-width="2"/>`; if (c) s += T(bx + i * bw + bw / 2, Y(c) - 6, c, { fs: 14, c: '#2f6fdb', w: 800 }); });
+    for (let i = 0; i <= k; i++) if (k <= 8 || i % 2 === 0) s += T(bx + i * bw, 310, lo + i * w, { fs: 12, c: '#646a7a', w: 500 });
+    if (g.p === 'on') { const pts = [[bx - bw / 2, 290], ...f.map((c, i) => [bx + i * bw + bw / 2, Y(c)]), [bx + k * bw + bw / 2, 290]]; s += `<path d="M${pts.map(p => p.join(' ')).join(' L')}" fill="none" stroke="#e2483d" stroke-width="3.5"/>` + pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#e2483d"/>`).join(''); }
+    const best = f.indexOf(mx);
+    return { svg: svgWrap(W, H, s), eq: `계급 ${k}개, 계급의 크기 ${w}`, note: `도수가 가장 큰 계급: <b>${lo + best * w}이상 ${lo + (best + 1) * w}미만</b> (${mx}명)<br>계급의 크기를 바꿔 봐. 너무 크거나 작으면 모양이 안 보여.${g.p === 'on' ? '<br>빨간 선 = 도수분포다각형(양 끝 도수 0인 계급까지).' : ''}` };
+  };
+  up.act = () => newData();
+  return labFrame(root, sl('w', '계급의 크기', 5, 20, 5, 10, '#2f6fdb') + btns('p', [['off', '막대만'], ['on', '도수분포다각형']], 'off') + `<div class="btns"><button data-act="new">새 자료 만들기</button></div>`, up);
+};
+
+/* 게임 — 10문제 빠른 퀴즈. 개념 데이터 game:{gen:'이름'} 또는 game:{qs:[[문제, 정답, 오답, 오답, 오답], …]} */
+'use strict';
+/* 문제 만들기: {q, a, w:[오답…]} */
+const uniqW = (a, cands, n = 3) => { const out = []; for (const c of shuffle(cands)) { const s = String(c); if (s !== String(a) && !out.map(String).includes(s)) out.push(c); if (out.length === n) break; } let k = 1; while (out.length < n) { const c = typeof a === 'number' ? a + k * (k % 2 ? 1 : -1) * (1 + out.length) : a + "'".repeat(k); if (String(c) !== String(a) && !out.map(String).includes(String(c))) out.push(c); k++; } return out; };
+const near = (a, d = [1, -1, 2, -2, 10, -10]) => d.map(x => a + x);
+const GEN = {
+  prime() { const n = pick([2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 1, 9, 15, 21, 25, 27, 33, 35, 39, 49, 51, 57, 91]); return { q: `${n}은 소수일까?`, a: isPrime(n) ? '소수' : n === 1 ? '둘 다 아님' : '합성수', w: ['소수', '합성수', '둘 다 아님'].filter(x => x !== (isPrime(n) ? '소수' : n === 1 ? '둘 다 아님' : '합성수')), two: n !== 1 && Math.random() < .3 }; },
+  power() { const a = rnd(2, 5), n = rnd(2, 4); return pick([{ q: `${a}${sup(n)} 의 값은?`, a: a ** n, w: uniqW(a ** n, [a * n, a ** (n + 1), a ** (n - 1), (a + 1) ** n]) }, { q: `${Array(n).fill(a).join(' × ')} 를 거듭제곱으로?`, a: a + sup(n), w: uniqW(a + sup(n), [n + sup(a), a + sup(n + 1), a * n + '']) }]); },
+  pfact() { const n = pick([12, 18, 20, 24, 28, 30, 36, 40, 42, 45, 48, 54, 60, 72, 84, 90, 96, 100, 108, 120]); const a = factorStr(n); const f = factorMap(n), ks = Object.keys(f); const w = [ks.map(p => p + (f[p] + 1 > 1 ? sup(f[p] + 1) : '')).join(' × '), ks.map(p => p + sup(Math.max(1, f[p] - 1))).join(' × ').replace(/¹/g, ''), factorStr(n * 2), factorStr(n / ks[0] * 3)]; return { q: `${n} 을 소인수분해하면?`, a, w: uniqW(a, w) }; },
+  divcount() { const n = pick([12, 18, 20, 24, 36, 48, 60, 72, 100]); const f = factorMap(n), c = Object.values(f).reduce((s, e) => s * (e + 1), 1); return { q: `${n} = ${factorStr(n)}<br>약수는 몇 개?`, a: c, w: uniqW(c, near(c, [1, -1, 2, -2, 3])) }; },
+  gcd() { const g = pick([2, 3, 4, 5, 6, 8, 12]), a = g * pick([2, 3, 5, 7]), b = g * pick([3, 4, 5, 7, 9].filter(x => gcd(x, a / g) === 1)); return { q: `${a} 와 ${b} 의 최대공약수는?`, a: gcd(a, b), w: uniqW(gcd(a, b), [gcd(a, b) * 2, gcd(a, b) / 2, a * b / gcd(a, b), 1, gcd(a, b) + 1].filter(Number.isInteger)) }; },
+  lcm() { const a = pick([4, 6, 8, 9, 10, 12, 15]), b = pick([6, 9, 10, 14, 15, 18, 20].filter(x => x !== a)); const l = a * b / gcd(a, b); return { q: `${a} 와 ${b} 의 최소공배수는?`, a: l, w: uniqW(l, [a * b, l / 2, l * 2, gcd(a, b), l + a].filter(x => Number.isInteger(x))) }; },
+  intadd() { const a = rnd(-9, 9), b = rnd(-9, 9), sub = Math.random() < .5, r = sub ? a - b : a + b; return { q: `${N(a)} ${sub ? '−' : '+'} ${P(b)} = ?`, a: N(r), w: uniqW(N(r), [N(-r), N(sub ? a + b : a - b), N(r + 1), N(r - 2), N(-a - b)]) }; },
+  intmul() { const a = rnd(-6, 6) || 2, b = rnd(-6, 6) || -3, div = Math.random() < .4; if (div) { const p = a * b; return { q: `${N(p)} ÷ ${P(b)} = ?`, a: N(a), w: uniqW(N(a), [N(-a), N(p * b), N(a + 1)]) }; } return { q: `${P(a)} × ${P(b)} = ?`, a: N(a * b), w: uniqW(N(a * b), [N(-a * b), N(a + b), N(a * b + 1)]) }; },
+  abs() { const a = rnd(-9, 9), b = rnd(-9, 9); if (Math.random() < .4) return { q: `|${N(a)}| 의 값은?`, a: Math.abs(a), w: uniqW(Math.abs(a), [N(-Math.abs(a)), 0, Math.abs(a) + 1, Math.abs(a) * 2]) }; const r = a < b ? '<' : a > b ? '>' : '='; return { q: `${N(a)} ☐ ${N(b)}`, a: r, w: ['<', '>', '='].filter(x => x !== r), two: true }; },
+  expr() { const L = [['a × 3 × b', '3ab', ['a3b', '3a b', 'ab3']], ['x × x × 2', '2x²', ['2x', 'x²2', '4x']], ['a ÷ 4', frac('a', 4), ['4a', frac(4, 'a'), 'a4']], ['(−1) × x', '−x', ['−1x', 'x', '1−x']], ['x × 0.1', '0.1x', ['0.x', 'x0.1', '0.01x']], ['a ÷ b × c', frac('ac', 'b'), [frac('a', 'bc'), 'abc', frac('b', 'ac')]], ['y × y × y', 'y³', ['3y', 'y3', 'y²']], ['x ÷ (−2)', '−' + frac('x', 2), [frac(-2, 'x'), '−2x', frac('x', 2)]]]; const [q, a, w] = pick(L); return { q: `${q} 를 기호를 생략해 쓰면?`, a, w }; },
+  subst() { const a = pick([2, 3, -2, -3, 4, -1]), b = rnd(-6, 6), x = rnd(-3, 3) || -2, sq = Math.random() < .3; if (sq) { const v = -x * x + b; return { q: `x = ${N(x)} 일 때 −x² ${b < 0 ? '−' : '+'} ${Math.abs(b)} 의 값은?`, a: N(v), w: uniqW(N(v), [N(x * x + b), N(-x * x - b), N(2 * x + b), N(v + 1)]) }; } const v = a * x + b; const ex = (a === 1 ? '' : a === -1 ? '−' : N(a)) + 'x ' + (b < 0 ? '− ' : '+ ') + Math.abs(b); return { q: `x = ${N(x)} 일 때 ${ex} 의 값은?`, a: N(v), w: uniqW(N(v), [N(-v), N(a * -x + b), N(a + x + b), N(v + 2)]) }; },
+  like() { const a = rnd(-5, 5) || 2, b = rnd(-6, 6), c = rnd(-5, 5) || -3, d = rnd(-6, 6), sub = Math.random() < .5; const f = (p, q) => { const t = p === 0 ? '' : (p === 1 ? '' : p === -1 ? '−' : N(p)) + 'x'; return t + (q ? (t ? (q > 0 ? ' + ' : ' − ') + Math.abs(q) : N(q)) : (t ? '' : '0')); }; const r = sub ? f(a - c, b - d) : f(a + c, b + d); return { q: `(${f(a, b)}) ${sub ? '−' : '+'} (${f(c, d)})`, a: r, w: uniqW(r, [sub ? f(a - c, b + d) : f(a + c, b - d), sub ? f(a + c, b + d) : f(a - c, b + d), f(a + c + 1, b + d), sub ? f(a - c, d - b) : f(a + c, b + d + 1)]) }; },
+  solve() { const x = rnd(-5, 6), a = pick([2, 3, 4, 5, -2, -3]), b = rnd(-8, 8), c = a * x + b; const ex = N(a) + 'x ' + (b < 0 ? '− ' : '+ ') + Math.abs(b) + ' = ' + N(c); return { q: `${ex} 의 해는?`, a: 'x = ' + N(x), w: uniqW('x = ' + N(x), ['x = ' + N(-x), 'x = ' + N(x + 1), 'x = ' + N(c - b), 'x = ' + N(x - 2), 'x = ' + N(c + b)]) }; },
+  eqprop() { return pick([{ q: 'a = b 이면 a + 3 = b + 3 이다', a: 'O', w: ['X'], two: true }, { q: 'a = b 이면 a − 2 = 2 − b 이다', a: 'X', w: ['O'], two: true }, { q: 'a = b 이면 3a = 3b 이다', a: 'O', w: ['X'], two: true }, { q: 'a = b 이면 {a|c} = {b|c} 이다 (c ≠ 0)', a: 'O', w: ['X'], two: true }, { q: 'ac = bc 이면 반드시 a = b 이다', a: 'X', w: ['O'], two: true }, { q: '2x + 1 = 7 은 방정식이다', a: 'O', w: ['X'], two: true }, { q: '2x + 2 = 2(x + 1) 은 항등식이다', a: 'O', w: ['X'], two: true }, { q: '3x − 1 은 등식이다', a: 'X', w: ['O'], two: true }]); },
+  quad() { const x = rnd(-5, 5), y = rnd(-5, 5); const a = !x || !y ? '어느 사분면도 아님' : x > 0 ? (y > 0 ? '제1사분면' : '제4사분면') : (y > 0 ? '제2사분면' : '제3사분면'); return { q: `점 (${N(x)}, ${N(y)}) 은 어디에?`, a, w: ['제1사분면', '제2사분면', '제3사분면', '제4사분면', '어느 사분면도 아님'].filter(t => t !== a).slice(0, 3) }; },
+  direct() { const a = pick([2, 3, -2, -3, 4, -4, frac(1, 2)]); if (typeof a === 'string') { return { q: `y = ${a}x 에서 x = 6 일 때 y는?`, a: 3, w: [12, 2, '−3'] }; } const x = rnd(1, 4), y = a * x; return { q: `y가 x에 정비례하고 x = ${x} 일 때 y = ${N(y)} 이면 식은?`, a: `y = ${N(a)}x`, w: uniqW(`y = ${N(a)}x`, [`y = ${N(-a)}x`, `y = ${frac(N(y * x), 'x')}`, `y = ${N(a + 1)}x`, `y = x + ${N(y - x)}`]) }; },
+  inverse() { const a = pick([6, 12, -6, -12, 8, 24]), x = pick([1, 2, 3, 4, 6].filter(t => a % t === 0)), y = a / x; return { q: `y가 x에 반비례하고 x = ${x} 일 때 y = ${N(y)} 이면 식은?`, a: `y = ${frac(N(a), 'x')}`, w: uniqW(`y = ${frac(N(a), 'x')}`, [`y = ${N(y / x === Math.round(y / x) ? y / x : a)}x`, `y = ${frac(N(-a), 'x')}`, `y = ${frac(N(a * 2), 'x')}`, `y = ${frac('x', N(a))}`]) }; },
+  vert() { const t = rnd(25, 155); return pick([{ q: `두 직선이 만나서 생긴 각 하나가 ${t}°. 그 맞꼭지각은?`, a: t + '°', w: uniqW(t + '°', [(180 - t) + '°', (90 - t > 0 ? 90 - t : 360 - t) + '°', 2 * t + '°']) }, { q: `두 직선이 만나서 생긴 각 하나가 ${t}°. 옆에 붙은 각은?`, a: (180 - t) + '°', w: uniqW((180 - t) + '°', [t + '°', (360 - t) + '°', Math.abs(90 - t) + '°']) }]); },
+  parallel() { const t = rnd(35, 145); return pick([{ q: `l ∥ m 일 때 동위각 하나가 ${t}°. 다른 하나는?`, a: t + '°', w: uniqW(t + '°', [(180 - t) + '°', (360 - t) + '°', Math.abs(90 - t) + '°']) }, { q: `l ∥ m 일 때 엇각 하나가 ${t}°. 다른 하나는?`, a: t + '°', w: uniqW(t + '°', [(180 - t) + '°', (360 - t) + '°', Math.abs(90 - t) + '°']) }, { q: `동위각이 ${t}°, ${t + pick([2, 5, -4])}° 이면 두 직선은 평행?`, a: '아니다', w: ['평행하다'], two: true }]); },
+  tri() { const a = rnd(2, 9), b = rnd(2, 9), c = rnd(2, 12), mx = Math.max(a, b, c), ok = mx < a + b + c - mx; return { q: `세 변의 길이 ${a}, ${b}, ${c}로 삼각형을 만들 수 있을까?`, a: ok ? '있다' : '없다', w: [ok ? '없다' : '있다'], two: true }; },
+  polysum() { const n = rnd(4, 12), nm = { 4: '사각형', 5: '오각형', 6: '육각형', 7: '칠각형', 8: '팔각형', 9: '구각형', 10: '십각형', 11: '십일각형', 12: '십이각형' }[n]; return pick([{ q: `${nm}의 내각의 합은?`, a: 180 * (n - 2) + '°', w: uniqW(180 * (n - 2) + '°', [180 * n + '°', 180 * (n - 1) + '°', 180 * (n - 3) + '°', 360 * (n - 2) + '°']) }, { q: `${nm}의 대각선은 모두 몇 개?`, a: n * (n - 3) / 2, w: uniqW(n * (n - 3) / 2, [n * (n - 3), n - 3, n * (n - 2) / 2, n * (n - 1) / 2]) }, { q: `${nm}의 외각의 합은?`, a: '360°', w: uniqW('360°', ['180°', 180 * (n - 2) + '°', 360 * (n - 2) + '°', '540°', '720°']) }, { q: `정${nm}의 한 외각은?`, a: Math.round(360 / n * 10) / 10 + '°', w: uniqW(Math.round(360 / n * 10) / 10 + '°', [Math.round(180 * (n - 2) / n * 10) / 10 + '°', Math.round(180 / n * 10) / 10 + '°', '60°', '45°']) }]); },
+  sector() { const r = pick([2, 3, 4, 6, 9, 12]), t = pick([30, 45, 60, 90, 120, 150, 240]); const L = piStr(2 * r * t, 360), S = piStr(r * r * t, 360); return pick([{ q: `반지름 ${r}, 중심각 ${t}°인 부채꼴의 호의 길이는?`, a: L, w: uniqW(L, [S, piStr(r * t, 360), piStr(2 * r * t, 180), piStr(4 * r * t, 360)]) }, { q: `반지름 ${r}, 중심각 ${t}°인 부채꼴의 넓이는?`, a: S, w: uniqW(S, [L, piStr(r * t, 360), piStr(r * r * t, 180), piStr(2 * r * r * t, 360)]) }]); },
+  polyhedron() { const n = rnd(3, 8), k = pick(['기둥', '뿔', '뿔대']), nm = ['', '', '', '삼', '사', '오', '육', '칠', '팔'][n] + '각' + k; const V = k === '뿔' ? n + 1 : 2 * n, E = k === '뿔' ? 2 * n : 3 * n, F = k === '뿔' ? n + 1 : n + 2; const what = pick([['꼭짓점', V], ['모서리', E], ['면', F]]); return { q: `${nm}의 ${what[0]}의 개수는?`, a: what[1], w: uniqW(what[1], [V, E, F, what[1] + 1, what[1] - 1, n]) }; },
+  solidvol() { const r = rnd(1, 4), h = rnd(2, 9), k = pick(['cyl', 'cone', 'sph']); if (k === 'cyl') { const v = piStr(r * r * h, 1); return { q: `반지름 ${r}, 높이 ${h}인 원기둥의 부피는?`, a: v, w: uniqW(v, [piStr(r * r * h, 3), piStr(2 * r * h, 1), piStr(r * h, 1)]) }; } if (k === 'cone') { const v = piStr(r * r * h, 3); return { q: `반지름 ${r}, 높이 ${h}인 원뿔의 부피는?`, a: v, w: uniqW(v, [piStr(r * r * h, 1), piStr(r * h, 3), piStr(2 * r * r * h, 3)]) }; } const v = piStr(4 * r ** 3, 3); return { q: `반지름 ${r}인 구의 부피는?`, a: v, w: uniqW(v, [piStr(4 * r * r, 1), piStr(r ** 3, 1), piStr(4 * r ** 3, 1)]) }; },
+  relfreq() { const n = pick([20, 25, 40, 50]), f = rnd(2, 10), r = f / n; return pick([{ q: `전체 ${n}명 중 도수가 ${f}명인 계급의 상대도수는?`, a: r.toFixed(2).replace(/0$/, '').replace(/\.$/, ''), w: uniqW(r.toFixed(2).replace(/0$/, '').replace(/\.$/, ''), [(f / 100).toFixed(2), (r * 2).toFixed(2), (n / f).toFixed(1), (1 - r).toFixed(2)].map(x => x.replace(/0$/, ''))) }, { q: `상대도수의 총합은?`, a: '1', w: ['100', '0', '전체 도수'] }]); },
+};
+/* 문제 하나 고르기 */
+function makeQ(game) {
+  if (game.gen) { const g = GEN[game.gen](); return { q: g.q, a: String(g.a), ch: shuffle([String(g.a), ...g.w.slice(0, g.two ? 1 : 3).map(String)]) }; }
+  const it = pick(game.qs); return { q: it[0], a: String(it[1]), ch: shuffle(it.slice(1).map(String)) };
+}
+function makeSet(game, n = 10) {
+  const set = [], seen = new Set();
+  if (game.qs && !game.gen) { const pool = shuffle(game.qs); for (let i = 0; i < n; i++) { const it = pool[i % pool.length]; set.push({ q: it[0], a: String(it[1]), ch: shuffle(it.slice(1).map(String)) }); } return set; }
+  let guard = 0; while (set.length < n && guard++ < 200) { const q = makeQ(game); if (seen.has(q.q) && guard < 150) continue; seen.add(q.q); set.push(q); }
+  return set;
+}
+/* 게임 화면 */
+function runGame(root, k, onLine) {
+  const key = 'best_' + k.uid, best = LS.get(key, null);
+  const start = () => {
+    const set = makeSet(k.game, 10); let i = 0, score = 0, combo = 0, t0 = Date.now(), lock = false;
+    const show = () => {
+      const q = set[i];
+      root.innerHTML = `<div class="game"><div class="ghead"><span>${i + 1} / 10</span><span class="combo">${combo >= 2 ? combo + '연속 정답!' : ''}</span><span>점수 ${score}</span></div><div class="gbar"><i style="width:${i * 10}%"></i></div><div class="gq">${md(q.q)}</div><div class="gch">${q.ch.map((c, j) => `<button data-c="${esc(c)}"><kbd>${j + 1}</kbd>${md(c)}</button>`).join('')}</div></div>`;
+      $$('.gch button', root).forEach(b => b.onclick = () => answer(b));
+    };
+    const answer = b => {
+      if (lock) return; lock = true; const q = set[i], ok = b.dataset.c === q.a;
+      if (ok) { combo++; score += 10 + Math.min(combo - 1, 5) * 2; b.classList.add('ok'); } else { combo = 0; b.classList.add('no'); $$('.gch button', root).forEach(x => { if (x.dataset.c === q.a) x.classList.add('ok'); }); }
+      setTimeout(() => { lock = false; i++; if (i < 10) show(); else end(); }, ok ? 550 : 1300);
+    };
+    const end = () => {
+      const sec = Math.round((Date.now() - t0) / 1000), stars = score >= 120 ? 3 : score >= 80 ? 2 : score >= 40 ? 1 : 0, b = LS.get(key, null), nb = !b || score > b.score;
+      if (nb) LS.set(key, { score, sec });
+      root.innerHTML = `<div class="gend"><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div><div class="score">${score}점</div><p class="muted">${sec}초 걸렸어. ${nb ? '<b>최고 기록!</b>' : `최고 기록 ${b.score}점`}</p><button class="act main" style="margin:10px auto" data-again>다시 하기</button></div>`;
+      $('[data-again]', root).onclick = start;
+    };
+    show();
+  };
+  root.onkeydown = null;
+  root.innerHTML = `<div class="gstart"><span class="badge b-g" style="width:46px;height:46px;font-size:22px;border-radius:12px">게</span><h3>${esc(k.game.title || k.name + ' 10문제')}</h3><p class="muted">보기를 누르거나 키보드 1~4로 골라. 연속으로 맞히면 점수가 더 붙어.${best ? `<br>최고 기록 ${best.score}점` : ''}</p><button class="act main" data-go>▶ 시작</button></div>`;
+  $('[data-go]', root).onclick = start;
+}
+document.addEventListener('keydown', e => { const g = $('.gch'); if (!g || !g.offsetParent) return; const n = +e.key; if (n >= 1 && n <= 4) { const b = $$('button', g)[n - 1]; if (b) b.click(); } });
+
+</script>
+<script src="courses/m1.js"></script>
+<script>
+/* 수학 노선도 — 화면 */
+'use strict';
+const app = $('#app');
+let ALL = [];                       // 모든 개념 [{uid, name, unit, course, ...}]
+function indexAll() {
+  ALL = [];
+  Object.values(MATH.courses).forEach(c => c.units.forEach((u, ui) => u.ks.forEach((k, ki) => {
+    k.uid = c.id + '.' + (ui + 1) + '.' + (ki + 1); k.course = c; k.unit = u; k.ui = ui; k.ki = ki; ALL.push(k);
+  })));
+  ALL.forEach((k, i) => { k.prev = ALL[i - 1] && ALL[i - 1].course === k.course ? ALL[i - 1] : null; k.next = ALL[i + 1] && ALL[i + 1].course === k.course ? ALL[i + 1] : null; });
+}
+const byUid = uid => ALL.find(k => k.uid === uid);
+const lineOf = id => LINES.find(l => l.id === id);
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+function go(h) { if (location.hash === h) route(); else location.hash = h; }
+
+/* ---------- 상단 띠 ---------- */
+function barHTML(right) {
+  return `<div class="bar"><button class="logo" data-home><i></i>수학 노선도</button><div class="search"><input id="q" placeholder="개념 이름으로 찾기 (예: 소인수, 절댓값, 부채꼴)" autocomplete="off"><div class="results hide"></div></div><div class="chips">${right || ''}</div></div>`;
+}
+function bindBar() {
+  $('[data-home]').onclick = () => go('#/');
+  const q = $('#q'), box = $('.results'); let sel = 0, hits = [];
+  const render = () => {
+    const t = q.value.trim().replace(/\s/g, ''); if (!t) { box.classList.add('hide'); return; }
+    hits = ALL.filter(k => (k.name + k.unit.name + (k.kw || '')).replace(/\s/g, '').includes(t)).slice(0, 10);
+    const soon = LINES.flatMap(l => l.st.map(s => [l, s])).filter(([l, s]) => !MATH.courses[l.id] && s.replace(/\s/g, '').includes(t)).slice(0, 4);
+    box.innerHTML = hits.map((k, i) => `<button data-u="${k.uid}" class="${i === sel ? 'sel' : ''}"><span class="ldot" style="border-color:${k.course.color}"></span><span><b>${esc(k.name)}</b> <small>${k.course.name} · ${esc(k.unit.name)}</small></span></button>`).join('') + soon.map(([l, s]) => `<button disabled><span class="ldot" style="border-color:${l.color};opacity:.5"></span><span style="color:#999">${s} <small>${l.name} · 준비 중</small></span></button>`).join('') || '<div class="empty">찾는 개념이 없어요.</div>';
+    box.classList.remove('hide'); $$('[data-u]', box).forEach(b => b.onclick = () => { q.value = ''; box.classList.add('hide'); go('#/k/' + b.dataset.u); });
+  };
+  q.oninput = () => { sel = 0; render(); };
+  q.onkeydown = e => { if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, hits.length - 1); render(); e.preventDefault(); } else if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); render(); e.preventDefault(); } else if (e.key === 'Enter' && hits[sel]) { q.value = ''; box.classList.add('hide'); go('#/k/' + hits[sel].uid); } else if (e.key === 'Escape') { q.value = ''; box.classList.add('hide'); } };
+  q.onblur = () => setTimeout(() => box.classList.add('hide'), 200);
+}
+
+/* ---------- 노선도 ---------- */
+let mapFilter = 'all';
+function mapSVG() {
+  const show = LINES.filter(l => mapFilter === 'all' || l.band === mapFilter);
+  const X0 = 150, X1 = 1190, gap = 80, bandGap = 22; let y = 50, pos = {}, rowsY = {}, last = null, bands = {};
+  show.forEach(l => { if (last && last !== l.band) y += bandGap; rowsY[l.id] = y; (bands[l.band] = bands[l.band] || [y, y]); bands[l.band][1] = y; last = l.band; y += gap; });
+  const H = y - gap + 50;
+  show.forEach(l => l.st.forEach((s, i) => pos[l.id + ':' + i] = [X0 + (X1 - X0) * (i / (l.st.length - 1)), rowsY[l.id]]));
+  let h = '';
+  const bandCol = { mid: '#f1f7ef', com: '#fdf4ea', sel: '#f5f1fb' }, bandName = { mid: '중학교', com: '고등 공통', sel: '고등 선택' };
+  Object.keys(bands).forEach(b => h += `<rect x="8" y="${bands[b][0] - 36}" width="1204" height="${bands[b][1] - bands[b][0] + 72}" rx="12" fill="${bandCol[b]}"/>`);
+  show.forEach(l => { const ready = !!MATH.courses[l.id]; h += `<line x1="${X0}" y1="${rowsY[l.id]}" x2="${X1}" y2="${rowsY[l.id]}" stroke="${l.color}" stroke-width="9" stroke-linecap="round" opacity="${ready ? 1 : .4}"/><rect x="14" y="${rowsY[l.id] - 15}" width="118" height="30" rx="15" fill="${l.color}" opacity="${ready ? 1 : .55}"/>` + T(73, rowsY[l.id] + 6, l.name, { fs: 15, c: '#fff', w: 800 }); });
+  const xs = new Set();
+  XFER.forEach(([a, i, b, j]) => { const p = pos[a + ':' + i], q = pos[b + ':' + j]; if (!p || !q) return; xs.add(a + ':' + i); xs.add(b + ':' + j); const m = (p[1] + q[1]) / 2; h += `<path d="M${p[0]} ${p[1]} C ${p[0]} ${m}, ${q[0]} ${m}, ${q[0]} ${q[1]}" stroke="#1d2230" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round" fill="none" opacity=".6"/>`; });
+  const recent = LS.get('recent', [])[0], curU = recent && byUid(recent);
+  show.forEach(l => { const c = MATH.courses[l.id]; l.st.forEach((s, i) => {
+    const [x, yy] = pos[l.id + ':' + i], isX = xs.has(l.id + ':' + i), up = i % 2 === 0, u = c && c.units[i], name = u ? u.name : s, now = curU && curU.course.id === l.id && curU.ui === i;
+    h += `<g class="st" data-line="${l.id}" data-i="${i}">`;
+    h += `<rect x="${x - 40}" y="${yy - 34}" width="80" height="68" fill="transparent"/>`;
+    if (now) h += `<circle cx="${x}" cy="${yy}" r="18" fill="none" stroke="${l.color}" stroke-width="3" opacity=".5"/>`;
+    h += isX ? `<rect x="${x - 11}" y="${yy - 11}" width="22" height="22" rx="11" fill="#fff" stroke="#1d2230" stroke-width="3.5"/>` : `<circle cx="${x}" cy="${yy}" r="8" fill="#fff" stroke="${l.color}" stroke-width="4" opacity="${c ? 1 : .6}"/>`;
+    h += T(x, yy + (up ? -16 : 26), name, { fs: 13, w: now ? 800 : 500, c: c ? '#1d2230' : '#9aa0ad' });
+    if (u) { const kinds = ['cards', 'easy', 'lab', 'game'].filter(t => u.ks.some(k => k[t])), cs = { cards: '#1d2230', easy: '#2f6fdb', lab: '#f08a1c', game: '#e2483d' }; kinds.forEach((t, k) => h += `<rect x="${x - kinds.length * 4 + k * 8}" y="${yy + (up ? 14 : -24)}" width="6" height="6" rx="1.5" fill="${cs[t]}"/>`); }
+    h += '</g>';
+  }); });
+  return `<svg id="map" viewBox="0 0 1220 ${H}" width="100%">${h}</svg>`;
+}
+function home() {
+  const rec = LS.get('recent', []).map(byUid).filter(Boolean).slice(0, 6);
+  const nC = ALL.length;
+  app.innerHTML = barHTML(['all:전체', 'mid:중학교', 'com:고등 공통', 'sel:고등 선택'].map(s => { const [k, t] = s.split(':'); return `<button class="chip ${mapFilter === k ? 'on' : ''}" data-f="${k}">${t}</button>`; }).join('')) +
+    `<div class="home"><div class="hrow"><div><h1>어디로 갈까?</h1><p>과목이 노선, 단원이 역이야. 역을 누르면 그 단원의 개념 카드가 열려. (지금 ${nC}개 개념 준비됨)</p></div>
+    <div class="legend"><span><span class="badge b-k">카</span> 카드뉴스</span><span><span class="badge b-s">설</span> 쉬운 설명</span><span><span class="badge b-x">실</span> 실험</span><span><span class="badge b-g">게</span> 게임</span><span>◯ 환승 = 이어지는 개념</span></div></div>
+    <div class="mapbox">${mapSVG()}</div>
+    <div class="below"><div class="panel"><h3>내 수업 도구로 바로 가기</h3><div class="apps">${APPS.map(a => `<a class="app" href="${a.url}" target="_blank" rel="noopener"><span class="dot" style="background:${a.c}"></span><div><b>${a.name}</b><small>${a.sub}</small></div></a>`).join('')}</div></div>
+    <div class="panel"><h3>최근에 연 역</h3><div class="recent">${rec.length ? rec.map(k => `<button class="stn" data-u="${k.uid}"><span class="ldot" style="border-color:${k.course.color}"></span>${esc(k.name)}</button>`).join('') : '<span class="muted">아직 없어. 노선도에서 역을 눌러 봐.</span>'}</div></div></div></div>`;
+  bindBar();
+  $$('[data-f]').forEach(b => b.onclick = () => { mapFilter = b.dataset.f; home(); });
+  $$('#map .st').forEach(g => g.onclick = () => { const c = MATH.courses[g.dataset.line]; if (!c) { toast(lineOf(g.dataset.line).name + ' 노선은 준비 중이에요.'); return; } go('#/k/' + c.id + '.' + (+g.dataset.i + 1) + '.1'); });
+  $$('[data-u]').forEach(b => b.onclick = () => go('#/k/' + b.dataset.u));
+}
+
+/* ---------- 개념 화면 ---------- */
+const FIG_LABS = ['coord', 'prop', 'angle', 'polygon', 'sector', 'solid', 'tri3', 'construct', 'cube'];
+let cur = null, cardI = 0, tab = 'cards', phTab = 'card';
+const BG = ['#eef3fc', '#eef8f0', '#fff6e5', '#fdf0ee', '#f3effb'];
+function cardHTML(k, i) {
+  const c = k.cards[i]; return `<div class="card" style="background:${c.bg || BG[i % BG.length]};--line:${k.course.color}"><div class="no">${i + 1} / ${k.cards.length}</div><h2>${md(c.t)}</h2><div class="fig">${figure(c.f)}</div><p><span>${md(c.p)}</span></p><button class="tapL" aria-label="이전 카드"></button><button class="tapR" aria-label="다음 카드"></button></div>`;
+}
+function concept(uid) {
+  const k = byUid(uid); if (!k) { go('#/'); return; }
+  if (cur !== k) { cardI = 0; tab = 'cards'; phTab = 'card'; }
+  cur = k; const c = k.course, u = k.unit, L = lineOf(c.id);
+  const rec = LS.get('recent', []).filter(x => x !== uid); rec.unshift(uid); LS.set('recent', rec.slice(0, 8));
+  document.documentElement.style.setProperty('--line', c.color);
+  const links = (k.link || []).map(l => { const t = byUid(l); if (t) return `<button class="xfer" data-u="${t.uid}"><span class="ldot" style="border-color:${t.course.color}"></span>${t.course.name} · ${esc(t.name)}</button>`; const [lid, nm] = l.split(':'); const ln = lineOf(lid); return `<span class="xfer soon"><span class="ldot" style="border-color:${ln ? ln.color : '#999'}"></span>${ln ? ln.name : ''} · ${esc(nm)} (준비 중)</span>`; }).join('');
+  app.innerHTML = barHTML(`<button class="chip" data-home2>← 노선도</button><button class="chip" data-present>⛶ 크게 보기</button>`) +
+    `<div class="concept"><div class="sign"><div class="line"><i></i>${c.name}선</div><div class="name"><small>${['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ'][k.ui]}. ${esc(u.name)} · ${k.ki + 1}번째 역</small><b>${md(k.name)}</b></div>
+    <div class="nav"><button class="navbtn" data-prev ${k.prev ? '' : 'disabled'}>← ${k.prev ? esc(k.prev.name) : ''}</button><button class="navbtn" data-next ${k.next ? '' : 'disabled'}>${k.next ? esc(k.next.name) : ''} →</button></div></div>
+    <div class="track">${u.ks.map((x, i) => `${i ? `<div class="seg ${i > k.ki ? 'later' : ''}"></div>` : ''}<button class="st ${i < k.ki ? 'done' : i === k.ki ? 'now' : ''}" data-u="${x.uid}" title="${esc(x.name)}"><span>${esc(x.short || x.name)}</span></button>`).join('')}</div>
+    <div class="tabs" style="justify-content:center"><button class="tab ph ${phTab === 'card' ? 'on' : ''}" data-ph="card"><span class="badge b-k">카</span>카드·설명·게임</button><button class="tab ph ${phTab === 'lab' ? 'on' : ''}" data-ph="lab"><span class="badge b-x">실</span>실험</button></div>
+    <div class="grid ph-${phTab}"><div class="box cardbox"><div class="tabs"><button class="tab" data-t="cards"><span class="badge b-k">카</span>카드뉴스</button><button class="tab" data-t="easy"><span class="badge b-s">설</span>쉬운 설명</button><button class="tab" data-t="game"><span class="badge b-g">게</span>게임</button></div><div class="pane"></div></div>
+    <div class="box labbox lab"><div class="labhead"><h3><span class="badge b-x">실</span> 실험대 — ${esc(k.labTitle || '숫자를 움직여 봐')}</h3><div class="eq"></div></div><div class="labroot"></div>
+    <div class="actions"><button class="act main" data-t2="game">▶ 게임: ${esc(k.name)} 10문제</button>${k.lab && FIG_LABS.includes(k.lab.t) ? `<a class="act" href="${APPS[0].url}" target="_blank" rel="noopener">수학 그림에서 열기 ↗</a>` : ''}<button class="act" data-print>학습지로 인쇄</button></div>
+    ${links ? `<div class="transfer">이어지는 역: ${links}</div>` : ''}</div></div></div><div class="printsheet"></div>`;
+  bindBar();
+  $('[data-home2]').onclick = () => go('#/');
+  $('[data-present]').onclick = present;
+  if (k.prev) $('[data-prev]').onclick = () => go('#/k/' + k.prev.uid);
+  if (k.next) $('[data-next]').onclick = () => go('#/k/' + k.next.uid);
+  $$('[data-u]').forEach(b => b.onclick = () => go('#/k/' + b.dataset.u));
+  $$('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; pane(); });
+  $('[data-t2]').onclick = () => { tab = 'game'; phTab = 'card'; $('.grid').className = 'grid ph-card'; $$('[data-ph]').forEach(x => x.classList.toggle('on', x.dataset.ph === 'card')); pane(); $('.cardbox').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  $$('[data-ph]').forEach(b => b.onclick = () => { phTab = b.dataset.ph; $('.grid').className = 'grid ph-' + phTab; $$('[data-ph]').forEach(x => x.classList.toggle('on', x === b)); });
+  $('[data-print]').onclick = printSheet;
+  const lr = $('.labroot');
+  if (k.lab && LABS[k.lab.t]) LABS[k.lab.t](lr, k.lab, $('.labhead .eq')); else lr.innerHTML = '<p class="muted">이 개념의 실험대는 준비 중이에요.</p>';
+  pane();
+  window.scrollTo(0, 0);
+}
+
+function pane() {
+  const k = cur, p = $('.pane'); $$('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+  if (tab === 'cards') {
+    p.innerHTML = cardHTML(k, cardI) + `<div class="cardnav"><button data-cp>← 이전</button><div class="dots">${k.cards.map((_, i) => `<i class="${i === cardI ? 'on' : ''}"></i>`).join('')}</div><button class="main" data-cn>${cardI === k.cards.length - 1 ? '설명 보기 →' : '다음 →'}</button></div>`;
+    const prev = () => { if (cardI > 0) { cardI--; pane(); } }, next = () => { if (cardI < k.cards.length - 1) { cardI++; pane(); } else { tab = 'easy'; pane(); } };
+    $('[data-cp]', p).onclick = prev; $('[data-cn]', p).onclick = next; $('.tapL', p).onclick = prev; $('.tapR', p).onclick = next;
+  } else if (tab === 'easy') {
+    const e = k.easy;
+    p.innerHTML = `<div class="easy"><div class="one">${md(e.one)}</div><h4>예를 들면</h4><ul>${e.ex.map(x => `<li>${md(x)}</li>`).join('')}</ul><h4>자주 하는 실수</h4><ul class="miss">${e.miss.map(x => `<li>${md(x)}</li>`).join('')}</ul><h4>확인 문제</h4><div class="chk">${e.chk.map((q, i) => `<div class="chkq"><b>${i + 1}. ${md(q[0])}</b><button data-a="${i}">답 보기</button></div>`).join('')}</div></div>`;
+    $$('[data-a]', p).forEach(b => b.onclick = () => { b.outerHTML = `<span class="ans">${md(e.chk[+b.dataset.a][1])}</span>`; });
+  } else runGame(p, k);
+}
+document.addEventListener('keydown', e => {
+  if (!cur || location.hash.indexOf('#/k/') !== 0 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if ($('.present')) return;
+  if (tab === 'cards' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { const n = cur.cards.length; cardI = Math.max(0, Math.min(n - 1, cardI + (e.key === 'ArrowRight' ? 1 : -1))); pane(); }
+});
+
+/* ---------- 크게 보기(프로젝터) ---------- */
+function present() {
+  const k = cur, ov = document.createElement('div'); ov.className = 'present'; document.body.appendChild(ov);
+  const draw = () => { ov.innerHTML = cardHTML(k, cardI) + `<button class="pclose">✕ 닫기 (Esc)</button><div class="phint">← → 키나 화면 양쪽을 눌러 넘겨요</div>`; $('.pclose', ov).onclick = close; $('.tapL', ov).onclick = () => mv(-1); $('.tapR', ov).onclick = () => mv(1); };
+  const mv = d => { cardI = Math.max(0, Math.min(k.cards.length - 1, cardI + d)); draw(); };
+  const key = e => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { mv(1); e.preventDefault(); } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') mv(-1); };
+  const close = () => { document.removeEventListener('keydown', key); ov.remove(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); tab = 'cards'; pane(); };
+  document.addEventListener('keydown', key); draw();
+  if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+}
+
+/* ---------- 학습지 인쇄 ---------- */
+function printSheet() {
+  const k = cur, e = k.easy, set = k.game ? makeSet(k.game, 5) : [];
+  $('.printsheet').innerHTML = `<h1>${md(k.name)}</h1><div class="meta">${k.course.name} · ${esc(k.unit.name)} &nbsp;&nbsp; ___학년 ___반 ___번 이름 __________</div><div class="one">${md(e.one)}</div>
+  <b>예시</b><ul>${e.ex.map(x => `<li>${md(x)}</li>`).join('')}</ul><b>조심할 것</b><ul>${e.miss.map(x => `<li>${md(x)}</li>`).join('')}</ul>
+  <b>확인 문제</b>${[...e.chk.map(q => q[0]), ...set.map(q => q.q.replace(/<br>/g, ' '))].map((q, i) => `<div class="q">${i + 1}. ${md(q)}</div>`).join('')}
+  <div class="ans">정답 — ${[...e.chk.map(q => q[1]), ...set.map(q => q.a)].map((a, i) => `${i + 1}) ${md(a)}`).join(' &nbsp; ')}</div>`;
+  window.print();
+}
+
+/* ---------- 길 찾기 ---------- */
+function route() {
+  const h = location.hash || '#/';
+  if (h.indexOf('#/k/') === 0) concept(h.slice(4)); else { cur = null; home(); }
+}
+indexAll();
+window.addEventListener('hashchange', route);
+route();
+document.body.dataset.ready = 1;
+
+</script>
+</body>
+</html>

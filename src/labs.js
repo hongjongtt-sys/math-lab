@@ -12,8 +12,8 @@ function labFrame(root, ctrlHTML, update, opt = {}) {
   $$('[data-act]', root).forEach(b => b.onclick = () => { update.act && update.act(b.dataset.act, val, grp); go(); });
   function go() {
     $$('[data-v]', root).forEach(s => s.textContent = opt.fmt && opt.fmt[s.dataset.v] ? opt.fmt[s.dataset.v](val[s.dataset.v]) : N(val[s.dataset.v]));
-    const r = update(val, grp) || {}; st.innerHTML = r.svg || ''; note.innerHTML = r.note || ''; note.style.display = r.note ? '' : 'none';
-    if (opt.eq) opt.eq.innerHTML = r.eq || '';
+    const r = update(val, grp) || {}; st.innerHTML = r.svg || ''; note.innerHTML = md(r.note || ''); note.style.display = r.note ? '' : 'none';
+    if (opt.eq) opt.eq.innerHTML = md(r.eq || '');
   }
   go(); return go;
 }

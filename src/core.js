@@ -14,17 +14,69 @@ const N = v => { if (typeof v !== 'number') return v; const r = Math.round(v * 1
 const P = v => v < 0 ? '(' + N(v) + ')' : N(v);           // 괄호 친 수
 const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
 const sup = n => String(n).split('').map(c => SUP[c]).join('');
-const frac = (a, b) => `<span class="fr"><i>${a}</i><i>${b}</i></span>`;
+const fracHTML = (a, b) => `<span class="fr"><i>${a}</i><i>${b}</i></span>`;
+/* 분수는 {a|b} 표기로 만들고 md()가 수식으로 그림 */
+const frac = (a, b) => `{${a}|${b}}`;
 /* 분수 a/b를 약분해서 보여줌 */
 function fracN(a, b) { if (b < 0) { a = -a; b = -b; } const g = gcd(a, b) || 1; a /= g; b /= g; if (b === 1) return N(a); return (a < 0 ? '−' : '') + frac(Math.abs(a), b); }
 /* π 계수: (a/b)π */
 function piStr(a, b) { const g = gcd(a, b) || 1; a /= g; b /= g; if (a === 0) return '0'; if (b === 1) return (a === 1 ? '' : a) + 'π'; return frac(a, b) + 'π'; }
-/* 데이터 글 꾸미기: *강조*, {a|b} 분수, ^2 위첨자 */
+
+/* ---------- 수식(KaTeX) ----------
+   글 속의 수식 부분을 찾아 KaTeX로 그린다. $...$ 로 직접 쓴 TeX도 그대로 그린다.
+   표기: {a|b} 분수, x^2 · 2^a · a^(n+1) 지수, ² ³ 위첨자, − × ÷ ≤ ≥ ≠ π ∠ ° ∥ ⊥ ≡ △ √ */
+const SUPC = { '⁰': 0, '¹': 1, '²': 2, '³': 3, '⁴': 4, '⁵': 5, '⁶': 6, '⁷': 7, '⁸': 8, '⁹': 9 };
+const SYM = [['−', '-'], ['×', '\\times '], ['÷', '\\div '], ['≤', '\\le '], ['≥', '\\ge '], ['≠', '\\ne '], ['π', '\\pi '], ['θ', '\\theta '], ['∠', '\\angle '], ['∦', '\\nparallel '], ['∥', '\\parallel '], ['⊥', '\\perp '], ['≡', '\\equiv '], ['∽', '\\backsim '], ['△', '\\triangle '], ['…', '\\cdots '], ['·', '\\cdot '], ['%', '\\%'], ['→', '\\to ']];
+function toTex(t) {
+  SYM.forEach(([a, b]) => t = t.split(a).join(b));
+  t = t.replace(/√\s*\(([^()]*)\)/g, '\\sqrt{$1}').replace(/√\s*(\d+|[a-z])/g, '\\sqrt{$1}');
+  for (let i = 0; i < 4; i++) t = t.replace(/\{([^{}|]*)\|([^{}|]*)\}/g, '\\frac{$1}{$2}');
+  t = t.replace(/\^\(([^()]*)\)/g, '^{$1}').replace(/\^(\d+|[a-zA-Z])/g, '^{$1}');
+  t = t.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, m => '^{' + [...m].map(c => SUPC[c]).join('') + '}');
+  t = t.replace(/°/g, '^{\\circ}').replace(/(\d)\s*(km|cm|mm|kg)\b/g, '$1\\,\\text{$2}');
+  return t;
+}
+const MATHRUN = /[0-9A-Za-z+\-−×÷=()<>≤≥≠.,:|{}^⁰¹²³⁴⁵⁶⁷⁸⁹ πθ∠°∥∦⊥≡∽△√…·%'→]+/g;
+const TRIG = /[=+×÷<>≤≥≠^⁰¹²³⁴⁵⁶⁷⁸⁹{πθ∠°∥∦⊥≡∽△√]|−\s*[\d(a-z]|(^|[^A-Za-z])[a-z]([^A-Za-z]|$)|\d[a-z]|[a-z]\d/;
+const texCache = new Map();
+function katexOK() { return typeof window !== 'undefined' && window.katex && window.katex.renderToString; }
+function tex(t, display) {
+  const k = (display ? 'D' : 'I') + t; if (texCache.has(k)) return texCache.get(k);
+  let h; try { h = window.katex.renderToString(t, { throwOnError: false, strict: false, displayMode: !!display }); } catch (e) { h = esc(t); }
+  texCache.set(k, h); return h;
+}
+function plainHTML(s) { return s.replace(/\{([^{}|]+)\|([^{}|]+)\}/g, (m, a, b) => fracHTML(a, b)).replace(/\^\(([^()]*)\)/g, (m, d) => `<sup>${d}</sup>`).replace(/\^(\d+|[a-z])/g, (m, d) => /\d/.test(d) ? sup(d) : `<sup>${d}</sup>`); }
+function autoMath(text) {
+  const raw = text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+  if (!katexOK()) return plainHTML(text);
+  let out = '', last = 0; MATHRUN.lastIndex = 0; let m;
+  const keep = s => esc(s).replace(/\{([^{}|]+)\|([^{}|]+)\}/g, (q, a, b) => fracHTML(a, b));
+  while ((m = MATHRUN.exec(raw))) {
+    let run = m[0], st = m.index, en = st + run.length;
+    // 앞뒤 공백·문장부호·짝 안 맞는 괄호는 수식 밖으로
+    let lead = run.match(/^[\s,.:)]*/)[0], trail = run.match(/[\s,.:(]*$/)[0];
+    let core = run.slice(lead.length, run.length - trail.length);
+    while (core.endsWith(')') && (core.match(/\(/g) || []).length < (core.match(/\)/g) || []).length) { core = core.slice(0, -1); trail = ')' + trail; }
+    while (core.startsWith('(') && (core.match(/\(/g) || []).length > (core.match(/\)/g) || []).length) { core = core.slice(1); lead = lead + '('; }
+    const braces = (core.match(/\{/g) || []).length === (core.match(/\}/g) || []).length;
+    const isMath = core && braces && /[0-9A-Za-zπθ√∠△°]/.test(core) && !/\^$/.test(core) && TRIG.test(core) && !/^\d+(\.\d+)?\s*(km|cm|mm|m|kg|g|L)$/.test(core) && !/^[A-Z]{2,}$/.test(core);
+    out += keep(raw.slice(last, st));
+    out += isMath ? keep(lead) + tex(toTex(core)) + keep(trail) : keep(run);
+    last = en;
+  }
+  return out + keep(raw.slice(last));
+}
+/* 데이터 글 꾸미기: *강조*, $TeX$, 그리고 글 속 수식 자동 인식 */
 function md(s) {
-  return String(s == null ? '' : s)
-    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
-    .replace(/\{([^{}|]+)\|([^{}|]+)\}/g, (m, a, b) => frac(a, b))
-    .replace(/\^(\d+)/g, (m, d) => sup(d));
+  s = String(s == null ? '' : s);
+  const store = [];
+  s = s.replace(/\$\$([^$]+)\$\$/g, (m, t) => { store.push(katexOK() ? tex(t, true) : esc(t)); return '\u0001' + (store.length - 1) + '\u0002'; })
+       .replace(/\$([^$]+)\$/g, (m, t) => { store.push(katexOK() ? tex(t) : esc(t)); return '\u0001' + (store.length - 1) + '\u0002'; });
+  // 한글이 든 분수 {y의 증가량|x의 증가량} → 글자 분수
+  s = s.replace(/\{([^{}|]*[가-힣][^{}|]*)\|([^{}|]+)\}|\{([^{}|]+)\|([^{}|]*[가-힣][^{}|]*)\}/g, (m, a, b, c, d) => { const t = x => x.replace(/[가-힣 ]+/g, w => `\\text{${w}}`).replace(/−/g, '-'); const A = a ?? c, B = b ?? d; store.push(katexOK() ? tex(`\\dfrac{${t(A)}}{${t(B)}}`) : fracHTML(esc(A), esc(B))); return '\u0001' + (store.length - 1) + '\u0002'; });
+  s = s.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+  s = s.split(/(<\/?[a-zA-Z][^>]*>)/).map(p => /^<\/?[a-zA-Z][^>]*>$/.test(p) ? p : autoMath(p)).join('');
+  return s.replace(/\u0001(\d+)\u0002/g, (m, i) => store[+i]);
 }
 /* 소인수분해 */
 function factorize(n) { const f = []; let m = n; for (let p = 2; p * p <= m; p++) { while (m % p === 0) { f.push(p); m /= p; } } if (m > 1) f.push(m); return f; }

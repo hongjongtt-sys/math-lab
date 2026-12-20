@@ -211,3 +211,9 @@ a{color:inherit}
   .card .big{font-size:32px}.card .big.m{font-size:24px}.card .big.s{font-size:18px}
   .gq{font-size:21px}
 }
+
+/* 수식 */
+.katex{font-size:1.06em}
+.card h2 .katex{font-size:1em}
+.big .katex{font-size:1em}
+.card em .katex,.easy em .katex{background:none}

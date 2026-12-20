@@ -1,10 +1,10 @@
 // 사용: node test/run.js [shots]  — 모든 개념을 열고 카드·설명·실험·게임을 눌러 보며 오류를 찾는다
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
-const R = path.resolve(__dirname, '..'), OUT = process.argv[2];
+const KX = process.env.KATEX_DIR || '/tmp/kx/package/dist'; const R = path.resolve(__dirname, '..'), OUT = process.argv[2];
 const FONTCSS = ['Regular:400', 'SemiBold:600', 'ExtraBold:800'].map(s => { const [n, w] = s.split(':'); return `@font-face{font-family:Pretendard;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(R + '/fonts/Pretendard-' + n + '.woff2').toString('base64')})}`; }).join('');
 async function page(b, vp, ds = 1) {
   const p = await b.newPage({ viewport: vp, deviceScaleFactor: ds });
-  await p.route(/cdn\.jsdelivr/, r => r.fulfill({ contentType: 'text/css', body: FONTCSS }));
+  await p.route(/pretendard/, r => r.fulfill({ contentType: 'text/css', body: FONTCSS })); await p.route(/katex@0\.16\.11\/dist\/(.*)$/, r => { const fp = KX + '/' + r.request().url().split('/dist/')[1]; r.fulfill({ path: fp }); });
   p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon/.test(m.text())) p.errs.push(m.text()); });
   return p;
 }

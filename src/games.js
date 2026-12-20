@@ -1,7 +1,7 @@
 /* 게임 — 10문제 빠른 퀴즈. 개념 데이터 game:{gen:'이름'} 또는 game:{qs:[[문제, 정답, 오답, 오답, 오답], …]} */
 'use strict';
 /* 문제 만들기: {q, a, w:[오답…]} */
-const uniqW = (a, cands, n = 3) => { const out = []; for (const c of shuffle(cands)) { const s = String(c); if (s !== String(a) && !out.map(String).includes(s)) out.push(c); if (out.length === n) break; } let k = 1; while (out.length < n) { const c = typeof a === 'number' ? a + k * (k % 2 ? 1 : -1) * (1 + out.length) : a + "'".repeat(k); if (String(c) !== String(a) && !out.map(String).includes(String(c))) out.push(c); k++; } return out; };
+const uniqW = (a, cands, n = 3) => { const out = []; for (const c of shuffle(cands)) { const s = String(c); if (s !== String(a) && !out.map(String).includes(s)) out.push(c); if (out.length === n) break; } let k = 1; while (out.length < n) { const d = k * (k % 2 ? 1 : -1) * (1 + out.length); const c = typeof a === 'number' ? a + d : /\d/.test(a) ? String(a).replace(/(\d+)(?!.*\d)/, n => Math.max(1, +n + d)) : a + "'".repeat(k); if (String(c) !== String(a) && !out.map(String).includes(String(c))) out.push(c); k++; } return out; };
 const near = (a, d = [1, -1, 2, -2, 10, -10]) => d.map(x => a + x);
 const GEN = {
   prime() { const n = pick([2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 1, 9, 15, 21, 25, 27, 33, 35, 39, 49, 51, 57, 91]); return { q: `${n}은 소수일까?`, a: isPrime(n) ? '소수' : n === 1 ? '둘 다 아님' : '합성수', w: ['소수', '합성수', '둘 다 아님'].filter(x => x !== (isPrime(n) ? '소수' : n === 1 ? '둘 다 아님' : '합성수')), two: n !== 1 && Math.random() < .3 }; },

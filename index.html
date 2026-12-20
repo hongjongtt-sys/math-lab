@@ -262,18 +262,20 @@ function piStr(a, b) { const g = gcd(a, b) || 1; a /= g; b /= g; if (a === 0) re
    글 속의 수식 부분을 찾아 KaTeX로 그린다. $...$ 로 직접 쓴 TeX도 그대로 그린다.
    표기: {a|b} 분수, x^2 · 2^a · a^(n+1) 지수, ² ³ 위첨자, − × ÷ ≤ ≥ ≠ π ∠ ° ∥ ⊥ ≡ △ √ */
 const SUPC = { '⁰': 0, '¹': 1, '²': 2, '³': 3, '⁴': 4, '⁵': 5, '⁶': 6, '⁷': 7, '⁸': 8, '⁹': 9 };
-const SYM = [['−', '-'], ['×', '\\times '], ['÷', '\\div '], ['≤', '\\le '], ['≥', '\\ge '], ['≠', '\\ne '], ['π', '\\pi '], ['θ', '\\theta '], ['∠', '\\angle '], ['∦', '\\nparallel '], ['∥', '\\parallel '], ['⊥', '\\perp '], ['≡', '\\equiv '], ['∽', '\\backsim '], ['△', '\\triangle '], ['…', '\\cdots '], ['·', '\\cdot '], ['%', '\\%'], ['→', '\\to ']];
+const SYM = [['−', '-'], ['×', '\\times '], ['÷', '\\div '], ['≤', '\\le '], ['≥', '\\ge '], ['≠', '\\ne '], ['π', '\\pi '], ['θ', '\\theta '], ['∠', '\\angle '], ['∦', '\\nparallel '], ['∥', '\\parallel '], ['⊥', '\\perp '], ['≡', '\\equiv '], ['∽', '\\backsim '], ['△', '\\triangle '], ['…', '\\cdots '], ['·', '\\cdot '], ['%', '\\%'], ['→', '\\to '], ['±', '\\pm ']];
 function toTex(t) {
   SYM.forEach(([a, b]) => t = t.split(a).join(b));
-  t = t.replace(/√\s*\(([^()]*)\)/g, '\\sqrt{$1}').replace(/√\s*(\d+|[a-z])/g, '\\sqrt{$1}');
   for (let i = 0; i < 4; i++) t = t.replace(/\{([^{}|]*)\|([^{}|]*)\}/g, '\\frac{$1}{$2}');
+  t = t.replace(/√\s*(\\frac\{[^{}]*\}\{[^{}]*\})/g, '\\sqrt{$1}');
+  t = t.replace(/√\s*\(((?:[^()]|\([^()]*\))*)\)/g, '\\sqrt{$1}').replace(/√\s*(\d+(?:\.\d+)?|[a-z])/g, '\\sqrt{$1}');
+  t = t.replace(/\b(sin|cos|tan)\b\s*/g, '\\$1 ');
   t = t.replace(/\^\(([^()]*)\)/g, '^{$1}').replace(/\^(\d+|[a-zA-Z])/g, '^{$1}');
   t = t.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, m => '^{' + [...m].map(c => SUPC[c]).join('') + '}');
   t = t.replace(/°/g, '^{\\circ}').replace(/(\d)\s*(km|cm|mm|kg)\b/g, '$1\\,\\text{$2}');
   return t;
 }
-const MATHRUN = /[0-9A-Za-z+\-−×÷=()<>≤≥≠.,:|{}^⁰¹²³⁴⁵⁶⁷⁸⁹ πθ∠°∥∦⊥≡∽△√…·%'→]+/g;
-const TRIG = /[=+×÷<>≤≥≠^⁰¹²³⁴⁵⁶⁷⁸⁹{πθ∠°∥∦⊥≡∽△√]|−\s*[\d(a-z]|(^|[^A-Za-z])[a-z]([^A-Za-z]|$)|\d[a-z]|[a-z]\d/;
+const MATHRUN = /[±0-9A-Za-z+\-−×÷=()<>≤≥≠.,:|{}^⁰¹²³⁴⁵⁶⁷⁸⁹ πθ∠°∥∦⊥≡∽△√…·%'→]+/g;
+const TRIG = /[±=+×÷<>≤≥≠^⁰¹²³⁴⁵⁶⁷⁸⁹{πθ∠°∥∦⊥≡∽△√]|−\s*[\d(a-z]|(^|[^A-Za-z])[a-z]([^A-Za-z]|$)|\d[a-z]|[a-z]\d/;
 const texCache = new Map();
 function katexOK() { return typeof window !== 'undefined' && window.katex && window.katex.renderToString; }
 function tex(t, display) {
@@ -1020,6 +1022,150 @@ LABS.prob = (root, o) => {
   return root2;
 };
 
+/* 실험대 틀 (중3) */
+'use strict';
+/* √n = a√b 로 간단히 */
+const sqSimp = n => { let a = 1, b = n; for (let k = Math.floor(Math.sqrt(n)); k > 1; k--) if (n % (k * k) === 0) { a = k; b = n / (k * k); break; } return [a, b]; };
+const sqStr = n => { if (n === 0) return '0'; const [a, b] = sqSimp(n); return b === 1 ? String(a) : (a === 1 ? '' : a) + '√' + b; };
+const r2 = x => Math.round(x * 100) / 100;
+
+/* 1. 제곱근 — 넓이가 n인 정사각형 / 수직선 / 간단히 */
+LABS.sqrt = (root, o) => labFrame(root, sl('n', '넓이 n', 1, 50, 1, o.n || 2, '#2f6fdb') + btns('m', [['sq', '정사각형'], ['nl', '수직선 위'], ['simp', '간단히']], o.show || 'sq'), (v, g) => {
+  const n = v.n, s = Math.sqrt(n), lo = Math.floor(s), whole = lo * lo === n; let out = '';
+  if (g.m === 'sq') {
+    const gN = Math.max(3, Math.ceil(s) + 1), u = 240 / gN, side = s * u, x0 = 60, y0 = 290 - side;
+    for (let i = 0; i <= gN; i++) out += `<line x1="${x0}" y1="${290 - i * u}" x2="${x0 + gN * u}" y2="${290 - i * u}" stroke="#e2ded3"/><line x1="${x0 + i * u}" y1="${290 - gN * u}" x2="${x0 + i * u}" y2="290" stroke="#e2ded3"/>`;
+    out += `<rect x="${x0}" y="${y0}" width="${side}" height="${side}" fill="#dbe7fb" stroke="#2f6fdb" stroke-width="3"/>` + T(x0 + side / 2, y0 + side / 2 + 7, '넓이 ' + n, { fs: 18, w: 800, c: '#2f6fdb' });
+    out += T(x0 + side / 2, 314, '한 변 = ' + (whole ? s : '√' + n), { fs: 16, w: 800, c: '#e2483d' });
+    return { svg: svgWrap(540, 330, out), eq: whole ? `√${n} = ${s}` : `√${n} ≈ ${r2(s)}`, note: `넓이가 ${n}인 정사각형의 한 변이 √${n}.<br>${whole ? `${n}은 제곱수라서 근호가 벗겨져.` : `${lo}² = ${lo * lo} < ${n} < ${(lo + 1) ** 2} = ${lo + 1}² 이니까<br><b>${lo} < √${n} < ${lo + 1}</b>`}` };
+  }
+  if (g.m === 'nl') {
+    const W = 560, X = t => 30 + t * (W - 60) / 8, y = 150; out += `<line x1="14" y1="${y}" x2="${W - 10}" y2="${y}" stroke="#1d2230" stroke-width="2.5"/>`;
+    for (let t = 0; t <= 8; t++) out += `<line x1="${X(t)}" y1="${y - 6}" x2="${X(t)}" y2="${y + 6}" stroke="#1d2230" stroke-width="1.5"/>` + T(X(t), y + 26, t, { fs: 14, c: '#646a7a' });
+    if (n <= 64) { const k = Math.min(lo, 7); // 한 변 1, 높이 h 인 직각삼각형으로 작도 (n = k² + m)
+      out += `<circle cx="${X(s)}" cy="${y}" r="8" fill="#e2483d"/>` + T(X(s), y - 18, '√' + n, { fs: 17, w: 800, c: '#e2483d' }); }
+    out += `<rect x="${X(lo)}" y="${y - 4}" width="${X(lo + 1) - X(lo)}" height="8" fill="#f08a1c55"/>`;
+    return { svg: svgWrap(W, 200, out), eq: whole ? `√${n} = ${s}` : `${lo} < √${n} < ${lo + 1}`, note: `√${n} ≈ ${r2(s)}<br>${whole ? '유리수(자연수)야.' : '소수점 아래가 순환하지 않고 끝없이 이어지는 <b>무리수</b>.<br>그래도 수직선 위에 딱 한 점으로 있어.'}` };
+  }
+  const [a, b] = sqSimp(n);
+  out += T(270, 80, `√${n}`, { fs: 34, w: 800 }) + T(270, 140, b === 1 ? `= √(${a}²) = ${a}` : a === 1 ? '더 간단히 안 돼' : `= √(${a}² × ${b})`, { fs: 24, w: 700, c: '#646a7a' }) + (a > 1 && b > 1 ? T(270, 200, `= ${a}√${b}`, { fs: 34, w: 800, c: '#e2483d' }) : '');
+  return { svg: svgWrap(540, 240, out), eq: `√${n} = ${sqStr(n)}`, note: `근호 안을 <b>제곱인 수 × 나머지</b>로 쪼개.<br>제곱인 부분은 근호 밖으로 나와. √(a²b) = a√b` };
+});
+
+/* 2. 곱셈공식 — 넓이 모형 (x + a)(x + b) */
+LABS.square = (root, o) => labFrame(root, sl('a', 'a', 1, 5, 1, o.a || 2, '#2f6fdb') + sl('b', 'b', 1, 5, 1, o.b || 3, '#e2483d') + btns('m', [['ab', '(x + a)(x + b)'], ['sq', '(x + a)²']], o.show || 'ab'), (v, g) => {
+  const a = v.a, b = g.m === 'sq' ? v.a : v.b, X = 150, u = 26, ox = 70, oy = 40; let s = '';
+  const R = (x, y, w, h, f, c, t) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="${c}" stroke-width="2"/>` + T(x + w / 2, y + h / 2 + 6, t, { fs: w < 40 || h < 40 ? 13 : 18, w: 800, c });
+  s += R(ox, oy, X, X, '#e6eefc', '#2f6fdb', 'x²') + R(ox + X, oy, b * u, X, '#fdecea', '#e2483d', b + 'x') + R(ox, oy + X, X, a * u, '#e2f3e5', '#3aa655', a + 'x') + R(ox + X, oy + X, b * u, a * u, '#fff2e0', '#f08a1c', a * b);
+  s += T(ox + X / 2, oy - 10, 'x', { fs: 17, it: 1, w: 800 }) + T(ox + X + b * u / 2, oy - 10, b, { fs: 17, w: 800, c: '#e2483d' }) + T(ox - 12, oy + X / 2 + 6, 'x', { fs: 17, it: 1, w: 800, a: 'end' }) + T(ox - 12, oy + X + a * u / 2 + 6, a, { fs: 17, w: 800, c: '#3aa655', a: 'end' });
+  const eq = g.m === 'sq' ? `(x + ${a})^2 = x^2 + ${2 * a}x + ${a * a}` : `(x + ${a})(x + ${b}) = x^2 + ${a + b}x + ${a * b}`;
+  return { svg: svgWrap(540, 360, s), eq, note: g.m === 'sq' ? `가운데 두 조각이 똑같아 → <b>2ab</b><br>(a + b)² = a² + 2ab + b²` : `x항 = 두 직사각형 ${a}x + ${b}x = <b>${a + b}x</b> (합)<br>상수항 = 작은 칸 ${a} × ${b} = <b>${a * b}</b> (곱)<br>거꾸로 읽으면 <b>인수분해</b>야.` };
+});
+
+/* 3. 포물선 — y = a(x − p)² + q / 근 / 일반형 */
+LABS.parab = (root, o) => {
+  const mode = o.mode || 'vertex';
+  if (mode === 'roots') return labFrame(root, sl('b', 'b', -6, 6, 1, o.b ?? -2, '#2f6fdb') + sl('c', 'c', -6, 6, 1, o.c ?? -3, '#e2483d'), v => {
+    const b = v.b, c = v.c, D = b * b - 4 * c, p = Plane(520, 400, [-7, 7], [-8, 8]); let s = p.grid() + p.axes();
+    s += `<path d="${p.path(x => x * x + b * x + c)}" stroke="#2f6fdb" stroke-width="4" fill="none"/>`;
+    let roots = []; if (D > 0) roots = [(-b - Math.sqrt(D)) / 2, (-b + Math.sqrt(D)) / 2]; else if (D === 0) roots = [-b / 2];
+    roots.forEach(r => s += `<circle cx="${p.X(r)}" cy="${p.Y(0)}" r="8" fill="#e2483d"/>`);
+    const rootStr = () => { const sq = Math.sqrt(D); if (Number.isInteger(sq)) return `x = ${fracN(-b - sq, 2)}, ${fracN(-b + sq, 2)}`; const [k, r] = sqSimp(D), g = gcd(gcd(Math.abs(b), k), 2), P0 = -b / g, Q = k / g, Dn = 2 / g, rt = `${Q === 1 ? '' : Q}√${r}`; return Dn === 1 ? `x = ${P0 ? N(P0) + ' ± ' : '±'}${rt}` : `x = {${P0 ? N(P0) + ' ± ' : '±'}${rt}|${Dn}}`; };
+    const ex = `x^2 ${b < 0 ? '−' : '+'} ${Math.abs(b)}x ${c < 0 ? '−' : '+'} ${Math.abs(c)} = 0`.replace(/ [+−] 0x/, '').replace(/ \+ 0 =/, ' =').replace(/1x/, 'x');
+    return { svg: svgWrap(520, 400, s), eq: ex, note: `판별식 b² − 4ac = <b>${D}</b><br>${D > 0 ? `> 0 → 그래프가 x축과 두 점에서 만나 → <b>근 2개</b><br>${rootStr()}` : D === 0 ? `= 0 → x축에 딱 닿아 → <b>중근</b> x = ${fracN(-b, 2)}` : '< 0 → x축과 안 만나 → <b>실근 없음</b>'}` };
+  });
+  if (mode === 'std') return labFrame(root, sl('a', 'a', -2, 2, 0.5, o.a ?? 1, '#e2483d') + sl('b', 'b', -6, 6, 1, o.b ?? -4, '#2f6fdb') + sl('c', 'c', -5, 5, 1, o.c ?? 1, '#3aa655'), v => {
+    const a = v.a || 0.5, b = v.b, c = v.c, P = -b / (2 * a), Q = c - b * b / (4 * a), p = Plane(520, 400, [-7, 7], [-8, 8]); let s = p.grid() + p.axes();
+    s += `<line x1="${p.X(P)}" y1="0" x2="${p.X(P)}" y2="400" stroke="#f08a1c" stroke-width="2" stroke-dasharray="6 5"/><path d="${p.path(x => a * x * x + b * x + c)}" stroke="#2f6fdb" stroke-width="4" fill="none"/><circle cx="${p.X(P)}" cy="${p.Y(Q)}" r="7" fill="#e2483d"/><circle cx="${p.X(0)}" cy="${p.Y(c)}" r="6" fill="#3aa655"/>`;
+    s += T(p.X(P) + 10, p.Y(Q) + (a > 0 ? 22 : -12), `(${N(r2(P))}, ${N(r2(Q))})`, { a: 'start', fs: 15, w: 800, c: '#e2483d' });
+    const A = a === 1 ? '' : a === -1 ? '−' : N(a), pp = r2(P), qq = r2(Q);
+    return { svg: svgWrap(520, 400, s), eq: `y = ${A}x^2 ${b < 0 ? '−' : '+'} ${Math.abs(b)}x ${c < 0 ? '−' : '+'} ${Math.abs(c)}`.replace(/ [+−] 0x/, '').replace(/ [+−] 0$/, ''), note: `완전제곱식으로 → y = ${A}(x ${pp < 0 ? '+' : '−'} ${Math.abs(pp)})² ${qq < 0 ? '−' : '+'} ${Math.abs(qq)}<br>꼭짓점 <b>(${N(pp)}, ${N(qq)})</b>, 축 x = ${N(pp)}<br>y절편은 c = <b>${N(c)}</b>` };
+  });
+  return labFrame(root, sl('a', 'a (폭·방향)', -3, 3, 0.5, o.a ?? 1, '#e2483d') + sl('p', 'p (좌우)', -4, 4, 1, o.p ?? 0, '#2f6fdb') + sl('q', 'q (위아래)', -4, 4, 1, o.q ?? 0, '#3aa655'), v => {
+    const a = v.a || 0.5, P = v.p, Q = v.q, p = Plane(520, 400, [-7, 7], [-8, 8]); let s = p.grid() + p.axes();
+    s += `<path d="${p.path(x => a * x * x)}" stroke="#9aa0ad" stroke-width="3" stroke-dasharray="7 7" fill="none"/><path d="${p.path(x => a * (x - P) ** 2 + Q)}" stroke="#2f6fdb" stroke-width="4" fill="none"/><circle cx="${p.X(P)}" cy="${p.Y(Q)}" r="7" fill="#e2483d"/>` + T(p.X(P) + 10, p.Y(Q) + (a > 0 ? 22 : -12), `(${N(P)}, ${N(Q)})`, { a: 'start', fs: 15, w: 800, c: '#e2483d' });
+    const A = a === 1 ? '' : a === -1 ? '−' : N(a), ex = `y = ${A}${P ? `(x ${P > 0 ? '−' : '+'} ${Math.abs(P)})^2` : 'x^2'}${Q ? ` ${Q > 0 ? '+' : '−'} ${Math.abs(Q)}` : ''}`;
+    return { svg: svgWrap(520, 400, s), eq: ex, note: `회색 점선 y = ${A}x² 를 x축 방향 <b>${N(P)}</b>, y축 방향 <b>${N(Q)}</b>만큼 평행이동.<br>꼭짓점 (${N(P)}, ${N(Q)}), 축 x = ${N(P)}<br>${a > 0 ? '아래로 볼록' : '위로 볼록'}, |a|가 클수록 폭이 좁아져.` };
+  });
+};
+
+/* 4. 삼각비 — 직각삼각형 */
+LABS.trig = (root, o) => labFrame(root, sl('t', '각 A', 5, 85, 1, o.t0 || 30, '#e2483d') + btns('m', [['tri', '직각삼각형'], ['unit', '반지름 1인 원']], o.show || 'tri'), (v, g) => {
+  const t = v.t * Math.PI / 180, sn = Math.sin(t), cs = Math.cos(t), tn = Math.tan(t); let s = '';
+  const spec = { 30: ['{1|2}', '{√3|2}', '{√3|3}'], 45: ['{√2|2}', '{√2|2}', '1'], 60: ['{√3|2}', '{1|2}', '√3'] }[v.t];
+  if (g.m === 'unit') {
+    const R = 260, O = [60, 300], P = [O[0] + R * cs, O[1] - R * sn];
+    s += `<path d="M${O[0] + R} ${O[1]} A${R} ${R} 0 0 0 ${O[0]} ${O[1] - R}" fill="none" stroke="#9aa0ad" stroke-width="2" stroke-dasharray="6 5"/><line x1="${O[0]}" y1="${O[1]}" x2="${O[0] + R + 20}" y2="${O[1]}" stroke="#6b7080" stroke-width="2"/><line x1="${O[0]}" y1="${O[1]}" x2="${O[0]}" y2="${O[1] - R - 10}" stroke="#6b7080" stroke-width="2"/>`;
+    s += `<line x1="${O[0]}" y1="${O[1]}" x2="${P[0]}" y2="${P[1]}" stroke="#1d2230" stroke-width="3.5"/><line x1="${P[0]}" y1="${P[1]}" x2="${P[0]}" y2="${O[1]}" stroke="#e2483d" stroke-width="5"/><line x1="${O[0]}" y1="${O[1]}" x2="${P[0]}" y2="${O[1]}" stroke="#2f6fdb" stroke-width="5"/>`;
+    s += T(P[0] + 8, (P[1] + O[1]) / 2, 'sin A', { a: 'start', fs: 15, w: 800, c: '#e2483d' }) + T((O[0] + P[0]) / 2, O[1] + 22, 'cos A', { fs: 15, w: 800, c: '#2f6fdb' }) + T((O[0] + P[0]) / 2 - 14, (O[1] + P[1]) / 2 - 8, '1', { fs: 16, w: 800 });
+    return { svg: svgWrap(400, 330, s), eq: `sin ${v.t}° ≈ ${sn.toFixed(4)}`, note: `빗변을 1로 두면<br>높이 = <b>sin A</b> ≈ ${sn.toFixed(4)}<br>밑변 = <b>cos A</b> ≈ ${cs.toFixed(4)}<br>각이 커지면 sin은 커지고 cos는 작아져.` };
+  }
+  const C = [100, 300], L = 300, B = [C[0] + L, C[1]], H = Math.min(260, L * tn), A = B, top = [B[0], B[1] - H], ax = H / tn; // 각 A 는 왼쪽 꼭짓점
+  const P0 = [B[0] - ax, B[1]];
+  s += `<path d="M${P0} L${B} L${top} Z" fill="#fde7c8" stroke="#1d2230" stroke-width="3.5"/><path d="M${B[0] - 14} ${B[1]} v-14 h14" fill="none" stroke="#1d2230" stroke-width="2"/>`;
+  s += `<path d="M${P0[0] + 36} ${P0[1]} A36 36 0 0 0 ${P0[0] + 36 * cs} ${P0[1] - 36 * sn}" fill="none" stroke="#e2483d" stroke-width="2.5"/>` + T(P0[0] + 50, P0[1] - 8, v.t + '°', { a: 'start', fs: 14, w: 800, c: '#e2483d' });
+  s += T(P0[0] - 12, P0[1] + 6, 'A', { fs: 17, w: 800 }) + T(B[0] + 14, B[1] + 6, 'C', { fs: 17, w: 800 }) + T(top[0] + 14, top[1] + 4, 'B', { fs: 17, w: 800 });
+  s += T((P0[0] + B[0]) / 2, B[1] + 24, '밑변', { fs: 14, c: '#2f6fdb', w: 800 }) + T(B[0] + 10, B[1] - H / 2, '높이', { a: 'start', fs: 14, c: '#e2483d', w: 800 }) + T((P0[0] + top[0]) / 2 - 18, (P0[1] + top[1]) / 2 - 6, '빗변', { fs: 14, w: 800 });
+  return { svg: svgWrap(520, 330, s), eq: spec ? `sin ${v.t}° = ${spec[0]},  cos ${v.t}° = ${spec[1]},  tan ${v.t}° = ${spec[2]}` : `∠A = ${v.t}°`, note: `sin A = {높이|빗변} ≈ <b>${sn.toFixed(4)}</b><br>cos A = {밑변|빗변} ≈ <b>${cs.toFixed(4)}</b><br>tan A = {높이|밑변} ≈ <b>${tn.toFixed(4)}</b><br>삼각형 크기를 바꿔도 각이 같으면 값은 그대로(닮음!).` };
+});
+
+/* 5. 원의 성질 — 현 / 접선 / 원주각 */
+LABS.circle = (root, o) => {
+  const mode = o.mode || 'ins', O = [260, 175], R = 140, P = d => [O[0] + R * Math.cos(d * Math.PI / 180), O[1] - R * Math.sin(d * Math.PI / 180)];
+  const base = `<circle cx="${O[0]}" cy="${O[1]}" r="${R}" fill="#f6f9ff" stroke="#1d2230" stroke-width="3"/><circle cx="${O[0]}" cy="${O[1]}" r="5" fill="#1d2230"/>` + T(O[0] + 8, O[1] + 18, 'O', { a: 'start', fs: 15, w: 800 });
+  if (mode === 'chord') return labFrame(root, sl('d', '중심에서 현까지 거리', 0, 120, 5, 60, '#e2483d'), v => {
+    const h = Math.sqrt(R * R - v.d * v.d), y = O[1] + v.d; let s = base + `<line x1="${O[0] - h}" y1="${y}" x2="${O[0] + h}" y2="${y}" stroke="#2f6fdb" stroke-width="4"/><line x1="${O[0]}" y1="${O[1]}" x2="${O[0]}" y2="${y}" stroke="#e2483d" stroke-width="3"/><path d="M${O[0]} ${y - 12} h12 v12" fill="none" stroke="#1d2230" stroke-width="2"/><line x1="${O[0]}" y1="${O[1]}" x2="${O[0] + h}" y2="${y}" stroke="#9aa0ad" stroke-width="2" stroke-dasharray="5 4"/>`;
+    s += T(O[0] - h - 12, y + 6, 'A', { fs: 16, w: 800, a: 'end' }) + T(O[0] + h + 12, y + 6, 'B', { fs: 16, w: 800, a: 'start' }) + T(O[0] - 6, y + 22, 'M', { fs: 16, w: 800, a: 'end' });
+    const k = 5 / R, half = r2(h * k), dd = r2(v.d * k);
+    return { svg: svgWrap(520, 350, s), eq: `AM = BM = ${half}`, note: `반지름 5 라고 하면<br>중심에서 현에 내린 수선은 <b>현을 이등분</b>해.<br>AM = √(5² − ${dd}²) ≈ ${half}<br>중심에서 거리가 같은 현은 길이도 같아.` };
+  });
+  if (mode === 'tan') return labFrame(root, sl('d', '원 밖의 점 P 거리', 160, 240, 5, 210, '#e2483d'), v => {
+    const Pp = [O[0] - v.d, O[1]], th = Math.acos(R / v.d), T1 = [O[0] + R * Math.cos(Math.PI - th), O[1] - R * Math.sin(Math.PI - th)], T2 = [T1[0], 2 * O[1] - T1[1]], L = Math.sqrt(v.d * v.d - R * R);
+    let s = base + `<line x1="${Pp[0]}" y1="${Pp[1]}" x2="${T1[0]}" y2="${T1[1]}" stroke="#2f6fdb" stroke-width="4"/><line x1="${Pp[0]}" y1="${Pp[1]}" x2="${T2[0]}" y2="${T2[1]}" stroke="#2f6fdb" stroke-width="4"/><line x1="${O[0]}" y1="${O[1]}" x2="${T1[0]}" y2="${T1[1]}" stroke="#e2483d" stroke-width="2.5"/><line x1="${O[0]}" y1="${O[1]}" x2="${T2[0]}" y2="${T2[1]}" stroke="#e2483d" stroke-width="2.5"/><circle cx="${Pp[0]}" cy="${Pp[1]}" r="6" fill="#1d2230"/>`;
+    s += T(Pp[0] - 10, Pp[1] + 6, 'P', { fs: 16, w: 800, a: 'end' }) + T(T1[0] - 6, T1[1] - 10, 'A', { fs: 16, w: 800 }) + T(T2[0] - 6, T2[1] + 22, 'B', { fs: 16, w: 800 });
+    return { svg: `<svg viewBox="0 0 520 350" xmlns="http://www.w3.org/2000/svg" style="overflow:visible">${s}</svg>`, eq: `PA = PB = ${r2(L * 5 / R)}`, note: '접선은 접점에서 반지름과 <b>수직</b>이야(∠OAP = 90°).<br>원 밖의 한 점에서 그은 두 접선의 길이는 <b>같아</b>.<br>(반지름 5로 계산)' };
+  });
+  return labFrame(root, sl('p', '점 P 위치', 0, 180, 2, 120, '#e2483d') + sl('c', '호 AB 크기(중심각)', 40, 180, 2, 100, '#2f6fdb'), v => {
+    const a1 = -90 - v.c / 2, a2 = -90 + v.c / 2, A = P(a1), B = P(a2), Pp = P(Math.max(-90 + v.c / 2 + 8, Math.min(270 - v.c / 2 - 8, v.p)));
+    let s = base + `<path d="M${A[0]} ${A[1]} A${R} ${R} 0 ${v.c > 180 ? 1 : 0} 0 ${B[0]} ${B[1]}" fill="none" stroke="#2f6fdb" stroke-width="6"/>`;
+    s += `<path d="M${A} L${O} L${B}" fill="none" stroke="#2f6fdb" stroke-width="2.5"/><path d="M${A} L${Pp} L${B}" fill="none" stroke="#e2483d" stroke-width="3"/><circle cx="${Pp[0]}" cy="${Pp[1]}" r="6" fill="#e2483d"/>`;
+    s += T(A[0] - 10, A[1] + 16, 'A', { fs: 16, w: 800, a: 'end' }) + T(B[0] + 10, B[1] + 16, 'B', { fs: 16, w: 800, a: 'start' }) + T(Pp[0], Pp[1] - 12, 'P', { fs: 16, w: 800, c: '#e2483d' });
+    return { svg: svgWrap(520, 350, s), eq: `∠APB = {1|2} × ${v.c}° = ${v.c / 2}°`, note: `원주각 ∠APB 는 중심각 ∠AOB 의 <b>절반</b>.<br>P를 움직여도 같은 호 위에 있으면 원주각은 <b>그대로</b>.${v.c === 180 ? '<br><span class="r">AB가 지름이면 원주각은 90°!</span>' : ''}` };
+  });
+};
+
+/* 6. 통계 — 대푯값·산포도 / 상자그림 / 산점도 */
+LABS.stats = (root, o) => {
+  const mode = o.mode || 'center';
+  if (mode === 'scatter') return labFrame(root, sl('r', '관계의 세기', -10, 10, 1, 7, '#e2483d'), v => {
+    const p = Plane(460, 360, [0, 100], [0, 100], 30), k = v.r / 10; let s = `<rect x="30" y="30" width="400" height="300" fill="#fff" stroke="#d9d5ca"/>`;
+    let seed = 7; const rn = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    for (let i = 0; i < 40; i++) { const x = 10 + rn() * 80, noise = (rn() + rn() + rn() - 1.5) * 40 * (1 - Math.abs(k) * 0.85), y = Math.max(4, Math.min(96, 50 + k * (x - 50) + noise)); s += `<circle cx="${p.X(x)}" cy="${p.Y(y)}" r="5.5" fill="#2f6fdb" opacity=".8"/>`; }
+    s += T(230, 356, '키', { fs: 14, c: '#646a7a' }) + T(14, 180, '몸무게', { fs: 14, c: '#646a7a', a: 'start' });
+    const kind = k > 0.25 ? '양의 상관관계' : k < -0.25 ? '음의 상관관계' : '상관관계가 거의 없음';
+    return { svg: svgWrap(460, 370, s), eq: kind, note: `${k > 0 ? 'x가 커질 때 y도 커지는 경향 → <b>양의 상관관계</b>' : k < 0 ? 'x가 커질 때 y는 작아지는 경향 → <b>음의 상관관계</b>' : ''}${Math.abs(k) > 0.25 ? '<br>점들이 한 직선 가까이 모일수록 <b>강한</b> 상관관계.' : '<br>점들이 흩어져 있으면 상관관계가 없어.'}` };
+  });
+  const ks = ['a', 'b', 'c', 'd', 'e', 'f', 'g'], init = o.data || [3, 5, 5, 6, 7, 8, 10];
+  return labFrame(root, ks.map((k, i) => sl(k, `${i + 1}번 학생 점수`, 0, 10, 1, init[i], '#2f6fdb')).join('') + btns('m', [['center', '대푯값'], ['spread', '분산·표준편차'], ['box', '상자그림']], mode), (v, g) => {
+    const d = ks.map(k => v[k]), n = d.length, m = d.reduce((a, b) => a + b, 0) / n, sd = [...d].sort((a, b) => a - b), med = sd[3];
+    const cnt = {}; d.forEach(x => cnt[x] = (cnt[x] || 0) + 1); const mx = Math.max(...Object.values(cnt)), modes = Object.keys(cnt).filter(x => cnt[x] === mx).map(Number);
+    const vr = d.reduce((a, x) => a + (x - m) ** 2, 0) / n, W = 540, X = t => 40 + t * 46, y = 200; let s = `<line x1="30" y1="${y}" x2="${W - 20}" y2="${y}" stroke="#1d2230" stroke-width="2"/>`;
+    for (let t = 0; t <= 10; t++) s += `<line x1="${X(t)}" y1="${y - 5}" x2="${X(t)}" y2="${y + 5}" stroke="#1d2230"/>` + T(X(t), y + 22, t, { fs: 13, c: '#646a7a' });
+    if (g.m === 'box') {
+      const q1 = (sd[1]), q3 = (sd[5]), by = 110;
+      s += `<line x1="${X(sd[0])}" y1="${by}" x2="${X(q1)}" y2="${by}" stroke="#1d2230" stroke-width="2.5"/><line x1="${X(q3)}" y1="${by}" x2="${X(sd[6])}" y2="${by}" stroke="#1d2230" stroke-width="2.5"/><rect x="${X(q1)}" y="${by - 30}" width="${X(q3) - X(q1)}" height="60" fill="#dbe7fb" stroke="#2f6fdb" stroke-width="3"/><line x1="${X(med)}" y1="${by - 30}" x2="${X(med)}" y2="${by + 30}" stroke="#e2483d" stroke-width="4"/>`;
+      [[sd[0], '최솟값'], [q1, 'Q1'], [med, '중앙값'], [q3, 'Q3'], [sd[6], '최댓값']].forEach(([x, t], i) => s += T(X(x), i % 2 ? by + 50 : by - 40, t, { fs: 12, w: 700, c: t === '중앙값' ? '#e2483d' : '#646a7a' }));
+      return { svg: svgWrap(W, 240, s), eq: `IQR = Q3 − Q1 = ${q3 - q1}`, note: `다섯 수 요약: ${sd[0]}, ${q1}, ${med}, ${q3}, ${sd[6]}<br>상자 안에 가운데 자료의 <b>절반</b>이 들어 있어.<br>상자가 길수록 가운데 자료가 넓게 퍼져 있어.` };
+    }
+    const st = {}; d.forEach(x => { st[x] = (st[x] || 0) + 1; s += `<circle cx="${X(x)}" cy="${y - 14 - (st[x] - 1) * 22}" r="9" fill="#2f6fdb"/>`; });
+    s += `<line x1="${X(m)}" y1="30" x2="${X(m)}" y2="${y}" stroke="#e2483d" stroke-width="3"/>` + T(X(m), 24, '평균 ' + r2(m), { fs: 14, w: 800, c: '#e2483d' });
+    if (g.m === 'spread') { d.forEach((x, i) => { const yy = 40 + i * 9; s += `<line x1="${X(m)}" y1="${yy}" x2="${X(x)}" y2="${yy}" stroke="#f08a1c" stroke-width="3" opacity=".7"/>`; });
+      return { svg: svgWrap(W, 240, s), eq: `분산 ${r2(vr)},  표준편차 ${r2(Math.sqrt(vr))}`, note: `편차 = 자료 − 평균 (주황 막대). 편차의 합은 늘 0.<br>분산 = 편차 제곱의 평균 = <b>${r2(vr)}</b><br>표준편차 = √분산 ≈ <b>${r2(Math.sqrt(vr))}</b><br>막대들이 길수록 많이 흩어진 자료.` }; }
+    s += `<line x1="${X(med)}" y1="40" x2="${X(med)}" y2="${y}" stroke="#3aa655" stroke-width="3" stroke-dasharray="6 4"/>` + T(X(med), 238, '', {});
+    return { svg: svgWrap(W, 240, s), eq: `평균 ${r2(m)}, 중앙값 ${med}, 최빈값 ${mx > 1 ? modes.join(', ') : '없음'}`, note: `평균 = 합 ÷ 개수 = ${d.reduce((a, b) => a + b, 0)} ÷ 7 ≈ <b>${r2(m)}</b> (빨강)<br>중앙값 = 크기순 가운데 <b>${med}</b> (초록 점선)<br>최빈값 = 가장 많이 나온 값 <b>${mx > 1 ? modes.join(', ') : '없음'}</b><br>점 하나를 0으로 끌어 보면 평균만 크게 흔들려.` };
+  });
+};
+
 /* 게임 — 10문제 빠른 퀴즈. 개념 데이터 game:{gen:'이름'} 또는 game:{qs:[[문제, 정답, 오답, 오답, 오답], …]} */
 'use strict';
 /* 문제 만들기: {q, a, w:[오답…]} */
@@ -1118,9 +1264,35 @@ Object.assign(GEN, {
   prob() { const k = pick(['die', 'dsum', 'coin', 'bag', 'not']); if (k === 'die') { const t = pick([['짝수', 3], ['3의 배수', 2], ['소수', 3], ['6의 약수', 4], ['5 이상', 2], ['7', 0], ['6 이하', 6]]); const a = fracN(t[1], 6); return { q: `주사위 한 개를 던질 때 ${t[0]}의 눈이 나올 확률은?`, a, w: uniqW(a, [fracN(t[1] + 1, 6), fracN(t[1], 12), String(t[1]), fracN(6 - t[1], 6), '{1|2}', '{1|6}']) }; } if (k === 'dsum') { const s = pick([2, 4, 5, 6, 7, 8, 10, 12]), n = 6 - Math.abs(7 - s), a = fracN(n, 36); return { q: `주사위 두 개를 던질 때 두 눈의 합이 ${s}일 확률은?`, a, w: uniqW(a, [fracN(n, 12), fracN(n + 1, 36), fracN(s, 36), fracN(1, s), '{1|6}']) }; } if (k === 'coin') { const n = pick([2, 3]); return pick([{ q: `동전 ${n}개를 던질 때 모두 앞면일 확률은?`, a: fracN(1, 2 ** n), w: uniqW(fracN(1, 2 ** n), [fracN(1, n), fracN(1, 2 * n), '{1|2}', fracN(n, 2 ** n)]) }, { q: `동전 ${n}개를 던질 때 적어도 한 개는 뒷면일 확률은?`, a: fracN(2 ** n - 1, 2 ** n), w: uniqW(fracN(2 ** n - 1, 2 ** n), [fracN(1, 2 ** n), '{1|2}', fracN(n, 2 ** n)]) }]); } if (k === 'bag') { const r = rnd(2, 6), b = rnd(1, 5), a = fracN(r, r + b); return { q: `빨간 공 ${r}개, 파란 공 ${b}개가 든 주머니에서 한 개를 꺼낼 때 빨간 공일 확률은?`, a, w: uniqW(a, [fracN(b, r + b), fracN(r, b), fracN(1, r + b), fracN(r + 1, r + b + 1)]) }; } const p = pick([[1, 4], [2, 5], [1, 3], [3, 10], [3, 8]]), a = fracN(p[1] - p[0], p[1]); return { q: `내일 비가 올 확률이 {${p[0]}|${p[1]}} 이면 비가 오지 않을 확률은?`, a, w: uniqW(a, [fracN(p[0], p[1]), '1', '0', fracN(p[0], p[1] - p[0])]) }; },
 });
 
+/* 게임 문제 만들기 (중3) */
+'use strict';
+const sgn = (c, first) => c < 0 ? (first ? '−' : ' − ') : (first ? '' : ' + ');
+const poly2 = (a, b, c, v = 'x') => { let s = ''; if (a) s += sgn(a, true) + (Math.abs(a) === 1 ? '' : Math.abs(a)) + v + '^2'; if (b) s += sgn(b, !s) + (Math.abs(b) === 1 ? '' : Math.abs(b)) + v; if (c || !s) s += sgn(c, !s) + Math.abs(c); return s; };
+const facT = p => p ? `(x${sgn(p)}${Math.abs(p)})` : 'x', fac = (p, q) => facT(p) + facT(q);
+Object.assign(GEN, {
+  sqrt() { const n = pick([4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144]), r = Math.sqrt(n); return pick([{ q: `${n}의 제곱근은?`, a: `±${r}`, w: uniqW(`±${r}`, [String(r), `−${r}`, `±${n}`, `±${n / 2}`]) }, { q: `√${n} 의 값은?`, a: String(r), w: uniqW(String(r), [`±${r}`, `−${r}`, String(n / 2), String(r + 1)]) }, { q: `(−√${r + 1})^2 의 값은?`, a: String(r + 1), w: uniqW(String(r + 1), [`−${r + 1}`, `±${r + 1}`, String((r + 1) ** 2)]) }, { q: `√((−${r})^2) 의 값은?`, a: String(r), w: [`−${r}`, `±${r}`, String(n)] }]); },
+  irr() { return pick([['√2', '무리수'], ['√9', '유리수'], ['π', '무리수'], ['0.\\dot{3}', '유리수'], ['−√16', '유리수'], ['√0.4', '무리수'], ['{√4|3}', '유리수'], ['√5 + 1', '무리수'], ['1.414', '유리수'], ['√(0.09)', '유리수'], ['3 − √3', '무리수'], ['√12', '무리수']].map(([x, k]) => ({ q: `${x.includes('\\') ? '$' + x + '$' : x} 는?`, a: k, w: [k === '무리수' ? '유리수' : '무리수'], two: true }))); },
+  sqsimp() { const b = pick([2, 3, 5, 6, 7]), a = pick([2, 3, 4, 5]), n = a * a * b; if (Math.random() < .5) return { q: `√${n} 를 a√b 꼴로?`, a: `${a}√${b}`, w: uniqW(`${a}√${b}`, [`${b}√${a}`, `${a * a}√${b}`, `${a}√${b * 2}`, `${a + 1}√${b}`]) }; return { q: `${a}√${b} 를 √a 꼴로?`, a: `√${n}`, w: uniqW(`√${n}`, [`√${a * b}`, `√${a + a * b}`, `√${a * b * b}`, `√${n * 2}`]) }; },
+  sqcalc() { const k = pick(['mul', 'div', 'rat', 'rat2']); if (k === 'mul') { const [x, y] = pick([[2, 8], [3, 12], [2, 18], [5, 20], [3, 27], [6, 6], [2, 3], [5, 7], [2, 6]]); const p = x * y, s = sqStr(p); return { q: `√${x} × √${y} = ?`, a: s, w: uniqW(s, [`√${x + y}`, sqStr(p * 2), `${x}√${y}`, sqStr(x * y * 4)]) }; } if (k === 'div') { const [x, y] = pick([[18, 2], [27, 3], [50, 2], [12, 3], [48, 3], [30, 5], [42, 6]]); const s = sqStr(x / y); return { q: `√${x} ÷ √${y} = ?`, a: s, w: uniqW(s, [`√${x - y}`, sqStr(x * y), `${y}√${x / y}`, sqStr(x / y + 1)]) }; } if (k === 'rat') { const b = pick([2, 3, 5, 6, 7]), a = pick([1, 2, 3, 4, 6].filter(x => x !== b)); const g = gcd(a, b); const top = a / g === 1 ? `√${b}` : `${a / g}√${b}`, s = b / g === 1 ? top : `{${top}|${b / g}}`; return { q: `{${a}|√${b}} 의 분모를 유리화하면?`, a: s, w: uniqW(s, [`{${a}|${b}}`, `${a}√${b}`, `{√${b}|${a}}`, `{${a}√${b}|${b * b}}`]) }; } const b = pick([2, 3, 5]); return { q: `{√${b * 3}|√${b}} = ?`, a: '√3', w: ['3', `√${b * 2}`, `{√3|${b}}`] }; },
+  sqadd() { const b = pick([2, 3, 5, 6]), x = rnd(1, 5), y = rnd(1, 5), sub = Math.random() < .5; if (Math.random() < .5) { const r = sub ? x - y : x + y; const s = r === 0 ? '0' : `${r === 1 ? '' : r === -1 ? '−' : N(r)}√${b}`; return { q: `${x}√${b} ${sub ? '−' : '+'} ${y}√${b} = ?`, a: s, w: uniqW(s, [`${x + y}√${2 * b}`, `${sub ? x + y : Math.abs(x - y)}√${b}`, `${x * y}√${b}`, `√${b * (x + y)}`]) }; } const k = pick([2, 3]), n = k * k * b; const r = x + k; return { q: `${x}√${b} + √${n} = ?`, a: `${r}√${b}`, w: uniqW(`${r}√${b}`, [`${x}√${b + n}`, `${x + n}√${b}`, `${x * k}√${b}`, `${r + 1}√${b}`]) }; },
+  expand() { const a = pick([1, 2, 3, -1, -2, 4, -3, 5]), b = pick([1, 2, 3, -2, -4, 5, -1]); const k = pick(['ab', 'sq', 'sqm', 'pm']); if (k === 'sq') { const s = poly2(1, 2 * a, a * a); return { q: `(x${sgn(a)}${Math.abs(a)})^2 을 전개하면?`, a: s, w: uniqW(s, [poly2(1, 0, a * a), poly2(1, a, a * a), poly2(1, 2 * a, -a * a), poly2(1, -2 * a, a * a)]) }; } if (k === 'pm') { const t = Math.abs(a); const s = poly2(1, 0, -t * t); return { q: `(x + ${t})(x − ${t}) 을 전개하면?`, a: s, w: uniqW(s, [poly2(1, 0, t * t), poly2(1, 2 * t, -t * t), poly2(1, -2 * t, t * t)]) }; } if (k === 'sqm') { const p = pick([2, 3]), q = pick([1, 2, 3]); const s = `${p * p}x^2 − ${2 * p * q}xy + ${q * q === 1 ? '' : q * q}y^2`; return { q: `(${p}x − ${q === 1 ? '' : q}y)^2 을 전개하면?`, a: s, w: uniqW(s, [`${p * p}x^2 − ${q * q === 1 ? '' : q * q}y^2`, `${p * p}x^2 + ${2 * p * q}xy + ${q * q === 1 ? '' : q * q}y^2`, `${p * p}x^2 − ${p * q}xy + ${q * q === 1 ? '' : q * q}y^2`]) }; } const s = poly2(1, a + b, a * b); return { q: `${fac(a, b)} 을 전개하면?`, a: s, w: uniqW(s, [poly2(1, a * b, a + b), poly2(1, a + b, -a * b), poly2(1, -(a + b), a * b), poly2(1, a - b, a * b)]) }; },
+  factor() { const k = pick(['ab', 'ab', 'sq', 'pm', 'com']); if (k === 'pm') { const t = rnd(1, 9); return { q: `x^2 − ${t * t} 을 인수분해하면?`, a: `(x + ${t})(x − ${t})`, w: [`(x − ${t})^2`, `(x + ${t})^2`, `(x − ${t * t})(x + 1)`] }; } if (k === 'sq') { const a = pick([1, 2, 3, 4, 5, -2, -3, -5]); return { q: `${poly2(1, 2 * a, a * a)} 을 인수분해하면?`, a: `(x${sgn(a)}${Math.abs(a)})^2`, w: uniqW(`(x${sgn(a)}${Math.abs(a)})^2`, [`(x${sgn(-a)}${Math.abs(a)})^2`, `(x + ${Math.abs(a)})(x − ${Math.abs(a)})`, `(x${sgn(2 * a)}${Math.abs(2 * a)})^2`]) }; } if (k === 'com') { const c = pick([2, 3, 5]), b = rnd(1, 6); return { q: `${c}x^2 + ${c * b}x 을 인수분해하면?`, a: `${c}x(x + ${b})`, w: [`${c}(x^2 + ${b}x)`, `x(${c}x + ${b})`, `${c}x(x + ${c * b})`] }; } let a, b; do { a = rnd(-6, 6); b = rnd(-6, 6); } while (!a || !b || a === b || a === -b); const s = fac(Math.min(a, b), Math.max(a, b)); return { q: `${poly2(1, a + b, a * b)} 을 인수분해하면?`, a: s, w: uniqW(s, [fac(-Math.max(a, b), -Math.min(a, b)), fac(Math.min(a, b) - 1, Math.max(a, b) + 1), fac(a * b, 1)]) }; },
+  qsolve() { let a, b; do { a = rnd(-6, 6); b = rnd(-6, 6); } while (a === b && Math.random() < .7); const r = a === b ? `x = ${N(a)} (중근)` : `x = ${N(Math.min(a, b))} 또는 x = ${N(Math.max(a, b))}`; const w = [a === b ? `x = ${N(-a)} (중근)` : `x = ${N(-Math.max(a, b))} 또는 x = ${N(-Math.min(a, b))}`, `x = ${N(a * b)} 또는 x = 1`, a === b ? `x = ±${Math.abs(a)}` : `x = ${N(Math.min(a, b))}`]; return { q: `${poly2(1, -(a + b), a * b)} = 0 의 해는?`, a: r, w: uniqW(r, w) }; },
+  qformula() { const L = [[1, -2, -1, 'x = 1 ± √2'], [1, 4, 1, 'x = −2 ± √3'], [1, -6, 4, 'x = 3 ± √5'], [1, 2, -2, 'x = −1 ± √3'], [1, 3, 1, 'x = {−3 ± √5|2}'], [1, -1, -1, 'x = {1 ± √5|2}'], [2, -4, 1, 'x = {2 ± √2|2}'], [1, -4, 1, 'x = 2 ± √3']]; const [a, b, c, r] = pick(L); if (Math.random() < .4) { const D = b * b - 4 * a * c; const kk = pick([[1, 2, 5], [1, -4, 4], [1, 3, -4], [2, 1, 3], [1, -6, 9], [1, 5, 2]]), DD = kk[1] ** 2 - 4 * kk[0] * kk[2], ans = DD > 0 ? '2개' : DD === 0 ? '1개 (중근)' : '0개'; return { q: `${poly2(...kk)} = 0 의 서로 다른 근의 개수는?`, a: ans, w: ['2개', '1개 (중근)', '0개'].filter(x => x !== ans) }; } return { q: `${poly2(a, b, c)} = 0 의 해는? (근의 공식)`, a: r, w: uniqW(r, [r.replace('±', '+'), r.replace(/√(\d+)/, (m, d) => '√' + (+d + 1)), r.replace(/^x = (−?)/, (m, s) => 'x = ' + (s ? '' : '−'))]) }; },
+  vertex() { const a = pick([1, 2, -1, -2, 3, -3]), p = rnd(-4, 4), q = rnd(-5, 5); const A = a === 1 ? '' : a === -1 ? '−' : N(a); const ex = `y = ${A}${p ? `(x${sgn(-p)}${Math.abs(p)})^2` : 'x^2'}${q ? sgn(q) + Math.abs(q) : ''}`; const k = pick(['v', 'axis', 'dir']); if (k === 'v') { const s = `(${N(p)}, ${N(q)})`; return { q: `${ex} 의 꼭짓점은?`, a: s, w: uniqW(s, [`(${N(-p)}, ${N(q)})`, `(${N(p)}, ${N(-q)})`, `(${N(q)}, ${N(p)})`, `(${N(-p)}, ${N(-q)})`]) }; } if (k === 'axis') return { q: `${ex} 의 축의 방정식은?`, a: `x = ${N(p)}`, w: uniqW(`x = ${N(p)}`, [`x = ${N(-p)}`, `y = ${N(q)}`, `x = ${N(q)}`, `x = ${N(p + 1)}`]) }; return { q: `${ex} 의 그래프는?`, a: a > 0 ? '아래로 볼록' : '위로 볼록', w: [a > 0 ? '위로 볼록' : '아래로 볼록'], two: true }; },
+  qshift() { const a = pick([1, 2, -1, 3, -2]), p = pick([1, 2, 3, -1, -2, -3]), q = pick([1, 2, -1, -3, 4]); const A = a === 1 ? '' : a === -1 ? '−' : N(a); const s = `y = ${A}(x${sgn(-p)}${Math.abs(p)})^2${sgn(q)}${Math.abs(q)}`; return { q: `y = ${A}x^2 을 x축 방향으로 ${N(p)}, y축 방향으로 ${N(q)}만큼 평행이동하면?`, a: s, w: uniqW(s, [`y = ${A}(x${sgn(p)}${Math.abs(p)})^2${sgn(q)}${Math.abs(q)}`, `y = ${A}(x${sgn(-q)}${Math.abs(q)})^2${sgn(p)}${Math.abs(p)}`, `y = ${A}(x${sgn(-p)}${Math.abs(p)})^2${sgn(-q)}${Math.abs(q)}`]) }; },
+  qstd() { const a = pick([1, -1, 2]), p = rnd(-3, 3), q = rnd(-4, 4); const b = -2 * a * p, c = a * p * p + q; const s = `(${N(p)}, ${N(q)})`; return { q: `y = ${poly2(a, b, c)} 의 꼭짓점은?`, a: s, w: uniqW(s, [`(${N(-p)}, ${N(q)})`, `(${N(p)}, ${N(c)})`, `(${N(-p)}, ${N(c)})`, `(${N(b)}, ${N(c)})`]) }; },
+  trigval() { const V = { 30: ['{1|2}', '{√3|2}', '{√3|3}'], 45: ['{√2|2}', '{√2|2}', '1'], 60: ['{√3|2}', '{1|2}', '√3'] }; const t = pick([30, 45, 60]), f = rnd(0, 2), nm = ['sin', 'cos', 'tan'][f], a = V[t][f]; if (Math.random() < .2) return { q: 'sin 30° + cos 60° = ?', a: '1', w: ['{1|2}', '√3', '{√3|2}'] }; return { q: `${nm} ${t}° 의 값은?`, a, w: uniqW(a, ['{1|2}', '{√2|2}', '{√3|2}', '√3', '1', '{√3|3}']) }; },
+  trigside() { const [a, b, c] = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [6, 8, 10], [7, 24, 25]]); const f = pick(['sin', 'cos', 'tan']); const ans = f === 'sin' ? fracN(a, c) : f === 'cos' ? fracN(b, c) : fracN(a, b); return { q: `∠C = 90°, BC = ${a}, AC = ${b}, AB = ${c} 일 때 ${f} A 는?`, a: ans, w: uniqW(ans, [fracN(a, c), fracN(b, c), fracN(a, b), fracN(b, a), fracN(c, a)]) }; },
+  inscribed() { const t = pick([40, 50, 60, 70, 80, 100, 110, 120, 140]); return pick([{ q: `중심각 ∠AOB = ${t}° 일 때 원주각 ∠APB 는?`, a: t / 2 + '°', w: uniqW(t / 2 + '°', [t + '°', 2 * t + '°', 180 - t + '°', 90 - t / 2 + '°']) }, { q: `원주각 ∠APB = ${t / 2}° 일 때 중심각 ∠AOB 는?`, a: t + '°', w: uniqW(t + '°', [t / 2 + '°', 180 - t / 2 + '°', 2 * t + '°']) }, { q: '지름에 대한 원주각의 크기는?', a: '90°', w: ['180°', '45°', '60°'] }, { q: `원에 내접하는 사각형에서 한 각이 ${t / 2 + 40}° 이면 마주 보는 각은?`, a: 180 - t / 2 - 40 + '°', w: uniqW(180 - t / 2 - 40 + '°', [t / 2 + 40 + '°', 360 - t / 2 - 40 + '°', 90 + '°']) }, { q: `한 호에 대한 원주각 하나가 ${t / 2}° 이면 같은 호에 대한 다른 원주각은?`, a: t / 2 + '°', w: uniqW(t / 2 + '°', [t + '°', 180 - t / 2 + '°', t / 4 + '°']) }]); },
+  center3() { const n = pick([5, 6, 7]), d = Array.from({ length: n }, () => rnd(1, 9)); const s = [...d].sort((a, b) => a - b), med = n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2, mean = d.reduce((a, b) => a + b, 0) / n; const k = pick(['mean', 'med']); if (k === 'mean' && Number.isInteger(mean)) return { q: `자료 ${d.join(', ')} 의 평균은?`, a: String(mean), w: uniqW(String(mean), [String(med), String(mean + 1), String(mean - 1), String(s[n - 1])]) }; return { q: `자료 ${d.join(', ')} 의 중앙값은?`, a: String(med), w: uniqW(String(med), [String(Math.round(mean * 10) / 10), String(d[Math.floor(n / 2)]), String(med + 1), String(s[0] + s[n - 1])]) }; },
+  variance() { const m = rnd(3, 7), dev = pick([[-2, 0, 2], [-1, 1, -1, 1], [-3, -1, 1, 3], [-2, -1, 0, 1, 2], [-4, 0, 4], [-1, 0, 1]]); const d = dev.map(x => m + x), v = dev.reduce((a, x) => a + x * x, 0) / dev.length; const vs = Number.isInteger(v) ? String(v) : fracN(dev.reduce((a, x) => a + x * x, 0), dev.length); if (Math.random() < .5) return { q: `자료 ${d.join(', ')} 의 분산은? (평균 ${m})`, a: vs, w: uniqW(vs, [String(dev.reduce((a, x) => a + x * x, 0)), String(m), String(Math.max(...dev)), '0']) }; const sdv = Math.sqrt(v), ss = Number.isInteger(sdv) ? String(sdv) : `√${vs}`; return { q: `자료 ${d.join(', ')} 의 표준편차는? (평균 ${m})`, a: ss, w: uniqW(ss, [vs, String(m), '0', `√${dev.length}`]) }; },
+});
+
 </script>
 <script src="courses/m1.js"></script>
 <script src="courses/m2.js"></script>
+<script src="courses/m3.js"></script>
 <script>
 /* 수학 노선도 — 화면 */
 'use strict';

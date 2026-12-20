@@ -26,7 +26,7 @@ function piStr(a, b) { const g = gcd(a, b) || 1; a /= g; b /= g; if (a === 0) re
    글 속의 수식 부분을 찾아 KaTeX로 그린다. $...$ 로 직접 쓴 TeX도 그대로 그린다.
    표기: {a|b} 분수, x^2 · 2^a · a^(n+1) 지수, ² ³ 위첨자, − × ÷ ≤ ≥ ≠ π ∠ ° ∥ ⊥ ≡ △ √ */
 const SUPC = { '⁰': 0, '¹': 1, '²': 2, '³': 3, '⁴': 4, '⁵': 5, '⁶': 6, '⁷': 7, '⁸': 8, '⁹': 9 };
-const SYM = [['−', '-'], ['×', '\\times '], ['÷', '\\div '], ['≤', '\\le '], ['≥', '\\ge '], ['≠', '\\ne '], ['π', '\\pi '], ['θ', '\\theta '], ['∠', '\\angle '], ['∦', '\\nparallel '], ['∥', '\\parallel '], ['⊥', '\\perp '], ['≡', '\\equiv '], ['∽', '\\backsim '], ['△', '\\triangle '], ['…', '\\cdots '], ['·', '\\cdot '], ['%', '\\%'], ['→', '\\to '], ['±', '\\pm ']];
+const SYM = [['−', '-'], ['×', '\\times '], ['÷', '\\div '], ['≤', '\\le '], ['≥', '\\ge '], ['≠', '\\ne '], ['π', '\\pi '], ['θ', '\\theta '], ['∠', '\\angle '], ['∦', '\\nparallel '], ['∥', '\\parallel '], ['⊥', '\\perp '], ['≡', '\\equiv '], ['∽', '\\backsim '], ['△', '\\triangle '], ['…', '\\cdots '], ['·', '\\cdot '], ['%', '\\%'], ['→', '\\to '], ['±', '\\pm '], ['′', "'"], ['α', '\\alpha '], ['β', '\\beta '], ['γ', '\\gamma ']];
 function toTex(t) {
   SYM.forEach(([a, b]) => t = t.split(a).join(b));
   for (let i = 0; i < 4; i++) t = t.replace(/\{([^{}|]*)\|([^{}|]*)\}/g, '\\frac{$1}{$2}');
@@ -38,8 +38,8 @@ function toTex(t) {
   t = t.replace(/°/g, '^{\\circ}').replace(/(\d)\s*(km|cm|mm|kg)\b/g, '$1\\,\\text{$2}');
   return t;
 }
-const MATHRUN = /[±0-9A-Za-z+\-−×÷=()<>≤≥≠.,:|{}^⁰¹²³⁴⁵⁶⁷⁸⁹ πθ∠°∥∦⊥≡∽△√…·%'→]+/g;
-const TRIG = /[±=+×÷<>≤≥≠^⁰¹²³⁴⁵⁶⁷⁸⁹{πθ∠°∥∦⊥≡∽△√]|−\s*[\d(a-z]|(^|[^A-Za-z])[a-z]([^A-Za-z]|$)|\d[a-z]|[a-z]\d/;
+const MATHRUN = /[αβγ′±0-9A-Za-z+\-−×÷=()<>≤≥≠.,:|{}^⁰¹²³⁴⁵⁶⁷⁸⁹ πθ∠°∥∦⊥≡∽△√…·%'→]+/g;
+const TRIG = /[αβ±=+×÷<>≤≥≠^⁰¹²³⁴⁵⁶⁷⁸⁹{πθ∠°∥∦⊥≡∽△√]|−\s*[\d(a-z]|(^|[^A-Za-z])[a-z]([^A-Za-z]|$)|\d[a-z]|[a-z]\d/;
 const texCache = new Map();
 function katexOK() { return typeof window !== 'undefined' && window.katex && window.katex.renderToString; }
 function tex(t, display) {
@@ -61,7 +61,7 @@ function autoMath(text) {
     while (core.endsWith(')') && (core.match(/\(/g) || []).length < (core.match(/\)/g) || []).length) { core = core.slice(0, -1); trail = ')' + trail; }
     while (core.startsWith('(') && (core.match(/\(/g) || []).length > (core.match(/\)/g) || []).length) { core = core.slice(1); lead = lead + '('; }
     const braces = (core.match(/\{/g) || []).length === (core.match(/\}/g) || []).length;
-    const isMath = core && braces && /[0-9A-Za-zπθ√∠△°]/.test(core) && !/\^$/.test(core) && TRIG.test(core) && !/^\d+(\.\d+)?\s*(km|cm|mm|m|kg|g|L)$/.test(core) && !/^[A-Z]{2,}$/.test(core);
+    const isMath = core && braces && /[0-9A-Za-zπθ√∠△°αβ]/.test(core) && !/\^$/.test(core) && TRIG.test(core) && !/^\d+(\.\d+)?\s*(km|cm|mm|m|kg|g|L)$/.test(core) && !/^[A-Z]{2,}$/.test(core);
     out += keep(raw.slice(last, st));
     out += isMath ? keep(lead) + tex(toTex(core)) + keep(trail) : keep(run);
     last = en;

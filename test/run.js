@@ -11,7 +11,7 @@ async function page(b, vp, ds = 1) {
 (async () => {
   const b = await chromium.launch(); const p = await page(b, { width: 1280, height: 860 });
   await p.goto('file://' + R + '/index.html'); await p.waitForSelector('#map');
-  const uids = await p.evaluate(() => ALL.map(k => k.uid)); console.log('개념', uids.length);
+  const uids = (await p.evaluate(() => ALL.map(k => k.uid))).filter(u => !process.env.ONLY || u.startsWith(process.env.ONLY)); console.log('개념', uids.length);
   let bad = 0;
   for (const u of uids) {
     await p.evaluate(u => location.hash = '#/k/' + u, u); await p.waitForTimeout(60);

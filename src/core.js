@@ -38,7 +38,7 @@ function toTex(t) {
   t = t.replace(/°/g, '^{\\circ}').replace(/(\d)\s*(km|cm|mm|kg)\b/g, '$1\\,\\text{$2}');
   return t;
 }
-const MATHRUN = /[αβγ′±0-9A-Za-z+\-−×÷=()<>≤≥≠.,:|{}^⁰¹²³⁴⁵⁶⁷⁸⁹ πθ∠°∥∦⊥≡∽△√…·%'→]+/g;
+const MATHRUN = /[αβγ′±0-9A-Za-z_+\-−×÷=()<>≤≥≠.,:|{}^⁰¹²³⁴⁵⁶⁷⁸⁹ πθ∠°∥∦⊥≡∽△√…·%'→]+/g;
 const TRIG = /[αβ±=+×÷<>≤≥≠^⁰¹²³⁴⁵⁶⁷⁸⁹{πθ∠°∥∦⊥≡∽△√]|−\s*[\d(a-z]|(^|[^A-Za-z])[a-z]([^A-Za-z]|$)|\d[a-z]|[a-z]\d/;
 const texCache = new Map();
 function katexOK() { return typeof window !== 'undefined' && window.katex && window.katex.renderToString; }

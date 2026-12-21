@@ -48,7 +48,7 @@ function runGame(root, k, onLine) {
     const set = makeSet(k.game, 10); let i = 0, score = 0, combo = 0, t0 = Date.now(), lock = false;
     const show = () => {
       const q = set[i];
-      root.innerHTML = `<div class="game"><div class="ghead"><span>${i + 1} / 10</span><span class="combo">${combo >= 2 ? combo + '연속 정답!' : ''}</span><span>점수 ${score}</span></div><div class="gbar"><i style="width:${i * 10}%"></i></div><div class="gq">${md(q.q)}</div><div class="gch">${q.ch.map((c, j) => `<button data-c="${esc(c)}"><kbd>${j + 1}</kbd>${md(c)}</button>`).join('')}</div></div>`;
+      root.innerHTML = `<div class="game"><div class="ghead"><span>${i + 1} / 10</span><span class="combo">${combo >= 2 ? combo + '연속 정답!' : ''}</span><span>점수 ${score}</span></div><div class="gbar"><i style="width:${i * 10}%"></i></div><div class="gq"><div>${md(q.q)}</div></div><div class="gch">${q.ch.map((c, j) => `<button data-c="${esc(c)}"><kbd>${j + 1}</kbd>${md(c)}</button>`).join('')}</div></div>`;
       $$('.gch button', root).forEach(b => b.onclick = () => answer(b));
     };
     const answer = b => {

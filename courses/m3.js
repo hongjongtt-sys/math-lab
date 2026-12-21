@@ -170,7 +170,7 @@ MATH.add({ id: 'm3', name: '중3', color: '#2f6fdb', units: [
     ex: ['y = x^2 + 6x + 5 = (x + 3)^2 − 4 → (−3, −4)', 'y = −x^2 + 2x = −(x − 1)^2 + 1 → (1, 1)', 'y = 2x^2 − 8x + 3 → x = 2, y = −5'],
     miss: ['a가 1이 아닐 때 a로 묶지 않고 완전제곱하기.', '−{b|2a} 의 부호 틀리기.'],
     chk: [['y = x^2 − 2x + 5 의 꼭짓점은?', '(1, 4)'], ['y = −x^2 − 4x 의 꼭짓점은?', '(−2, 4)'], ['y = 3x^2 + x − 7 의 y절편은?', '−7']] },
-   lab: { t: 'parab', mode: 'std' }, labTitle: 'b, c 바꿔 보기', game: { gen: 'qstd' }, link: ['c1:이차방정식과 이차함수'] },
+   lab: { t: 'parab', mode: 'std' }, labTitle: 'b, c 바꿔 보기', game: { gen: 'qstd' }, link: ['c1.5.1'] },
 ]},
 /* ───────── Ⅴ. 삼각비 ───────── */
 { name: '삼각비', ks: [

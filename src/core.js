@@ -26,23 +26,24 @@ function piStr(a, b) { const g = gcd(a, b) || 1; a /= g; b /= g; if (a === 0) re
    글 속의 수식 부분을 찾아 KaTeX로 그린다. $...$ 로 직접 쓴 TeX도 그대로 그린다.
    표기: {a|b} 분수, x^2 · 2^a · a^(n+1) 지수, ² ³ 위첨자, − × ÷ ≤ ≥ ≠ π ∠ ° ∥ ⊥ ≡ △ √ */
 const SUPC = { '⁰': 0, '¹': 1, '²': 2, '³': 3, '⁴': 4, '⁵': 5, '⁶': 6, '⁷': 7, '⁸': 8, '⁹': 9, 'ⁿ': 'n' };
-const SYM = [['−', '-'], ['×', '\\times '], ['÷', '\\div '], ['≤', '\\le '], ['≥', '\\ge '], ['≠', '\\ne '], ['π', '\\pi '], ['θ', '\\theta '], ['∠', '\\angle '], ['∦', '\\nparallel '], ['∥', '\\parallel '], ['⊥', '\\perp '], ['≡', '\\equiv '], ['∽', '\\backsim '], ['△', '\\triangle '], ['…', '\\cdots '], ['·', '\\cdot '], ['%', '\\%'], ['→', '\\to '], ['±', '\\pm '], ['′', "'"], ['α', '\\alpha '], ['β', '\\beta '], ['γ', '\\gamma '], ['Σ', '\\sum ']];
+const SYM = [['−', '-'], ['×', '\\times '], ['÷', '\\div '], ['≤', '\\le '], ['≥', '\\ge '], ['≠', '\\ne '], ['π', '\\pi '], ['θ', '\\theta '], ['∠', '\\angle '], ['∦', '\\nparallel '], ['∥', '\\parallel '], ['⊥', '\\perp '], ['≡', '\\equiv '], ['∽', '\\backsim '], ['△', '\\triangle '], ['…', '\\cdots '], ['·', '\\cdot '], ['%', '\\%'], ['→', '\\to '], ['±', '\\pm '], ['′', "'"], ['α', '\\alpha '], ['β', '\\beta '], ['γ', '\\gamma '], ['Σ', '\\sum '], ['∫', '\\int '], ['Δ', '\\Delta '], ['∞', '\\infty ']];
 function toTex(t) {
   SYM.forEach(([a, b]) => t = t.split(a).join(b));
   for (let i = 0; i < 4; i++) t = t.replace(/\{([^{}|]*)\|([^{}|]*)\}/g, '\\frac{$1}{$2}');
   t = t.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+)√/g, (m, d) => '√[' + [...d].map(c => SUPC[c]).join('') + ']');
   t = t.replace(/√(\[\w+\])?\s*(\\frac\{[^{}]*\}\{[^{}]*\})/g, '\\sqrt$1{$2}');
   t = t.replace(/√(\[\w+\])?\s*\(((?:[^()]|\([^()]*\))*)\)/g, '\\sqrt$1{$2}').replace(/√(\[\w+\])?\s*(\d+(?:\.\d+)?|[a-z])/g, '\\sqrt$1{$2}');
-  t = t.replace(/(?<![A-Za-z\\])log(?![a-zA-Z])\s*/g, '\\log ').replace(/\\log _/g, '\\log_');
+  t = t.replace(/(?<![A-Za-z\\])(log|lim)(?![a-zA-Z])\s*/g, '\\$1 ').replace(/\\(log|lim) _/g, '\\$1_');
   t = t.replace(/(?<![A-Za-z\\])(sin|cos|tan)(?![a-z])\s*/g, '\\$1 ');
-  t = t.replace(/_\(([^()]*)\)/g, '_{$1}').replace(/_(\d+|[a-zA-Z])/g, '_{$1}');
+  t = t.replace(/_\(((?:[^()]|\([^()]*\))*)\)/g, '_{$1}').replace(/_(\d+|[a-zA-Z])/g, '_{$1}');
   t = t.replace(/\^\(([^()]*)\)/g, '^{$1}').replace(/\^(\d+|[a-zA-Z])/g, '^{$1}');
   t = t.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+)/g, m => '^{' + [...m].map(c => SUPC[c]).join('') + '}');
+  t = t.replace(/\s+d([xt])(?![A-Za-z0-9])/g, '\\,d$1');
   t = t.replace(/°/g, '^{\\circ}').replace(/(\d)\s*(km|cm|mm|kg)\b/g, '$1\\,\\text{$2}');
   return t;
 }
-const MATHRUN = /[Σⁿαβγ′±0-9A-Za-z_+\-−×÷=()<>≤≥≠.,:|{}^⁰¹²³⁴⁵⁶⁷⁸⁹ πθ∠°∥∦⊥≡∽△√…·%'→]+/g;
-const TRIG = /log|[Σⁿαβ±=+×÷<>≤≥≠^⁰¹²³⁴⁵⁶⁷⁸⁹{πθ∠°∥∦⊥≡∽△√]|−\s*[\d(a-z]|(^|[^A-Za-z])[a-z]([^A-Za-z]|$)|\d[a-z]|[a-z]\d/;
+const MATHRUN = /[Δ∫∞Σⁿαβγ′±0-9A-Za-z_+\-−×÷=()<>≤≥≠.,:|{}^⁰¹²³⁴⁵⁶⁷⁸⁹ πθ∠°∥∦⊥≡∽△√…·%'→]+/g;
+const TRIG = /log|lim|[Δ∫∞Σⁿαβ±=+×÷<>≤≥≠^⁰¹²³⁴⁵⁶⁷⁸⁹{πθ∠°∥∦⊥≡∽△√]|−\s*[\d(a-z]|(^|[^A-Za-z])[a-z]([^A-Za-z]|$)|\d[a-z]|[a-z]\d/;
 const texCache = new Map();
 function katexOK() { return typeof window !== 'undefined' && window.katex && window.katex.renderToString; }
 function tex(t, display) {

@@ -35,17 +35,17 @@ function toTex(t) {
   t = t.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+)√/g, (m, d) => '√[' + [...d].map(c => SUPC[c]).join('') + ']');
   t = t.replace(/√(\[\w+\])?\s*(\\frac\{[^{}]*\}\{[^{}]*\})/g, '\\sqrt$1{$2}');
   t = t.replace(/√(\[\w+\])?\s*\(((?:[^()]|\([^()]*\))*)\)/g, '\\sqrt$1{$2}').replace(/√(\[\w+\])?\s*(\d+(?:\.\d+)?|[a-z])/g, '\\sqrt$1{$2}');
-  t = t.replace(/(?<![A-Za-z\\])(log|lim)(?![a-zA-Z])\s*/g, '\\$1 ').replace(/\\(log|lim) _/g, '\\$1_');
-  t = t.replace(/(?<![A-Za-z\\])(sin|cos|tan)(?![a-z])\s*/g, '\\$1 ');
+  t = t.replace(/(?<![A-Za-z\\])(log|lim|ln)(?![a-zA-Z])\s*/g, '\\$1 ').replace(/\\(log|lim|ln) _/g, '\\$1_');
+  t = t.replace(/(?<![A-Za-z\\])(sin|cos|tan|sec|csc|cot)(?![a-z])\s*/g, '\\$1 ');
   t = t.replace(/_\(((?:[^()]|\([^()]*\))*)\)/g, '_{$1}').replace(/_(\d+|[a-zA-Z])/g, '_{$1}');
   t = t.replace(/\^\(([^()]*)\)/g, '^{$1}').replace(/\^(\d+|[a-zA-Z])/g, '^{$1}');
   t = t.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+)/g, m => '^{' + [...m].map(c => SUPC[c]).join('') + '}');
-  t = t.replace(/\s+d([xt])(?![A-Za-z0-9])/g, '\\,d$1');
+  t = t.replace(/\s+d([xtu])(?![A-Za-z0-9])/g, '\\,d$1');
   t = t.replace(/°/g, '^{\\circ}').replace(/(\d)\s*(km|cm|mm|kg)\b/g, '$1\\,\\text{$2}');
   return t;
 }
 const MATHRUN = /[!≈Π∩∪ᶜσ\u0304Δ∫∞Σⁿαβγ′±0-9A-Za-z_+\-−×÷=()<>≤≥≠.,:|{}^⁰¹²³⁴⁵⁶⁷⁸⁹ πθ∠°∥∦⊥≡∽△√…·%'→]+/g;
-const TRIG = /log|lim|\d!|≈|\d[PCHΠ]|[nr][PCHΠ][nrk]|\)[PCHΠ]|[Π∩∪ᶜσ\u0304Δ∫∞Σⁿαβ±=+×÷<>≤≥≠^⁰¹²³⁴⁵⁶⁷⁸⁹{πθ∠°∥∦⊥≡∽△√]|−\s*[\d(a-z]|(^|[^A-Za-z])[a-z]([^A-Za-z]|$)|\d[a-z]|[a-z]\d/;
+const TRIG = /log|lim|ln|\d!|≈|\d[PCHΠ]|[nr][PCHΠ][nrk]|\)[PCHΠ]|[Π∩∪ᶜσ\u0304Δ∫∞Σⁿαβ±=+×÷<>≤≥≠^⁰¹²³⁴⁵⁶⁷⁸⁹{πθ∠°∥∦⊥≡∽△√]|−\s*[\d(a-z]|(^|[^A-Za-z])[a-z]([^A-Za-z]|$)|\d[a-z]|[a-z]\d/;
 const texCache = new Map();
 function katexOK() { return typeof window !== 'undefined' && window.katex && window.katex.renderToString; }
 function tex(t, display) {

@@ -5,7 +5,7 @@ R = pathlib.Path(__file__).parent
 src = R / 'src'
 t = (src / 'index.tpl.html').read_text()
 t = t.replace('/*CSS*/', (src / 'style.css').read_text())
-t = t.replace('/*JS_CORE*/', (src / 'core.js').read_text() + '\n' + (src / 'labs.js').read_text() + '\n' + (src / 'labs2.js').read_text() + '\n' + (src / 'labs3.js').read_text() + '\n' + (src / 'labs4.js').read_text() + '\n' + (src / 'labs5.js').read_text() + '\n' + (src / 'labs6.js').read_text() + '\n' + (src / 'labs7.js').read_text() + '\n' + (src / 'games.js').read_text() + '\n' + (src / 'games2.js').read_text() + '\n' + (src / 'games3.js').read_text() + '\n' + (src / 'games4.js').read_text() + '\n' + (src / 'games5.js').read_text() + '\n' + (src / 'games6.js').read_text() + '\n' + (src / 'games7.js').read_text())
+t = t.replace('/*JS_CORE*/', (src / 'core.js').read_text() + '\n' + (src / 'labs.js').read_text() + '\n' + (src / 'labs2.js').read_text() + '\n' + (src / 'labs3.js').read_text() + '\n' + (src / 'labs4.js').read_text() + '\n' + (src / 'labs5.js').read_text() + '\n' + (src / 'labs6.js').read_text() + '\n' + (src / 'labs7.js').read_text() + '\n' + (src / 'labs8.js').read_text() + '\n' + (src / 'games.js').read_text() + '\n' + (src / 'games2.js').read_text() + '\n' + (src / 'games3.js').read_text() + '\n' + (src / 'games4.js').read_text() + '\n' + (src / 'games5.js').read_text() + '\n' + (src / 'games6.js').read_text() + '\n' + (src / 'games7.js').read_text() + '\n' + (src / 'games8.js').read_text())
 order = ['m1', 'm2', 'm3', 'c1', 'c2', 'al', 'ca', 'pr', 'c2b']
 cs = [c for c in order if (R / 'courses' / f'{c}.js').exists()]
 t = t.replace('<!--COURSES-->', '\n'.join(f'<script src="courses/{c}.js"></script>' for c in cs))

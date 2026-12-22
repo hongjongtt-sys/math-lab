@@ -262,8 +262,10 @@ function piStr(a, b) { const g = gcd(a, b) || 1; a /= g; b /= g; if (a === 0) re
    글 속의 수식 부분을 찾아 KaTeX로 그린다. $...$ 로 직접 쓴 TeX도 그대로 그린다.
    표기: {a|b} 분수, x^2 · 2^a · a^(n+1) 지수, ² ³ 위첨자, − × ÷ ≤ ≥ ≠ π ∠ ° ∥ ⊥ ≡ △ √ */
 const SUPC = { '⁰': 0, '¹': 1, '²': 2, '³': 3, '⁴': 4, '⁵': 5, '⁶': 6, '⁷': 7, '⁸': 8, '⁹': 9, 'ⁿ': 'n' };
-const SYM = [['−', '-'], ['×', '\\times '], ['÷', '\\div '], ['≤', '\\le '], ['≥', '\\ge '], ['≠', '\\ne '], ['π', '\\pi '], ['θ', '\\theta '], ['∠', '\\angle '], ['∦', '\\nparallel '], ['∥', '\\parallel '], ['⊥', '\\perp '], ['≡', '\\equiv '], ['∽', '\\backsim '], ['△', '\\triangle '], ['…', '\\cdots '], ['·', '\\cdot '], ['%', '\\%'], ['→', '\\to '], ['±', '\\pm '], ['′', "'"], ['α', '\\alpha '], ['β', '\\beta '], ['γ', '\\gamma '], ['Σ', '\\sum '], ['∫', '\\int '], ['Δ', '\\Delta '], ['∞', '\\infty ']];
+const SYM = [['−', '-'], ['×', '\\times '], ['÷', '\\div '], ['≤', '\\le '], ['≥', '\\ge '], ['≠', '\\ne '], ['π', '\\pi '], ['θ', '\\theta '], ['∠', '\\angle '], ['∦', '\\nparallel '], ['∥', '\\parallel '], ['⊥', '\\perp '], ['≡', '\\equiv '], ['∽', '\\backsim '], ['△', '\\triangle '], ['…', '\\cdots '], ['·', '\\cdot '], ['%', '\\%'], ['→', '\\to '], ['±', '\\pm '], ['′', "'"], ['α', '\\alpha '], ['β', '\\beta '], ['γ', '\\gamma '], ['Σ', '\\sum '], ['∫', '\\int '], ['Δ', '\\Delta '], ['∞', '\\infty '], ['∩', '\\cap '], ['∪', '\\cup '], ['ᶜ', '^{c}'], ['σ', '\\sigma '], ['X̄', '\\overline{X}'], ['x̄', '\\overline{x}'], ['≈', '\\approx ']];
+const PCH = (a, o, b) => { const u = x => x.replace(/^\((.*)\)$/, '$1'); return `{}_{${u(a)}}\\mathrm{${o === 'Π' ? '\\Pi' : o}}_{${u(b)}}`; };
 function toTex(t) {
+  t = t.replace(/(?<![A-Za-z0-9)])(\d+|[nr]|\([^()]+\))([PCHΠ])(\d+|[nrk]|\([^()]+\))(?![A-Za-z0-9(])/g, (m, a, o, b) => PCH(a, o, b));
   SYM.forEach(([a, b]) => t = t.split(a).join(b));
   for (let i = 0; i < 4; i++) t = t.replace(/\{([^{}|]*)\|([^{}|]*)\}/g, '\\frac{$1}{$2}');
   t = t.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+)√/g, (m, d) => '√[' + [...d].map(c => SUPC[c]).join('') + ']');
@@ -278,8 +280,8 @@ function toTex(t) {
   t = t.replace(/°/g, '^{\\circ}').replace(/(\d)\s*(km|cm|mm|kg)\b/g, '$1\\,\\text{$2}');
   return t;
 }
-const MATHRUN = /[Δ∫∞Σⁿαβγ′±0-9A-Za-z_+\-−×÷=()<>≤≥≠.,:|{}^⁰¹²³⁴⁵⁶⁷⁸⁹ πθ∠°∥∦⊥≡∽△√…·%'→]+/g;
-const TRIG = /log|lim|[Δ∫∞Σⁿαβ±=+×÷<>≤≥≠^⁰¹²³⁴⁵⁶⁷⁸⁹{πθ∠°∥∦⊥≡∽△√]|−\s*[\d(a-z]|(^|[^A-Za-z])[a-z]([^A-Za-z]|$)|\d[a-z]|[a-z]\d/;
+const MATHRUN = /[!≈Π∩∪ᶜσ\u0304Δ∫∞Σⁿαβγ′±0-9A-Za-z_+\-−×÷=()<>≤≥≠.,:|{}^⁰¹²³⁴⁵⁶⁷⁸⁹ πθ∠°∥∦⊥≡∽△√…·%'→]+/g;
+const TRIG = /log|lim|\d!|≈|\d[PCHΠ]|[nr][PCHΠ][nrk]|\)[PCHΠ]|[Π∩∪ᶜσ\u0304Δ∫∞Σⁿαβ±=+×÷<>≤≥≠^⁰¹²³⁴⁵⁶⁷⁸⁹{πθ∠°∥∦⊥≡∽△√]|−\s*[\d(a-z]|(^|[^A-Za-z])[a-z]([^A-Za-z]|$)|\d[a-z]|[a-z]\d/;
 const texCache = new Map();
 function katexOK() { return typeof window !== 'undefined' && window.katex && window.katex.renderToString; }
 function tex(t, display) {
@@ -1735,6 +1737,166 @@ LABS.vdist = (root, o) => labFrame(root, sl('T', '끝 시각 t', 0.5, 5, 0.5, 4,
   return { svg: svgWrap(480, 360, s), eq: `v(t) = 3 − t`, note: `위치의 변화량 = ∫_0^${N(Tn)} v(t) dt = <b>${N(r2(disp))}</b> (파랑 − 빨강)<br>움직인 거리 = ∫_0^${N(Tn)} |v(t)| dt = <b>${N(r2(dist))}</b> (파랑 + 빨강)<br>t = 3 에서 방향이 바뀌어.` };
 });
 
+/* 실험대 틀 (확률과 통계) */
+'use strict';
+const fact = n => { let x = 1; for (let i = 2; i <= n; i++) x *= i; return x; };
+const rng = seed => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const erf = x => { const t = 1 / (1 + 0.3275911 * Math.abs(x)), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; };
+const Phi = z => 0.5 * (1 + erf(z / Math.SQRT2));
+const COLS = ['#e2483d', '#2f6fdb', '#3aa655', '#f08a1c', '#8b55c9', '#00a3a3'];
+const bars = (vals, labels, opt = {}) => { const W = opt.W || 540, H = opt.H || 300, n = vals.length, mx = opt.max || Math.max(...vals, 1e-9), bw = Math.min(56, (W - 40) / n - 6); let s = `<line x1="20" y1="${H - 34}" x2="${W - 10}" y2="${H - 34}" stroke="#6b7080" stroke-width="1.5"/>`;
+  vals.forEach((v, i) => { const h = v / mx * (H - 80), x = 24 + i * (bw + 6); s += `<rect x="${x}" y="${H - 34 - h}" width="${bw}" height="${h}" rx="3" fill="${opt.hi && opt.hi(i) ? '#e2483d' : (opt.col || '#e04d93')}"/>` + T(x + bw / 2, H - 16, labels[i], { fs: Math.min(13, bw / 2.2), c: '#646a7a' }) + (opt.top ? T(x + bw / 2, H - 40 - h, opt.top(v, i), { fs: Math.min(12, bw / 3), c: '#1d2230', w: 800 }) : ''); });
+  return s; };
+
+/* 1. 중복순열: 자리마다 n 가지 */
+LABS.rperm = (root, o) => { if (o.mode === 'fn') { const up = v => { const a = v.r, b = v.n, R = rng((up.k || 1) * 131 + a * 7 + b), f = [...Array(a)].map(() => Math.floor(R() * b)); let s = '';
+    s += `<ellipse cx="120" cy="150" rx="70" ry="120" fill="#fff" stroke="#e2483d" stroke-width="3"/><ellipse cx="400" cy="150" rx="70" ry="120" fill="#fff" stroke="#2f6fdb" stroke-width="3"/>` + T(120, 20, 'X', { fs: 18, w: 800, c: '#e2483d', it: 1 }) + T(400, 20, 'Y', { fs: 18, w: 800, c: '#2f6fdb', it: 1 });
+    const yx = i => 150 + (i - (a - 1) / 2) * 46, yy = j => 150 + (j - (b - 1) / 2) * 46;
+    f.forEach((j, i) => s += `<line x1="134" y1="${yx(i)}" x2="382" y2="${yy(j)}" stroke="#e04d93" stroke-width="3" marker-end="url(#ar8)"/>`);
+    for (let i = 0; i < a; i++) s += `<circle cx="120" cy="${yx(i)}" r="13" fill="#e2483d"/>` + T(120, yx(i) + 5, String(i + 1), { fs: 13, c: '#fff', w: 800 });
+    for (let j = 0; j < b; j++) s += `<circle cx="400" cy="${yy(j)}" r="13" fill="#2f6fdb"/>` + T(400, yy(j) + 5, 'abcde'[j], { fs: 13, c: '#fff', w: 800 });
+    return { svg: svgWrap(530, 300, `<defs><marker id="ar8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e04d93"/></marker></defs>` + s), eq: `${b}Π${a} = ${b}^${a} = ${b ** a}`, note: `X 의 원소 ${a}개가 <b>각각</b> Y 의 원소 ${b}개 중 하나를 골라.<br>같은 걸 골라도 되니까 ${Array(a).fill(b).join(' × ')} = <b>${b ** a}</b><br>'다른 함수' 를 눌러 봐.` }; };
+    up.act = () => { up.k = (up.k || 1) + 1; };
+    return labFrame(root, sl('r', 'X 의 원소 수', 1, 5, 1, 3, '#e2483d') + sl('n', 'Y 의 원소 수', 1, 5, 1, 2, '#2f6fdb') + `<div class="btns"><button data-act="next">다른 함수 ▶</button></div>`, up); }
+  return labFrame(root, sl('n', '고를 수 있는 것 n', 2, 5, 1, 3, '#e04d93') + sl('r', '자리 r', 1, 5, 1, 3, '#2f6fdb'), v => {
+  const n = v.n, r = v.r; let s = '';
+  for (let j = 0; j < r; j++) { const x = 30 + j * 100; s += `<rect x="${x}" y="40" width="84" height="60" rx="10" fill="#fff" stroke="#2f6fdb" stroke-width="3"/>` + T(x + 42, 78, `${j + 1}번째`, { fs: 14, c: '#2f6fdb', w: 800 });
+    for (let i = 0; i < n; i++) s += `<circle cx="${x + 14 + i * (56 / Math.max(1, n - 1))}" cy="130" r="11" fill="${COLS[i]}"/>` + T(x + 14 + i * (56 / Math.max(1, n - 1)), 135, String(i + 1), { fs: 11, c: '#fff', w: 800 });
+    s += T(x + 42, 168, `${n}가지`, { fs: 14, w: 800 }); if (j < r - 1) s += T(x + 92, 168, '×', { fs: 16, c: '#646a7a' }); }
+  return { svg: svgWrap(530, 200, s), eq: `${n}Π${r} = ${n}^${r} = ${n ** r}`, note: `같은 것을 <b>여러 번 써도 되니까</b> 자리마다 ${n}가지 그대로.<br>${Array(r).fill(n).join(' × ')} = <b>${n ** r}</b><br>(순열 ${n}P${r}${r <= n ? ' = ' + nPr(n, r) : ' 은 불가능'} 과 비교해 봐)` };
+}); };
+
+/* 2. 같은 것이 있는 순열 */
+LABS.samep = (root, o) => labFrame(root, sl('a', 'A 의 개수', 1, 4, 1, 2, '#e2483d') + sl('b', 'B 의 개수', 1, 4, 1, 2, '#2f6fdb') + sl('c', 'C 의 개수', 0, 3, 1, 1, '#3aa655'), v => {
+  const a = v.a, b = v.b, c = v.c, n = a + b + c, tot = fact(n) / (fact(a) * fact(b) * fact(c)); let s = '';
+  const word = 'A'.repeat(a) + 'B'.repeat(b) + 'C'.repeat(c); const seen = new Set(), out = []; const R = rng(n * 31 + a * 7 + b);
+  for (let t = 0; t < 400 && out.length < 6; t++) { const w = [...word].sort(() => R() - 0.5).join(''); if (!seen.has(w)) { seen.add(w); out.push(w); } }
+  out.forEach((w, k) => [...w].forEach((ch, i) => { const x = 20 + i * 48, y = 20 + k * 46; s += `<rect x="${x}" y="${y}" width="40" height="38" rx="7" fill="${{ A: '#e2483d', B: '#2f6fdb', C: '#3aa655' }[ch]}"/>` + T(x + 20, y + 26, ch, { fs: 18, c: '#fff', w: 800 }); }));
+  return { svg: svgWrap(520, 300, s), eq: `{${n}!|${a}! ${b}!${c ? ' ' + c + '!' : ''}} = ${tot}`, note: `${n}개를 모두 다르다고 보면 ${n}! = ${fact(n)}가지.<br>그런데 A 끼리 바꿔도 같은 줄이라 ${a}! 로, B 끼리 ${b}! 로${c ? `, C 끼리 ${c}! 로` : ''} 나눠야 해.<br>서로 다른 줄은 <b>${tot}</b>가지 (위는 그중 몇 개).` };
+});
+
+/* 3. 최단 경로 */
+LABS.path = (root, o) => { const up = (v, g) => {
+  const m = v.m, n = v.n, u = Math.min(56, 300 / Math.max(m, n)), x0 = 40, y0 = 40 + n * u; let s = '';
+  for (let i = 0; i <= m; i++) s += `<line x1="${x0 + i * u}" y1="${y0}" x2="${x0 + i * u}" y2="${y0 - n * u}" stroke="#c9c3b5" stroke-width="2"/>`;
+  for (let j = 0; j <= n; j++) s += `<line x1="${x0}" y1="${y0 - j * u}" x2="${x0 + m * u}" y2="${y0 - j * u}" stroke="#c9c3b5" stroke-width="2"/>`;
+  const R = rng((up.k || 1) * 977 + m * 13 + n); const steps = [...'→'.repeat(m) + '↑'.repeat(n)].sort(() => R() - 0.5); let x = x0, y = y0, d = `M${x} ${y}`; steps.forEach(st => { if (st === '→') x += u; else y -= u; d += `L${x} ${y}`; });
+  s += `<path d="${d}" stroke="#e04d93" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x0}" cy="${y0}" r="9" fill="#2f6fdb"/><circle cx="${x0 + m * u}" cy="${y0 - n * u}" r="9" fill="#e2483d"/>` + T(x0 - 14, y0 + 22, 'A', { fs: 16, w: 800, c: '#2f6fdb' }) + T(x0 + m * u + 14, y0 - n * u - 10, 'B', { fs: 16, w: 800, c: '#e2483d' });
+  s += T(x0 + m * u + 20, y0 - 4, steps.join(''), { a: 'start', fs: 16, c: '#e04d93', w: 800 });
+  return { svg: svgWrap(560, Math.max(260, y0 + 40), s), eq: `{${m + n}!|${m}! ${n}!} = ${nCr(m + n, m)}`, note: `어떤 최단 경로든 <b>→ ${m}번, ↑ ${n}번</b>.<br>그러니까 →${m}개, ↑${n}개를 한 줄로 늘어놓는 방법 수 = ${nCr(m + n, m)}<br>'다른 길' 을 눌러 봐. 순서만 바뀌어.` }; };
+  up.act = () => { up.k = (up.k || 1) + 1; };
+  return labFrame(root, sl('m', '가로 칸 m', 1, 6, 1, 4, '#e2483d') + sl('n', '세로 칸 n', 1, 5, 1, 3, '#2f6fdb') + `<div class="btns"><button data-act="next">다른 길 ▶</button></div>`, up); };
+
+/* 4. 중복조합: 별과 막대 */
+LABS.hcomb = (root, o) => labFrame(root, sl('n', '종류 n', 2, 5, 1, 3, '#e04d93') + sl('r', '고르는 개수 r', 1, 7, 1, 5, '#2f6fdb'), v => {
+  const n = v.n, r = v.r, R = rng(n * 17 + r); const cuts = []; let left = r; for (let i = 0; i < n - 1; i++) { const k = Math.floor(R() * (left + 1)); cuts.push(k); left -= k; } cuts.push(left);
+  let s = '', x = 24; cuts.forEach((k, i) => { for (let j = 0; j < k; j++) { s += `<circle cx="${x + 16}" cy="70" r="15" fill="${COLS[i]}"/>`; x += 38; } if (i < n - 1) { s += `<rect x="${x + 6}" y="40" width="8" height="60" rx="3" fill="#1d2230"/>`; x += 26; } });
+  s += cuts.map((k, i) => T(30 + i * 90, 150, `${i + 1}번: ${k}개`, { a: 'start', fs: 14, c: COLS[i], w: 800 })).join('');
+  return { svg: svgWrap(Math.max(420, x + 30), 180, s), eq: `${n}H${r} = ${n + r - 1}C${r} = ${nCr(n + r - 1, r)}`, note: `공 ${r}개와 칸막이 ${n - 1}개를 한 줄로 → 칸막이 위치만 정하면 끝.<br>${n + r - 1}자리 중 공 자리 ${r}개 고르기 = <b>${nCr(n + r - 1, r)}</b><br>x_1 + … + x_${n} = ${r} 의 음이 아닌 정수해 개수와 같아.` };
+});
+
+/* 5. 파스칼의 삼각형 */
+LABS.pascal = (root, o) => labFrame(root, sl('n', 'n', 1, 8, 1, 4, '#e04d93') + btns('k', [['tri', '삼각형'], ['ex', '(a + b)^n 전개']], o.mode === 'ex' ? 'ex' : 'tri'), (v, g) => {
+  const n = v.n; let s = '';
+  if (g.k === 'ex') { const terms = []; for (let r = 0; r <= n; r++) { const c = nCr(n, r), pa = n - r, pb = r; terms.push(`${c === 1 ? '' : c}${pa ? 'a' + (pa > 1 ? '^' + pa : '') : ''}${pb ? 'b' + (pb > 1 ? '^' + pb : '') : ''}`); }
+    for (let r = 0; r <= n; r++) s += `<rect x="${20 + r * 56}" y="${200 - nCr(n, r) / nCr(n, n >> 1) * 150}" width="44" height="${nCr(n, r) / nCr(n, n >> 1) * 150}" rx="4" fill="#e04d93"/>` + T(42 + r * 56, 222, `${n}C${r}`, { fs: 12, c: '#646a7a' }) + T(42 + r * 56, 192 - nCr(n, r) / nCr(n, n >> 1) * 150, String(nCr(n, r)), { fs: 13, w: 800 });
+    return { svg: svgWrap(Math.max(300, 40 + (n + 1) * 56), 240, s), eq: `(a + b)^${n} = ${terms.join(' + ')}`, note: `일반항 <b>${n}C${'r'} a^(${n} − r) b^r</b><br>계수의 합 = 2^${n} = ${2 ** n} (a = b = 1 대입)` }; }
+  for (let i = 0; i <= 8; i++) for (let j = 0; j <= i; j++) { const x = 270 + (j - i / 2) * 52, y = 26 + i * 34, on = i === n; s += `<rect x="${x - 23}" y="${y - 15}" width="46" height="28" rx="8" fill="${on ? '#e04d93' : '#f3e7ee'}"/>` + T(x, y + 5, String(nCr(i, j)), { fs: 13, c: on ? '#fff' : '#646a7a', w: 800 }); }
+  return { svg: svgWrap(540, 320, s), eq: `${n}C${'r'} = ${n - 1}C${'(r − 1)'} + ${n - 1}C${'r'}`, note: `위의 두 수를 더하면 아래 수. 양 끝은 늘 1.<br>${n}번째 줄 합 = 2^${n} = <b>${2 ** n}</b>, 좌우 대칭: nCr = nC(n − r)` };
+});
+
+/* 6. 통계적 확률: 던질수록 1/6 */
+LABS.probsim = (root, o) => labFrame(root, sl('n', '던진 횟수', 10, 3000, 10, 600, '#e04d93') + btns('k', [['die', '주사위 1 의 눈'], ['coin', '동전 앞면']], 'die'), (v, g) => {
+  const n = v.n, die = g.k === 'die', p = die ? 1 / 6 : 1 / 2, R = rng(4242 + (die ? 1 : 2)); let hit = 0, pts = []; for (let i = 1; i <= n; i++) { if (R() < p) hit++; if (i % Math.max(1, Math.floor(n / 200)) === 0) pts.push([i, hit / i]); }
+  const W = 520, H = 300, X = i => 40 + (i / n) * (W - 60), Y = q => H - 40 - q * (H - 70) / (die ? 0.5 : 1); let s = `<line x1="40" y1="${H - 40}" x2="${W - 10}" y2="${H - 40}" stroke="#6b7080"/><line x1="40" y1="20" x2="40" y2="${H - 40}" stroke="#6b7080"/>`;
+  s += `<line x1="40" y1="${Y(p)}" x2="${W - 10}" y2="${Y(p)}" stroke="#2f6fdb" stroke-width="2" stroke-dasharray="6 5"/>` + T(W - 14, Y(p) - 8, die ? '1/6' : '1/2', { a: 'end', fs: 14, c: '#2f6fdb', w: 800 });
+  s += `<path d="${pts.map((q, i) => (i ? 'L' : 'M') + X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1)).join('')}" stroke="#e04d93" stroke-width="3" fill="none"/>` + T(W - 10, H - 18, n + '번', { a: 'end', fs: 13, c: '#646a7a' }) + T(46, 30, '상대도수', { a: 'start', fs: 13, c: '#646a7a' });
+  return { svg: svgWrap(W, H, s), eq: `{${hit}|${n}} ≈ ${(hit / n).toFixed(3)}`, note: `수학적 확률 ${die ? '{1|6} ≈ 0.167' : '{1|2} = 0.5'}<br>던진 횟수를 늘리면 상대도수(빨강)가 그 값(파랑)에 가까워져.<br>이렇게 실험으로 얻은 값이 <b>통계적 확률</b>.` };
+});
+
+/* 7. 확률의 덧셈정리 */
+LABS.venn2p = (root, o) => labFrame(root, sl('a', 'P(A)', 0.1, 0.7, 0.05, 0.5, '#e2483d') + sl('b', 'P(B)', 0.1, 0.7, 0.05, 0.4, '#2f6fdb') + sl('c', 'P(A ∩ B)', 0, 0.4, 0.05, 0.2, '#8b55c9'), v => {
+  const a = v.a, b = v.b, c = Math.min(v.c, a, b), u = a + b - c, bad = u > 1; let s = `<rect x="20" y="20" width="480" height="260" rx="10" fill="#fff" stroke="#1d2230" stroke-width="2"/>` + T(36, 44, 'S', { fs: 16, w: 800, it: 1 });
+  const ra = 60 + a * 120, rb = 60 + b * 120, ov = c / Math.min(a, b) * Math.min(ra, rb) * 1.6, ca = 200, cb = ca + ra + rb - ov;
+  s += `<circle cx="${ca}" cy="150" r="${ra}" fill="#e2483d33" stroke="#e2483d" stroke-width="3"/><circle cx="${Math.min(cb, 480 - rb)}" cy="150" r="${rb}" fill="#2f6fdb33" stroke="#2f6fdb" stroke-width="3"/>` + T(ca - ra / 2, 150, 'A', { fs: 18, w: 800, c: '#e2483d' }) + T(Math.min(cb, 480 - rb) + rb / 2, 150, 'B', { fs: 18, w: 800, c: '#2f6fdb' });
+  return { svg: svgWrap(520, 300, s), eq: `P(A ∪ B) = ${r2(a)} + ${r2(b)} − ${r2(c)} = ${r2(u)}`, note: bad ? '<b>1 을 넘으면 안 돼!</b> 겹친 부분을 키워 봐.' : `겹친 부분을 두 번 셌으니 한 번 빼.<br>P(A ∩ B) = 0 이면 <b>배반사건</b>: P(A ∪ B) = P(A) + P(B)<br>여사건: P(Aᶜ) = 1 − P(A) = ${r2(1 - a)}` };
+});
+
+/* 8. 조건부확률: 넓이 모형 */
+LABS.condp = (root, o) => labFrame(root, sl('a', 'P(A)', 0.1, 0.9, 0.05, 0.3, '#e2483d') + sl('p', 'P(B | A)', 0, 1, 0.05, o.mode === 'ind' ? 0.6 : 0.8, '#8b55c9') + sl('q', 'P(B | Aᶜ)', 0, 1, 0.05, o.mode === 'ind' ? 0.4 : 0.2, '#2f6fdb'), v => {
+  const a = v.a, p = v.p, q = v.q, W = 460, H = 260, x0 = 30, y0 = 20, wa = W * a; let s = '';
+  s += `<rect x="${x0}" y="${y0}" width="${wa}" height="${H}" fill="#e2483d22" stroke="#e2483d" stroke-width="2"/><rect x="${x0 + wa}" y="${y0}" width="${W - wa}" height="${H}" fill="#2f6fdb12" stroke="#2f6fdb" stroke-width="2"/>`;
+  s += `<rect x="${x0}" y="${y0 + H * (1 - p)}" width="${wa}" height="${H * p}" fill="#8b55c9aa"/><rect x="${x0 + wa}" y="${y0 + H * (1 - q)}" width="${W - wa}" height="${H * q}" fill="#8b55c955"/>`;
+  s += T(x0 + wa / 2, y0 + 20, 'A', { fs: 16, w: 800, c: '#e2483d' }) + T(x0 + wa + (W - wa) / 2, y0 + 20, 'Aᶜ', { fs: 16, w: 800, c: '#2f6fdb' }) + T(x0 + W + 8, y0 + H - 8, 'B', { a: 'start', fs: 16, w: 800, c: '#8b55c9' });
+  const AB = a * p, B = AB + (1 - a) * q;
+  if (o.mode === 'mul') return { svg: svgWrap(530, 300, s), eq: `P(B) = ${r2(a)} × ${r2(p)} + ${r2(1 - a)} × ${r2(q)} = ${r2(B)}`, note: `A 갈래: P(A)P(B|A) = ${r2(AB)} (진보라)<br>Aᶜ 갈래: P(Aᶜ)P(B|Aᶜ) = ${r2((1 - a) * q)} (연보라)<br>두 갈래를 더하면 P(B).<br>거꾸로 B 를 봤을 때 A 였을 확률 = ${r2(AB)} ÷ ${r2(B)} ≈ <b>${B ? r2(AB / B) : '—'}</b>` };
+  if (o.mode === 'ind') { const ind = Math.abs(p - q) < 0.001; return { svg: svgWrap(530, 300, s), eq: `P(A ∩ B) = ${r2(AB)},  P(A)P(B) = ${r2(a * B)}`, note: ind ? `두 보라 높이가 같아! A 가 일어나든 말든 B 의 확률이 ${r2(p)} 로 같아.<br>그래서 P(A ∩ B) = P(A)P(B) → <b>독립</b>` : `두 보라 높이가 달라. A 가 B 에 영향을 줘 → <b>종속</b><br>P(B|A) 와 P(B|Aᶜ) 를 같게 맞춰 봐.` }; }
+  return { svg: svgWrap(530, 300, s), eq: `P(A | B) = {P(A ∩ B)|P(B)} = ${B ? r2(AB / B) : '—'}`, note: `P(A ∩ B) = P(A)P(B | A) = ${r2(AB)} (진보라)<br>P(B) = ${r2(AB)} + ${r2((1 - a) * q)} = ${r2(B)} (보라 전체)<br>B 가 일어났다는 걸 알면 <b>B 안에서 A 의 비율</b>을 봐.${Math.abs(p - q) < 0.001 ? '<br>P(B | A) = P(B | Aᶜ) → A, B 는 <b>독립</b>!' : ''}` };
+});
+
+/* 9. 독립시행·이항분포 막대 */
+LABS.bern = (root, o) => labFrame(root, sl('n', '시행 횟수 n', 1, 20, 1, o.mode === 'bin' ? 10 : 4, '#e04d93') + sl('p', '성공 확률 p', 0.05, 0.95, 0.05, o.mode === 'bin' ? 0.3 : 0.5, '#2f6fdb') + (o.mode === 'bin' ? '' : sl('k', '성공 횟수 k', 0, 20, 1, 2, '#e2483d')), v => {
+  const n = v.n, p = v.p, k = o.mode === 'bin' ? -1 : Math.min(v.k, n), P = [...Array(n + 1)].map((_, r) => nCr(n, r) * p ** r * (1 - p) ** (n - r));
+  const s = bars(P, P.map((_, r) => String(r)), { hi: i => i === k, top: n <= 12 ? (x => x.toFixed(2)) : null });
+  const E = n * p, V = n * p * (1 - p);
+  if (o.mode === 'bin') return { svg: svgWrap(540, 300, s), eq: `$X \\sim \\mathrm{B}(${n},\\ ${r2(p)})$`, note: `E(X) = np = <b>${r2(E)}</b><br>V(X) = npq = ${r2(V)}, σ(X) = ${r2(Math.sqrt(V))}<br>n 이 크면 모양이 종(정규분포)처럼 돼.` };
+  return { svg: svgWrap(540, 300, s), eq: `${n}C${k} (${r2(p)})^${k} (${r2(1 - p)})^${n - k} = ${P[k].toFixed(4)}`, note: `${n}번 중 ${k}번 성공하는 자리를 고르는 방법 ${n}C${k} = ${nCr(n, k)}<br>각 경우의 확률 p^${k} q^${n - k} 를 곱해.<br>빨간 막대가 지금 구한 확률.` };
+});
+
+/* 10. 이산확률분포: 평균·분산 */
+LABS.dist = (root, o) => labFrame(root, btns('k', [['die', '주사위 눈'], ['coin', '동전 3개 앞면 수'], ['sum', '주사위 2개 합']], 'coin'), (v, g) => {
+  const D = { die: [[1, 2, 3, 4, 5, 6], [1, 1, 1, 1, 1, 1], 6], coin: [[0, 1, 2, 3], [1, 3, 3, 1], 8], sum: [[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1], 36] }[g.k];
+  const [xs, ws, tot] = D, ps = ws.map(w => w / tot), E = xs.reduce((s, x, i) => s + x * ps[i], 0), V = xs.reduce((s, x, i) => s + x * x * ps[i], 0) - E * E;
+  const s = bars(ps, xs.map(String), { top: (x, i) => `${ws[i]}/${tot}` });
+  return { svg: svgWrap(540, 300, s), eq: `E(X) = ${r2(E)},  V(X) = ${r2(V)}`, note: `확률의 합 = 1 (막대 높이 합)<br>E(X) = Σ x p = ${r2(E)} (무게중심)<br>$V(X) = E(X^2) - \\{E(X)\\}^2$ = ${r2(V)}, σ = ${r2(Math.sqrt(V))}` };
+});
+
+/* 11. 정규분포 */
+LABS.normal = (root, o) => labFrame(root, (o.mode === 'z' ? sl('lo', '왼쪽 끝', -3, 3, 0.1, 0, '#2f6fdb') : sl('m', '평균 m', -2, 2, 0.5, 0, '#e04d93') + sl('s', '표준편차 σ', 0.5, 2, 0.25, 1, '#2f6fdb')) + sl('a', o.mode === 'z' ? '오른쪽 끝 z' : '경계 a', -3, 3, 0.1, 1, '#e2483d'), v => {
+  if (o.mode === 'z') { const lo = Math.min(v.lo, v.a), hi = Math.max(v.lo, v.a), f = x => Math.exp(-x * x / 2) / Math.sqrt(2 * PI), p = Plane(520, 300, [-4, 4], [-0.06, 0.48]); let s = p.axes(false);
+    for (let x = -3; x <= 3; x++) s += T(p.X(x), p.Y(0) + 16, N(x), { fs: 12, c: '#8a8f9c' });
+    let d = `M${p.X(lo)} ${p.Y(0)}`; for (let i = 0; i <= 80; i++) { const x = lo + (hi - lo) * i / 80; d += `L${p.X(x)} ${p.Y(f(x))}`; } d += `L${p.X(hi)} ${p.Y(0)}z`;
+    s += `<path d="${d}" fill="#e2483d44"/>` + curve(p, f, '#e04d93', 4);
+    const P = Phi(hi) - Phi(lo); return { svg: svgWrap(520, 300, s), eq: `P(${N(r2(lo))} ≤ Z ≤ ${N(r2(hi))}) ≈ ${P.toFixed(4)}`, note: `Z 는 N(0, 1) 을 따라: 평균 0, 표준편차 1.<br>표준정규분포표에는 P(0 ≤ Z ≤ z) 가 있어.<br>P(0 ≤ Z ≤ 1) ≈ 0.3413, P(0 ≤ Z ≤ 2) ≈ 0.4772<br>0 을 기준으로 <b>좌우 대칭</b>을 써서 나눠 계산해.` }; }
+  const m = v.m, sg = v.s, a = v.a, f = x => Math.exp(-((x - m) ** 2) / (2 * sg * sg)) / (sg * Math.sqrt(2 * PI)), p = Plane(520, 300, [-5, 5], [-0.05, 0.85]); let s = p.axes(false);
+  for (let x = -4; x <= 4; x++) s += T(p.X(x), p.Y(0) + 16, N(x), { fs: 12, c: '#8a8f9c' });
+  let d = `M${p.X(-5)} ${p.Y(0)}`; for (let i = 0; i <= 120; i++) { const x = -5 + (Math.min(a, 5) + 5) * i / 120; d += `L${p.X(x)} ${p.Y(f(x))}`; } d += `L${p.X(Math.min(a, 5))} ${p.Y(0)}z`;
+  s += `<path d="${d}" fill="#e2483d44"/>` + curve(p, f, '#e04d93', 4) + line(p, m, 0, m, f(m), '#2f6fdb', 2, '5 4');
+  const z = (a - m) / sg, P = Phi(z);
+  return { svg: svgWrap(520, 300, s), eq: `P(X ≤ ${N(a)}) = P(Z ≤ ${N(r2(z))}) ≈ ${P.toFixed(4)}`, note: `평균 m 에서 좌우 대칭인 종 모양. σ 가 크면 납작해져.<br>표준화 Z = {X − m|σ} = ${N(r2(z))}<br>칠한 넓이가 확률 (전체 넓이 = 1).` };
+});
+
+/* 12. 표본평균의 분포 */
+LABS.sampm = (root, o) => labFrame(root, sl('n', '표본 크기 n', 1, 36, 1, 4, '#e04d93'), v => {
+  const n = v.n, m = 3.5, sg = Math.sqrt(35 / 12), se = sg / Math.sqrt(n), R = rng(777 + n), cnt = Array(26).fill(0), K = 600;
+  for (let t = 0; t < K; t++) { let sm = 0; for (let i = 0; i < n; i++) sm += 1 + Math.floor(R() * 6); const xb = sm / n, b = Math.round((xb - 1) / 0.2); cnt[Math.max(0, Math.min(25, b))]++; }
+  const p = Plane(520, 300, [0.8, 6.2], [-0.02, 2.4]); let s = p.axes(false); for (let x = 1; x <= 6; x++) s += T(p.X(x), p.Y(0) + 16, String(x), { fs: 12, c: '#8a8f9c' });
+  cnt.forEach((c, i) => { const x = 1 + i * 0.2, h = c / K / 0.2; s += `<rect x="${p.X(x - 0.1)}" y="${p.Y(h)}" width="${p.X(0.2) - p.X(0) - 1}" height="${p.Y(0) - p.Y(h)}" fill="#e04d9366"/>`; });
+  s += curve(p, x => Math.exp(-((x - m) ** 2) / (2 * se * se)) / (se * Math.sqrt(2 * PI)), '#2f6fdb', 3, 0.8, 6.2);
+  return { svg: svgWrap(520, 300, s), eq: `E(X̄) = 3.5,  σ(X̄) = {σ|√n} ≈ ${r2(se)}`, note: `주사위 ${n}개 평균을 600번 구한 모양 (분홍)<br>모평균 m = 3.5, 모표준편차 σ ≈ 1.71<br>n 을 키우면 표본평균이 m 근처로 <b>모이고</b> 정규분포(파랑)에 가까워져.` };
+});
+
+/* 13. 모평균의 신뢰구간 */
+LABS.ci = (root, o) => labFrame(root, sl('n', '표본 크기 n', o.mode === 'prop' ? 25 : 4, o.mode === 'prop' ? 900 : 100, 1, o.mode === 'prop' ? 100 : 25, '#e04d93') + btns('k', [['95', '신뢰도 95%'], ['99', '신뢰도 99%']], '95'), (v, g) => {
+  if (o.mode === 'prop') { const n = v.n, z = g.k === '95' ? 1.96 : 2.58, p0 = 0.4, R = rng(17 * n + (g.k === '95' ? 1 : 2)), X = x => 40 + x * 440; let s = `<line x1="${X(p0)}" y1="10" x2="${X(p0)}" y2="300" stroke="#2f6fdb" stroke-width="2" stroke-dasharray="6 5"/>` + T(X(p0), 316, 'p = 0.4', { fs: 13, c: '#2f6fdb', w: 800 }), hit = 0, hl = 0;
+    for (let x = 0; x <= 1.001; x += 0.2) s += T(X(x), 300, x.toFixed(1), { fs: 11, c: '#8a8f9c' });
+    for (let i = 0; i < 20; i++) { let k = 0; for (let j = 0; j < n; j++) if (R() < p0) k++; const ph = k / n, half = z * Math.sqrt(ph * (1 - ph) / n), ok = Math.abs(ph - p0) <= half; hl = half; if (ok) hit++; const y = 18 + i * 13; s += `<line x1="${X(ph - half)}" y1="${y}" x2="${X(ph + half)}" y2="${y}" stroke="${ok ? '#e04d93' : '#e2483d'}" stroke-width="${ok ? 3 : 4}"/><circle cx="${X(ph)}" cy="${y}" r="3.5" fill="#1d2230"/>`; }
+    return { svg: svgWrap(520, 330, s), eq: `$\\hat{p} - ${z}\\sqrt{\\dfrac{\\hat{p}\\hat{q}}{n}} \\le p \\le \\hat{p} + ${z}\\sqrt{\\dfrac{\\hat{p}\\hat{q}}{n}}$`, note: `모비율 p = 0.4 인 모집단에서 크기 ${n} 인 표본 20개<br>구간 반쪽 길이 ≈ ${r2(hl)} (표본마다 조금씩 달라)<br>p 를 품은 구간: <b>${hit}개</b> / 20개<br>n 을 4배로 하면 길이가 절반!` }; }
+  const n = v.n, z = g.k === '95' ? 1.96 : 2.58, m = 50, sg = 10, half = z * sg / Math.sqrt(n), R = rng(31 * n + (g.k === '95' ? 1 : 2)); let s = '', hit = 0;
+  const X = x => 260 + (x - m) * 9; s += `<line x1="${X(m)}" y1="10" x2="${X(m)}" y2="300" stroke="#2f6fdb" stroke-width="2" stroke-dasharray="6 5"/>` + T(X(m), 316, 'm = 50', { fs: 13, c: '#2f6fdb', w: 800 });
+  for (let i = 0; i < 20; i++) { let u = 0; for (let j = 0; j < 12; j++) u += R(); const xb = m + (u - 6) * sg / Math.sqrt(n), ok = Math.abs(xb - m) <= half; if (ok) hit++; const y = 18 + i * 14; s += `<line x1="${X(xb - half)}" y1="${y}" x2="${X(xb + half)}" y2="${y}" stroke="${ok ? '#e04d93' : '#e2483d'}" stroke-width="${ok ? 3 : 4}"/><circle cx="${X(xb)}" cy="${y}" r="3.5" fill="#1d2230"/>`; }
+  return { svg: svgWrap(520, 330, s), eq: `x̄ − ${z}{σ|√n} ≤ m ≤ x̄ + ${z}{σ|√n}`, note: `σ = 10, n = ${n} → 구간 길이 2 × ${z} × {10|√${n}} ≈ <b>${r2(2 * half)}</b><br>표본 20개로 만든 구간 중 m 을 품은 것: <b>${hit}개</b><br>n 이 커지면 구간이 좁아지고, 신뢰도를 높이면 넓어져.` };
+});
+
+/* 14. 연속확률변수: 확률밀도함수 넓이 */
+LABS.pdf = (root, o) => labFrame(root, sl('a', '구간 시작 a', 0, 2, 0.1, 0.5, '#e2483d') + sl('b', '구간 끝 b', 0, 2, 0.1, 1.5, '#2f6fdb') + btns('k', [['tri', 'f(x) = x/2'], ['uni', 'f(x) = 1/2 (균등)']], 'tri'), (v, g) => {
+  const a = Math.min(v.a, v.b), b = Math.max(v.a, v.b), tri = g.k === 'tri', f = x => (x < 0 || x > 2) ? 0 : (tri ? x / 2 : 0.5), F = x => tri ? x * x / 4 : x / 2, P = F(b) - F(a), p = Plane(520, 300, [-0.5, 2.6], [-0.15, 1.2]); let s = p.grid(0.5) + p.axes(false);
+  [0, 1, 2].forEach(x => s += T(p.X(x), p.Y(0) + 18, String(x), { fs: 13, c: '#8a8f9c' })); s += T(p.X(0) - 10, p.Y(1) + 4, '1', { a: 'end', fs: 13, c: '#8a8f9c' });
+  let d = `M${p.X(a)} ${p.Y(0)}`; for (let i = 0; i <= 40; i++) { const x = a + (b - a) * i / 40; d += `L${p.X(x)} ${p.Y(f(x))}`; } d += `L${p.X(b)} ${p.Y(0)}z`;
+  s += `<path d="${d}" fill="#e04d9355"/>` + curve(p, f, '#e04d93', 4, 0, 2) + line(p, 2, 0, 2, f(2), '#e04d93', 3);
+  return { svg: svgWrap(520, 300, s), eq: `P(${N(r2(a))} ≤ X ≤ ${N(r2(b))}) = ${r2(P)}`, note: `연속확률변수는 <b>넓이가 확률</b>.<br>전체 넓이 (0 ≤ x ≤ 2) = 1 인지 확인해 봐.<br>한 점의 확률 P(X = a) = 0 이라서 ≤ 와 < 가 같아.` };
+});
+
 /* 게임 — 10문제 빠른 퀴즈. 개념 데이터 game:{gen:'이름'} 또는 game:{qs:[[문제, 정답, 오답, 오답, 오답], …]} */
 'use strict';
 /* 문제 만들기: {q, a, w:[오답…]} */
@@ -2046,6 +2208,96 @@ Object.assign(GEN, {
   vdist() { const a = rnd(2, 4), T = a + rnd(1, 2); const X = t => a * t - t * t / 2; const disp = X(T), dist = 2 * X(a) - X(T); return pick([{ q: `속도 v(t) = ${a} − t 인 점의 t = 0 부터 ${T} 까지 위치의 변화량은?`, a: N(disp), w: uniqW(N(disp), [N(dist), N(X(a)), N(-disp), N(disp + 1)]) }, { q: `속도 v(t) = ${a} − t 인 점이 t = 0 부터 ${T} 까지 움직인 거리는?`, a: N(dist), w: uniqW(N(dist), [N(disp), N(X(a)), N(dist + 1), N(dist * 2)]) }]); },
 });
 
+/* 게임 문제 만들기 (확률과 통계) */
+'use strict';
+const S_ = x => String(x);
+const WORDS = [['APPLE', 'P 2개'], ['BANANA', 'A 3개, N 2개'], ['LEVEL', 'L 2개, E 2개'], ['TOMATO', 'T 2개, O 2개'], ['SCHOOL', 'O 2개'], ['COFFEE', 'F 2개, E 2개'], ['ABACA', 'A 3개'], ['MAMMA', 'M 3개, A 2개']];
+const arrCount = w => { const c = {}; [...w].forEach(ch => c[ch] = (c[ch] || 0) + 1); return fact(w.length) / Object.values(c).reduce((s, k) => s * fact(k), 1); };
+Object.assign(GEN, {
+  rperm() { const k = pick(['val', 'num', 'fn', 'flag']);
+    if (k === 'val') { const n = rnd(2, 5), r = rnd(2, 4), v = n ** r; return { q: `${n}Π${r} 의 값은?`, a: S_(v), w: uniqW(S_(v), [S_(r ** n), S_(n * r), S_(nPr(n, Math.min(r, n))), S_(nCr(n + r - 1, r))]) }; }
+    if (k === 'num') { const n = pick([3, 4, 5]), r = pick([2, 3]), v = n ** r; return { q: `숫자 1 부터 ${n} 까지를 써서 만들 수 있는 ${r}자리 자연수의 개수는? (같은 숫자를 여러 번 써도 돼)`, a: S_(v), w: uniqW(S_(v), [S_(nPr(n, r)), S_(r ** n), S_(n * r), S_(nCr(n, r))]) }; }
+    if (k === 'fn') { const a = rnd(2, 4), b = rnd(2, 4), v = b ** a; return { q: `원소가 ${a}개인 집합 X 에서 원소가 ${b}개인 집합 Y 로의 함수의 개수는?`, a: S_(v), w: uniqW(S_(v), [S_(a ** b), S_(a * b), S_(a + b), S_(nPr(Math.max(a, b), Math.min(a, b)))]) }; }
+    const c = pick([2, 3]), r = pick([3, 4, 5]), v = c ** r; return { q: `깃발 ${c === 2 ? '흰색·검은색 2가지' : '빨강·파랑·노랑 3가지'} 중 하나를 ${r}번 들어 올려 신호를 만들 때 신호의 개수는? (같은 색 반복 가능)`, a: S_(v), w: uniqW(S_(v), [S_(r ** c), S_(c * r), S_(nPr(r, c)), S_(v - 1)]) }; },
+  samep() { const k = pick(['word', 'word', 'num']);
+    if (k === 'word') { const [w] = pick(WORDS), v = arrCount(w); return { q: `${w.split('').join(' ')} 를 한 줄로 늘어놓는 경우의 수는?`, a: S_(v), w: uniqW(S_(v), [S_(fact(w.length)), S_(v * 2), S_(fact(w.length) / 2), S_(v / 2)]) }; }
+    const t = pick([['1, 1, 2, 2, 3', [2, 2, 1]], ['1, 1, 1, 2, 2', [3, 2]], ['2, 2, 3, 3, 3, 4', [2, 3, 1]], ['5, 5, 5, 5, 7, 7', [4, 2]]]), n = t[1].reduce((s, x) => s + x, 0), v = fact(n) / t[1].reduce((s, x) => s * fact(x), 1);
+    return { q: `숫자 카드 ${t[0]} 을 모두 한 줄로 늘어놓는 경우의 수는?`, a: S_(v), w: uniqW(S_(v), [S_(fact(n)), S_(v * 2), S_(Math.round(v / 2)), S_(fact(n - 1))]) }; },
+  path() { const m = rnd(2, 5), n = rnd(2, 4), v = nCr(m + n, m); const k = pick(['go', 'go', 'via']);
+    if (k === 'go') return { q: `가로 ${m}칸, 세로 ${n}칸인 바둑판 길에서 A 에서 B 까지 최단 경로의 수는? (A 왼쪽 아래, B 오른쪽 위)`, a: S_(v), w: uniqW(S_(v), [S_(m * n), S_(2 ** (m + n)), S_(nPr(m + n, m)), S_(m + n), S_(v + m)]) };
+    const p = rnd(1, m - 1), q = rnd(1, n - 1), w = nCr(p + q, p) * nCr(m - p + n - q, m - p); return { q: `가로 ${m}칸, 세로 ${n}칸 길에서 A 에서 출발해 가로 ${p}칸·세로 ${q}칸 지점 P 를 거쳐 B 까지 가는 최단 경로의 수는?`, a: S_(w), w: uniqW(S_(w), [S_(nCr(p + q, p) + nCr(m - p + n - q, m - p)), S_(v), S_(v - w), S_(w * 2)]) }; },
+  hcomb() { const k = pick(['val', 'eq', 'pos', 'buy']);
+    if (k === 'val') { const n = rnd(2, 4), r = rnd(2, 4), v = nCr(n + r - 1, r); return { q: `${n}H${r} 의 값은?`, a: S_(v), w: uniqW(S_(v), [S_(nCr(n, Math.min(n, r))), S_(n ** r), S_(nCr(n + r, r)), S_(nCr(n + r - 2, r))]) }; }
+    if (k === 'eq') { const n = pick([2, 3, 4]), r = rnd(3, 6), v = nCr(n + r - 1, r), xs = ['x', 'y', 'z', 'w'].slice(0, n).join(' + '); return { q: `방정식 ${xs} = ${r} 의 음이 아닌 정수해의 개수는?`, a: S_(v), w: uniqW(S_(v), [S_(nCr(r - 1, n - 1)), S_(n ** r), S_(nCr(n + r, r)), S_(v + 1)]) }; }
+    if (k === 'pos') { const n = 3, r = rnd(5, 9), v = nCr(r - 1, 2); return { q: `방정식 x + y + z = ${r} 의 양의 정수해의 개수는?`, a: S_(v), w: uniqW(S_(v), [S_(nCr(r + 2, 2)), S_(nCr(r, 2)), S_(nCr(r - 2, 2)), S_(r * 3)]) }; }
+    const n = pick([3, 4]), r = pick([4, 5, 6]), v = nCr(n + r - 1, r); return { q: `${n}종류의 빵 중에서 ${r}개를 사는 방법의 수는? (같은 종류 여러 개 가능, 못 고른 종류가 있어도 돼)`, a: S_(v), w: uniqW(S_(v), [S_(nCr(Math.max(n, r), Math.min(n, r))), S_(n ** r), S_(nCr(r - 1, n - 1)), S_(n * r)]) }; },
+  binom() { const k = pick(['coef', 'coef', 'sum', 'term']);
+    if (k === 'coef') { const n = rnd(3, 6), r = rnd(1, n - 1), a = pick([1, 2, 3, -1, -2]), c = nCr(n, r) * a ** (n - r); return { q: `(x ${a < 0 ? '−' : '+'} ${Math.abs(a)})^${n} 의 전개식에서 x^${r === 1 ? '' : ''}${r} 의 계수는?`.replace('x^1 ', 'x '), a: N(c), w: uniqW(N(c), [N(nCr(n, r)), N(nCr(n, r) * a ** r), N(-c), N(a ** (n - r))]) }; }
+    if (k === 'sum') { const n = rnd(4, 9); return pick([{ q: `${n}C0 + ${n}C1 + ${n}C2 + … + ${n}C${n} 의 값은?`, a: S_(2 ** n), w: uniqW(S_(2 ** n), [S_(2 ** (n - 1)), S_(n * n), S_(2 ** n - 1), S_(nCr(n, n >> 1))]) }, { q: `${n}C1 + ${n}C2 + … + ${n}C${n} 의 값은?`, a: S_(2 ** n - 1), w: uniqW(S_(2 ** n - 1), [S_(2 ** n), S_(2 ** (n - 1)), S_(n * n - 1)]) }]); }
+    const n = rnd(4, 7), r = rnd(1, n - 2); return { q: `${n}C${r} + ${n}C${r + 1} 과 같은 것은?`, a: `${n + 1}C${r + 1}`, w: uniqW(`${n + 1}C${r + 1}`, [`${n}C${r + 2}`, `${n + 1}C${r}`, `${2 * n}C${2 * r + 1}`, `${n}C${n - r}`]) }; },
+  probdef() { const k = pick(['dice', 'card', 'line', 'stat']);
+    if (k === 'dice') { const t = pick([['두 눈의 합이 7', 6], ['두 눈이 같은', 6], ['두 눈의 곱이 짝수인', 27], ['두 눈의 합이 4 이하인', 6], ['두 눈의 차가 2 인', 8]]), a = fracN(t[1], 36); return { q: `주사위 두 개를 던질 때 ${t[0]} 경우의 확률은?`, a, w: uniqW(a, [fracN(t[1], 12), fracN(36 - t[1], 36), fracN(t[1] + 1, 36), '{1|2}', '{1|6}']) }; }
+    if (k === 'card') { const n = rnd(5, 8), a = fracN(2, n); return { q: `1 부터 ${n} 까지 적힌 카드 ${n}장을 한 줄로 세울 때 1 과 2 가 이웃할 확률은?`, a, w: uniqW(a, [fracN(1, n), fracN(1, n - 1), fracN(2, n - 1), '{1|2}']) }; }
+    if (k === 'line') { const b = rnd(2, 4), g = rnd(2, 4), a = fracN(fact(b) * fact(g) * 2, fact(b + g)); return { q: `남학생 ${b}명, 여학생 ${g}명이 한 줄로 설 때 남학생끼리, 여학생끼리 이웃할 확률은?`, a, w: uniqW(a, [fracN(fact(b) * fact(g), fact(b + g)), fracN(1, b + g), fracN(2, b + g), '{1|2}']) }; }
+    const n = pick([200, 500, 1000]), h = pick([0.3, 0.35, 0.4, 0.45]) * n; return { q: `압정을 ${n}번 던져 바늘이 위로 향한 횟수가 ${h}번이었다. 바늘이 위로 향할 통계적 확률로 가장 알맞은 것은?`, a: S_(h / n), w: uniqW(S_(h / n), [S_(r2(1 - h / n)), '0.5', S_(r2(h / n / 2)), S_(r2(h / n + 0.1))]) }; },
+  addrule() { const k = pick(['union', 'and', 'atleast', 'compl']);
+    if (k === 'union') { const a = rnd(3, 6), b = rnd(2, 5), c = rnd(1, Math.min(a, b) - 1), u = a + b - c; return { q: `P(A) = {${a}|10}, P(B) = {${b}|10}, P(A ∩ B) = {${c}|10} 일 때 P(A ∪ B) 는?`, a: fracN(u, 10), w: uniqW(fracN(u, 10), [fracN(a + b, 10), fracN(a * b, 100), fracN(u - c, 10), fracN(10 - u, 10)]) }; }
+    if (k === 'and') { const a = rnd(3, 6), b = rnd(3, 6), u = rnd(Math.max(a, b) + 1, Math.min(10, a + b)), c = a + b - u; return { q: `P(A) = {${a}|10}, P(B) = {${b}|10}, P(A ∪ B) = {${u}|10} 일 때 P(A ∩ B) 는?`, a: fracN(c, 10), w: uniqW(fracN(c, 10), [fracN(a + b, 10), fracN(a * b, 100), fracN(u, 10), fracN(10 - c, 10)]) }; }
+    if (k === 'atleast') { const n = rnd(2, 4); return { q: `동전 ${n}개를 던질 때 적어도 한 개는 앞면일 확률은?`, a: fracN(2 ** n - 1, 2 ** n), w: uniqW(fracN(2 ** n - 1, 2 ** n), [fracN(1, 2 ** n), fracN(n, 2 ** n), '{1|2}', fracN(n, n + 1)]) }; }
+    const r = rnd(3, 5), b = rnd(2, 4), tot = nCr(r + b, 2), a = fracN(tot - nCr(b, 2), tot); return { q: `빨간 공 ${r}개, 파란 공 ${b}개에서 2개를 꺼낼 때 적어도 한 개는 빨간 공일 확률은?`, a, w: uniqW(a, [fracN(nCr(b, 2), tot), fracN(nCr(r, 2), tot), fracN(r, r + b), fracN(r * b, tot)]) }; },
+  condp() { const k = pick(['basic', 'tbl', 'bag']);
+    if (k === 'basic') { const a = pick([2, 4, 5]), c = rnd(1, a - 1), v = fracN(c, a); return { q: `P(A) = {${a}|10}, P(A ∩ B) = {${c}|10} 일 때 P(B|A) 는?`, a: v, w: uniqW(v, [fracN(c, 10), fracN(a, 10), fracN(c * a, 100), fracN(a - c, a)]) }; }
+    if (k === 'tbl') { const bm = rnd(5, 12), bf = rnd(3, 10), gm = rnd(4, 10), gf = rnd(5, 12); const v = fracN(gf, bf + gf); return { q: `안경 쓴 학생은 남 ${bf}명, 여 ${gf}명, 안 쓴 학생은 남 ${bm}명, 여 ${gm}명이다. 한 명을 뽑았더니 안경을 썼을 때 여학생일 확률은?`, a: v, w: uniqW(v, [fracN(gf, gf + gm), fracN(gf, bm + bf + gm + gf), fracN(bf, bf + gf), fracN(gf + gm, bm + bf + gm + gf)]) }; }
+    const r = rnd(2, 5), b = rnd(2, 4), v = fracN(r - 1, r + b - 1); return { q: `빨간 공 ${r}개, 파란 공 ${b}개에서 하나씩 두 번 꺼낸다 (넣지 않음). 첫 번째가 빨간 공일 때 두 번째도 빨간 공일 확률은?`, a: v, w: uniqW(v, [fracN(r, r + b), fracN(r * (r - 1), (r + b) * (r + b - 1)), fracN(r - 1, r + b), fracN(b, r + b - 1)]) }; },
+  mulrule() { const k = pick(['two', 'total', 'bayes']);
+    if (k === 'two') { const r = rnd(2, 5), b = rnd(2, 4), v = fracN(r * (r - 1), (r + b) * (r + b - 1)); return { q: `빨간 공 ${r}개, 파란 공 ${b}개에서 하나씩 두 번 꺼낼 때 (넣지 않음) 두 번 모두 빨간 공일 확률은?`, a: v, w: uniqW(v, [fracN(r * r, (r + b) ** 2), fracN(r - 1, r + b - 1), fracN(r, r + b), fracN(2 * r, (r + b) * (r + b - 1))]) }; }
+    const a = pick([3, 4, 6]), p = pick([8, 9, 7]), q = pick([2, 3, 1]); const AB = a * p, B = a * p + (10 - a) * q;
+    if (k === 'total') return { q: `A 공장이 전체의 {${a}|10}, B 공장이 나머지를 만들고, 불량률은 A 가 {${10 - p}|10}, B 가 {${10 - q}|10} 이다. 하나를 고를 때 불량품일 확률은?`, a: fracN(a * (10 - p) + (10 - a) * (10 - q), 100), w: uniqW(fracN(a * (10 - p) + (10 - a) * (10 - q), 100), [fracN(20 - p - q, 20), fracN(a * (10 - p), 100), fracN((10 - p) * (10 - q), 100), fracN(10 - p, 10)]) };
+    return { q: `비 오는 날이 {${a}|10}, 비 오는 날 우산 쓸 확률 {${p}|10}, 안 오는 날 {${q}|10}. 우산 쓴 사람을 봤을 때 비 오는 날일 확률은?`, a: fracN(AB, B), w: uniqW(fracN(AB, B), [fracN(p, 10), fracN(AB, 100), fracN(a, 10), fracN(B, 100)]) }; },
+  indep() { const k = pick(['and', 'judge', 'or']);
+    if (k === 'and') { const a = pick([2, 3, 4, 5]), b = pick([2, 4, 5, 6]), v = fracN(a * b, 100); return { q: `두 사건 A, B 가 서로 독립이고 P(A) = {${a}|10}, P(B) = {${b}|10} 일 때 P(A ∩ B) 는?`, a: v, w: uniqW(v, [fracN(a + b, 10), '0', fracN(a + b - a * b / 10, 10), fracN(a, b)]) }; }
+    if (k === 'or') { const a = pick([2, 3, 4, 5]), b = pick([2, 4, 5, 6]), v = fracN(10 * (a + b) - a * b, 100); return { q: `A, B 가 서로 독립이고 P(A) = {${a}|10}, P(B) = {${b}|10} 일 때 P(A ∪ B) 는?`, a: v, w: uniqW(v, [fracN(a + b, 10), fracN(a * b, 100), fracN(100 - a * b, 100), fracN(a + b - 1, 10)]) }; }
+    const t = pick([['주사위 1개: A = 짝수, B = 3 의 배수', '독립'], ['주사위 1개: A = 짝수, B = 4 이상', '종속'], ['동전 2개: A = 첫째 앞면, B = 둘째 앞면', '독립'], ['주사위 1개: A = 홀수, B = 소수', '종속']]); return { q: `${t[0]} 일 때 A, B 는?`, a: t[1], w: [t[1] === '독립' ? '종속' : '독립', '배반', '알 수 없다'] }; },
+  trial() { const k = pick(['coin', 'die', 'hit']);
+    if (k === 'coin') { const n = rnd(3, 5), r = rnd(1, n - 1), v = fracN(nCr(n, r), 2 ** n); return { q: `동전 ${n}개를 던질 때 앞면이 정확히 ${r}개 나올 확률은?`, a: v, w: uniqW(v, [fracN(1, 2 ** n), fracN(r, n), fracN(nCr(n, r), 2 ** (n + 1)), fracN(r, 2 ** n)]) }; }
+    if (k === 'die') { const n = pick([3, 4]), r = rnd(1, 2), num = nCr(n, r) * 5 ** (n - r), v = fracN(num, 6 ** n); return { q: `주사위를 ${n}번 던질 때 6 의 눈이 정확히 ${r}번 나올 확률은?`, a: v, w: uniqW(v, [fracN(5 ** (n - r), 6 ** n), fracN(r, 6), fracN(nCr(n, r), 6 ** n), fracN(num, 6 ** (n - 1))]) }; }
+    const n = 3, p = pick([2, 3, 4]), v = fracN(nCr(3, 2) * p * p * (5 - p), 125); return { q: `자유투 성공률이 {${p}|5} 인 선수가 3번 던질 때 정확히 2번 성공할 확률은?`, a: v, w: uniqW(v, [fracN(p * p * (5 - p), 125), fracN(p * p, 25), fracN(2, 3), fracN(3 * p * p, 125)]) }; },
+  distE() { const k = pick(['E', 'a', 'lin', 'V']); const xs = [0, 1, 2], ws = pick([[1, 2, 1], [1, 1, 2], [2, 1, 1], [1, 3, 1], [3, 1, 1]]), t = ws.reduce((s, x) => s + x, 0), E = fracN(ws[1] + 2 * ws[2], t);
+    const tbl = `X = 0, 1, 2 일 확률이 각각 ${ws.map(w => fracN(w, t)).join(', ')}`;
+    if (k === 'E') return { q: `${tbl} 일 때 E(X) 는?`, a: E, w: uniqW(E, ['1', fracN(ws[2] * 2, t), fracN(ws[1] + ws[2], t), fracN(ws[1] + 4 * ws[2], t)]) };
+    if (k === 'a') { const p = pick([1, 2, 3]), q = pick([1, 2]), a = fracN(10 - p - q, 10); return { q: `X = 1, 2, 3 일 확률이 {${p}|10}, a, {${q}|10} 일 때 a 는?`, a, w: uniqW(a, [fracN(p + q, 10), '{1|3}', fracN(10 - p, 10), '1']) }; }
+    if (k === 'lin') { const e = rnd(2, 6), a = pick([2, 3, -2]), b = rnd(-3, 4), v = a * e + b; return { q: `E(X) = ${e} 일 때 E(${a}X ${b < 0 ? '−' : '+'} ${Math.abs(b)}) 는?`, a: N(v), w: uniqW(N(v), [N(a * e), N(e + b), N(a * a * e + b), N(a * e - b)]) }; }
+    const vv = rnd(2, 5), a = pick([2, 3, -2]), b = rnd(1, 5), v = a * a * vv; return { q: `V(X) = ${vv} 일 때 V(${a}X + ${b}) 는?`, a: S_(v), w: uniqW(S_(v), [S_(a * vv), S_(a * vv + b), S_(v + b), S_(Math.abs(a) * vv)]) }; },
+  binEV() { const n = pick([10, 20, 30, 36, 50, 100]), p = pick([[1, 2], [1, 5], [1, 6], [1, 3], [2, 5], [1, 4]]), k = pick(['E', 'V', 'sd']); const E = n * p[0] / p[1], V = E * (p[1] - p[0]) / p[1];
+    const bq = `$X \\sim \\mathrm{B}\\left(${n},\\ \\dfrac{${p[0]}}{${p[1]}}\\right)$`;
+    if (k === 'E' || !Number.isInteger(E)) return { q: `확률변수 ${bq} 일 때 E(X) 는?`, a: fracN(n * p[0], p[1]), w: uniqW(fracN(n * p[0], p[1]), [fracN(n * p[0] * (p[1] - p[0]), p[1] * p[1]), fracN(n, p[1] - p[0]), S_(n), fracN(p[0], p[1])]) };
+    if (k === 'V') return { q: `확률변수 ${bq} 일 때 V(X) 는?`, a: fracN(n * p[0] * (p[1] - p[0]), p[1] * p[1]), w: uniqW(fracN(n * p[0] * (p[1] - p[0]), p[1] * p[1]), [fracN(n * p[0], p[1]), fracN(n * p[0] * p[0], p[1] * p[1]), fracN(n * (p[1] - p[0]), p[1])]) };
+    return { q: `주사위를 ${n === 100 ? 180 : 72}번 던질 때 1 의 눈이 나오는 횟수 X 의 평균은?`, a: S_((n === 100 ? 180 : 72) / 6), w: uniqW(S_((n === 100 ? 180 : 72) / 6), [S_((n === 100 ? 180 : 72) * 5 / 36), S_((n === 100 ? 180 : 72) / 2), S_((n === 100 ? 180 : 72) / 3)]) }; },
+  pdfq() { const k = pick(['uni', 'tri', 'k']);
+    if (k === 'uni') { const L = pick([2, 4, 5, 10]), a = rnd(0, L - 2), b = rnd(a + 1, L), v = fracN(b - a, L); return { q: `확률밀도함수가 f(x) = {1|${L}} (0 ≤ x ≤ ${L}) 일 때 P(${a} ≤ X ≤ ${b}) 는?`, a: v, w: uniqW(v, [fracN(b, L), fracN(1, L), fracN(b - a, L + 1), fracN(a, L)]) }; }
+    if (k === 'tri') { const b = pick([1, 1.5, 2]), v = fracN(b * b * 4, 16); return { q: `확률밀도함수가 f(x) = {1|2}x (0 ≤ x ≤ 2) 일 때 P(0 ≤ X ≤ ${b}) 는?`, a: v, w: uniqW(v, [fracN(b * 2, 4), fracN(b * 4, 8), '{1|2}', fracN(b * b * 2, 4)]) }; }
+    const L = pick([2, 4, 5]), v = fracN(1, L); return { q: `f(x) = k (0 ≤ x ≤ ${L}) 가 확률밀도함수일 때 k 는?`, a: v, w: uniqW(v, [S_(L), fracN(2, L), '1', fracN(1, 2 * L)]) }; },
+  normz() { const m = pick([50, 60, 70, 100, 170]), sg = pick([5, 10, 4, 2]), k = pick(['z', 'p1', 'p2', 'gt']); const Z = { 1: '0.3413', 2: '0.4772', 3: '0.4987' }; const z = rnd(1, 2), x = m + z * sg;
+    const pre = `$X \\sim \\mathrm{N}(${m},\\ ${sg}^2)$ 일 때`, tbl = ' (P(0 ≤ Z ≤ 1) = 0.3413, P(0 ≤ Z ≤ 2) = 0.4772)';
+    if (k === 'z') return { q: `${pre} X = ${x} 를 표준화한 Z 의 값은?`, a: S_(z), w: uniqW(S_(z), [S_(z * sg), S_(-z), S_(x / sg), S_(r2(z / 2))]) };
+    if (k === 'p1') return { q: `${pre} P(${m} ≤ X ≤ ${x}) 는?${tbl}`, a: Z[z], w: uniqW(Z[z], [(0.5 + +Z[z]).toFixed(4), (0.5 - +Z[z]).toFixed(4), Z[3 - z], (+Z[z] * 2).toFixed(4)]) };
+    if (k === 'p2') { const v = (+Z[1] + +Z[2]).toFixed(4); return { q: `${pre} P(${m - sg} ≤ X ≤ ${m + 2 * sg}) 는?${tbl}`, a: v, w: uniqW(v, ['0.4772', '0.6826', '0.9544', '0.1359']) }; }
+    const v = (0.5 - +Z[z]).toFixed(4); return { q: `${pre} P(X ≥ ${x}) 는?${tbl}`, a: v, w: uniqW(v, [Z[z], (0.5 + +Z[z]).toFixed(4), (1 - +Z[z]).toFixed(4)]) }; },
+  sampm() { const m = pick([20, 50, 100]), sg = pick([4, 6, 10, 12]), n = pick([4, 9, 16, 36]), k = pick(['E', 'V', 'sd']);
+    const pre = `모평균 ${m}, 모표준편차 ${sg} 인 모집단에서 크기 ${n} 인 표본을 뽑을 때 표본평균 X̄ 의`;
+    if (k === 'E') return { q: `${pre} 평균은?`, a: S_(m), w: uniqW(S_(m), [fracN(m, n), fracN(m, Math.sqrt(n)), S_(m * n)]) };
+    if (k === 'V') return { q: `${pre} 분산은?`, a: fracN(sg * sg, n), w: uniqW(fracN(sg * sg, n), [S_(sg * sg), fracN(sg, n), fracN(sg * sg, Math.sqrt(n))]) };
+    return { q: `${pre} 표준편차는?`, a: fracN(sg, Math.sqrt(n)), w: uniqW(fracN(sg, Math.sqrt(n)), [fracN(sg, n), S_(sg), fracN(sg * sg, n)]) }; },
+  ciq() { const k = pick(['len', 'iv', 'n']); const sg = pick([4, 6, 10, 12, 20]), n = pick([16, 25, 36, 64, 100]), r = Math.sqrt(n);
+    if (k === 'len') { const v = fracN(Math.round(2 * 1.96 * sg * 100), Math.round(r * 100)); const num = r2(2 * 1.96 * sg / r); return { q: `모표준편차 ${sg}, 표본 크기 ${n} 일 때 모평균의 신뢰도 95% 신뢰구간의 길이는? (1.96 사용)`, a: S_(num), w: uniqW(S_(num), [S_(r2(1.96 * sg / r)), S_(r2(2 * 1.96 * sg / n)), S_(r2(2 * 2.58 * sg / r)), S_(r2(2 * sg / r))]) }; }
+    if (k === 'iv') { const xb = pick([50, 60, 100]), sg2 = pick([5, 10]), n2 = pick([25, 100]), h = r2(1.96 * sg2 / Math.sqrt(n2)), a = `${r2(xb - h)} ≤ m ≤ ${r2(xb + h)}`; return { q: `표본평균 ${xb}, 모표준편차 ${sg2}, 표본 크기 ${n2} 일 때 모평균 m 의 신뢰도 95% 신뢰구간은? (1.96 사용)`, a, w: uniqW(a, [`${r2(xb - 2 * h)} ≤ m ≤ ${r2(xb + 2 * h)}`, `${r2(xb - h / 2)} ≤ m ≤ ${r2(xb + h / 2)}`, `${xb - sg2} ≤ m ≤ ${xb + sg2}`]) }; }
+    const t = pick([4, 9, 16]); return { q: `다른 조건이 같을 때 신뢰구간의 길이를 {1|${Math.sqrt(t)}} 로 줄이려면 표본 크기를 몇 배로 해야 할까?`, a: `${t}배`, w: uniqW(`${t}배`, [`${Math.sqrt(t)}배`, `${2 * t}배`, `{1|${t}}배`]) }; },
+  propq() { const k = pick(['E', 'V', 'iv']); const n = pick([100, 400, 900]), p = pick([[1, 5], [2, 5], [1, 2], [3, 10]]);
+    if (k === 'E') return { q: `모비율이 {${p[0]}|${p[1]}} 인 모집단에서 크기 ${n} 인 표본을 뽑을 때 표본비율의 평균은?`, a: fracN(p[0], p[1]), w: uniqW(fracN(p[0], p[1]), [fracN(n * p[0], p[1]), fracN(p[1] - p[0], p[1]), fracN(p[0], p[1] * n)]) };
+    if (k === 'V') return { q: `모비율이 {${p[0]}|${p[1]}} 인 모집단에서 크기 ${n} 인 표본을 뽑을 때 표본비율의 분산은?`, a: fracN(p[0] * (p[1] - p[0]), p[1] * p[1] * n), w: uniqW(fracN(p[0] * (p[1] - p[0]), p[1] * p[1] * n), [fracN(p[0] * (p[1] - p[0]), p[1] * p[1]), fracN(n * p[0] * (p[1] - p[0]), p[1] * p[1]), fracN(p[0], p[1] * n)]) };
+    const nn = pick([100, 400]), ph = pick([0.2, 0.5, 0.8]), h = r2(1.96 * Math.sqrt(ph * (1 - ph) / nn)), a = `${r2(ph - h)} ≤ p ≤ ${r2(ph + h)}`; return { q: `크기 ${nn} 인 표본의 표본비율이 ${ph} 일 때 모비율 p 의 신뢰도 95% 신뢰구간은? (1.96 사용)`, a, w: uniqW(a, [`${r2(ph - 2 * h)} ≤ p ≤ ${r2(ph + 2 * h)}`, `${r2(ph - h / 2)} ≤ p ≤ ${r2(ph + h / 2)}`, `${r2(Math.max(0, ph - 0.1))} ≤ p ≤ ${r2(ph + 0.1)}`]) }; },
+});
+
 </script>
 <script src="courses/m1.js"></script>
 <script src="courses/m2.js"></script>
@@ -2054,6 +2306,7 @@ Object.assign(GEN, {
 <script src="courses/c2.js"></script>
 <script src="courses/al.js"></script>
 <script src="courses/ca.js"></script>
+<script src="courses/pr.js"></script>
 <script>
 /* 수학 노선도 — 화면 */
 'use strict';

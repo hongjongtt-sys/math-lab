@@ -1,4 +1,4 @@
-/* 실험대 틀 (미적분Ⅱ · 기하) */
+/* 실험대 틀 (미적분Ⅱ · 기하 처음 만든 것) */
 'use strict';
 const E_ = Math.E;
 const dots = (p, pts, c = '#4b5a6e', r = 4) => pts.map(([x, y]) => `<circle cx="${p.X(x)}" cy="${p.Y(y)}" r="${r}" fill="${c}"/>`).join('');

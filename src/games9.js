@@ -1,4 +1,4 @@
-/* 게임 문제 만들기 (미적분Ⅱ · 기하) */
+/* 게임 문제 만들기 (미적분Ⅱ · 기하 처음 만든 것) */
 'use strict';
 const sq9 = n => { const r = Math.round(Math.sqrt(n)); return r * r === n ? String(r) : sqStr(n); };
 Object.assign(GEN, {

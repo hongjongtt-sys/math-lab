@@ -83,7 +83,7 @@ function cardHTML(k, i) {
   const c = k.cards[i]; return `<div class="card" style="background:${c.bg || BG[i % BG.length]};--line:${k.course.color}"><div class="no">${i + 1} / ${k.cards.length}</div><h2>${md(c.t)}</h2><div class="fig">${figure(c.f)}</div><p><span>${md(c.p)}</span></p><button class="tapL" aria-label="이전 카드"></button><button class="tapR" aria-label="다음 카드"></button></div>`;
 }
 function concept(uid) {
-  const k = byUid(uid); if (!k) { go('#/'); return; }
+  const k = byUid(uid); if (!k) { go(UID_MOVE[uid] ? '#/k/' + UID_MOVE[uid] : '#/'); return; } // 없어진 옛 주소(c2b.4~6)는 기하로
   if (cur !== k) { cardI = 0; tab = 'cards'; phTab = 'card'; }
   cur = k; const c = k.course, u = k.unit, L = lineOf(c.id);
   const rec = LS.get('recent', []).filter(x => x !== uid); rec.unshift(uid); LS.set('recent', rec.slice(0, 8));

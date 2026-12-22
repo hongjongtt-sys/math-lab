@@ -338,7 +338,8 @@ const LINES = [
   { id: 'al', name: '대수', color: '#8b55c9', band: 'sel', st: ['지수', '로그', '지수·로그함수', '삼각함수', '삼각함수 그래프', '사인·코사인법칙', '등차·등비수열', '수열의 합', '수학적 귀납법'] },
   { id: 'ca', name: '미적분Ⅰ', color: '#9a6a3a', band: 'sel', st: ['함수의 극한', '연속', '미분계수', '도함수', '도함수의 활용', '부정적분', '정적분', '정적분의 활용'] },
   { id: 'pr', name: '확률과 통계', color: '#e04d93', band: 'sel', st: ['중복순열', '같은 것이 있는 순열', '중복조합', '이항정리', '확률의 뜻', '조건부확률', '확률분포', '정규분포', '통계적 추정'] },
-  { id: 'c2b', name: '미적분Ⅱ · 기하', color: '#4b5a6e', band: 'sel', st: ['수열의 극한', '여러 가지 미분법', '여러 가지 적분법', '이차곡선', '공간좌표', '벡터'] },
+  { id: 'c2b', name: '미적분Ⅱ', color: '#4b5a6e', band: 'sel', st: ['수열의 극한', '미분법', '적분법'] },
+  { id: 'gm', name: '기하', color: '#b8892a', band: 'sel', st: ['이차곡선', '공간도형과 공간좌표', '벡터'] },
 ];
 /* 환승(학년을 넘어 이어지는 단원) [노선, 역번호, 노선, 역번호] */
 const XFER = [['m1', 4, 'm2', 4], ['m2', 4, 'm3', 3], ['m3', 3, 'c1', 4], ['m2', 7, 'm3', 4], ['m1', 7, 'm3', 5], ['c1', 7, 'pr', 0], ['c2', 6, 'al', 2], ['m2', 8, 'pr', 4], ['m1', 9, 'm3', 6]];
@@ -347,6 +348,23 @@ const APPS = [
   { name: '프린트 슬라이드', sub: '학습지 PDF를 문항별 화면으로', url: 'https://hongjongtt-sys.github.io/class_slides/', c: '#7a2e3b' },
   { name: '확통 방탈출', sub: 'LAPLACE 연구소', url: 'https://hongjongtt-sys.github.io/laplace-escape/', c: '#0a9fb0' },
 ];
+
+
+/* 2026-12 「미적분Ⅱ · 기하」를 두 노선으로 나누고 개념을 넣으며 바뀐 주소. 옛 주소의 기록(최근에 연 역, 게임 최고 점수)을 새 주소로 옮긴다. */
+const UID_MOVE = { 'c2b.2.2': 'c2b.2.3', 'c2b.2.3': 'c2b.2.4', 'c2b.2.4': 'c2b.2.5', 'c2b.2.5': 'c2b.2.7', 'c2b.3.1': 'c2b.3.2', 'c2b.3.2': 'c2b.3.3', 'c2b.3.3': 'c2b.3.4', 'c2b.3.4': 'c2b.3.6',
+  'c2b.4.1': 'gm.1.1', 'c2b.4.2': 'gm.1.2', 'c2b.4.3': 'gm.1.3', 'c2b.4.4': 'gm.1.4', 'c2b.5.1': 'gm.2.1', 'c2b.5.2': 'gm.2.2', 'c2b.5.3': 'gm.2.3', 'c2b.6.1': 'gm.3.1', 'c2b.6.2': 'gm.3.3', 'c2b.6.3': 'gm.3.4' };
+(function moveOldRecords() {
+  if (LS.get('uidmove1', false)) return;
+  try {
+    const old = {}; Object.keys(UID_MOVE).forEach(u => { const v = LS.get('best_' + u, null); if (v != null) old[u] = v; });
+    const rec = LS.get('recent', []);
+    if (Object.keys(old).length || rec.some(u => UID_MOVE[u])) LS.set('uidmove1_backup', { best: old, recent: rec }); // 옮기기 전 모습을 그대로 남겨 둠
+    Object.keys(UID_MOVE).forEach(u => localStorage.removeItem('mr_best_' + u)); // 같은 주소가 다른 개념이 되므로 비우고 새 주소에 다시 씀
+    Object.entries(old).forEach(([u, v]) => LS.set('best_' + UID_MOVE[u], v));
+    LS.set('recent', [...new Set(rec.map(u => UID_MOVE[u] || u))]);
+  } catch (e) {}
+  LS.set('uidmove1', true);
+})();
 
 /* 과목 데이터 저장소: courses/*.js 가 MATH.add(...)로 넣음 */
 const MATH = window.MATH = { courses: {}, add(c) { this.courses[c.id] = c; } };
@@ -1897,7 +1915,7 @@ LABS.pdf = (root, o) => labFrame(root, sl('a', '구간 시작 a', 0, 2, 0.1, 0.5
   return { svg: svgWrap(520, 300, s), eq: `P(${N(r2(a))} ≤ X ≤ ${N(r2(b))}) = ${r2(P)}`, note: `연속확률변수는 <b>넓이가 확률</b>.<br>전체 넓이 (0 ≤ x ≤ 2) = 1 인지 확인해 봐.<br>한 점의 확률 P(X = a) = 0 이라서 ≤ 와 < 가 같아.` };
 });
 
-/* 실험대 틀 (미적분Ⅱ · 기하) */
+/* 실험대 틀 (미적분Ⅱ · 기하 처음 만든 것) */
 'use strict';
 const E_ = Math.E;
 const dots = (p, pts, c = '#4b5a6e', r = 4) => pts.map(([x, y]) => `<circle cx="${p.X(x)}" cy="${p.Y(y)}" r="${r}" fill="${c}"/>`).join('');
@@ -2107,6 +2125,141 @@ LABS.vec = (root, o) => {
     return { svg: svgWrap(520, 400, defs.replace('#3aa655', '#1d2230') + s), eq: `$\\vec{a} = (${v.x},\\ ${v.y}),\\ |\\vec{a}| = ${Number.isInteger(Math.hypot(v.x, v.y)) ? Math.hypot(v.x, v.y) : `\\sqrt{${v.x * v.x + v.y * v.y}}`}$`, note: `시작점을 원점에 두면 끝점 좌표가 성분.<br>크기 = √(a_1^2 + a_2^2)<br>${v.k} 배 (보라) = (${N(kx)}, ${N(ky)}): 방향은 ${v.k > 0 ? '같고' : v.k < 0 ? '반대고' : '없고'} 크기는 ${Math.abs(v.k)} 배` };
   });
 };
+
+/* 실험대 틀 (미적분Ⅱ 보강 · 기하 보강) */
+'use strict';
+const fillUnder = (p, f, a, b, c, n = 80) => { let d = `M${p.X(a)} ${p.Y(0)}`; for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n; d += `L${p.X(x)} ${p.Y(f(x))}`; } return `<path d="${d}L${p.X(b)} ${p.Y(0)}z" fill="${c}"/>`; };
+const fillBetween = (p, f, g, a, b, c, n = 80) => { let d = ''; for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n; d += (i ? 'L' : 'M') + p.X(x) + ' ' + p.Y(f(x)); } for (let i = n; i >= 0; i--) { const x = a + (b - a) * i / n; d += `L${p.X(x)} ${p.Y(g(x))}`; } return `<path d="${d}z" fill="${c}"/>`; };
+const lineEqStr = (m, b) => { const mm = r2(m), bb = r2(b); const mx = mm === 0 ? '' : mm === 1 ? 'x' : mm === -1 ? '−x' : `${N(mm)}x`; const bs = bb === 0 ? '' : mx ? ` ${bb < 0 ? '−' : '+'} ${Math.abs(bb)}` : N(bb); return `y = ${mx}${bs || (mx ? '' : '0')}`; };
+
+/* 삼각함수의 덧셈정리 */
+LABS.addf = (root, o) => labFrame(root, sl('a', '각 α (°)', 0, 90, 5, 30, '#2f6fdb') + sl('b', '각 β (°)', 0, 90, 5, 45, '#e2483d') + btns('k', [['s', 'sin(α + β)'], ['c', 'cos(α + β)']], 's'), (v, g) => {
+  const a = v.a * PI / 180, b = v.b * PI / 180, t = a + b, p = Plane(440, 440, [-1.3, 1.3], [-1.3, 1.3]); let s = p.grid(0.5) + p.axes(false);
+  const arc = (r, t0, t1, c) => { let d = ''; for (let i = 0; i <= 30; i++) { const u = t0 + (t1 - t0) * i / 30; d += (i ? 'L' : 'M') + p.X(r * Math.cos(u)) + ' ' + p.Y(r * Math.sin(u)); } return `<path d="${d}" fill="none" stroke="${c}" stroke-width="4"/>`; };
+  s += `<circle cx="${p.X(0)}" cy="${p.Y(0)}" r="${p.X(1) - p.X(0)}" fill="none" stroke="#c9c3b5" stroke-width="2"/>` + arc(0.25, 0, a, '#2f6fdb') + arc(0.36, a, t, '#e2483d');
+  const x = Math.cos(t), y = Math.sin(t), sinM = g.k === 's';
+  s += line(p, 0, 0, Math.cos(a), Math.sin(a), '#2f6fdb', 3) + line(p, 0, 0, x, y, '#1d2230', 3) + line(p, x, 0, x, y, sinM ? '#e2483d' : '#c9c3b5', sinM ? 5 : 2, sinM ? '' : '4 4') + line(p, 0, 0, x, 0, sinM ? '#c9c3b5' : '#e2483d', sinM ? 2 : 5) + fdot(p, x, y, '#1d2230');
+  const sa = Math.sin(a), ca = Math.cos(a), sb = Math.sin(b), cb = Math.cos(b), rhs = sinM ? sa * cb + ca * sb : ca * cb - sa * sb, sep = sinM ? sa + sb : ca + cb;
+  return { svg: svgWrap(440, 440, s), eq: sinM ? `sin(${v.a}° + ${v.b}°) = ${r2(y).toFixed(2)}` : `cos(${v.a}° + ${v.b}°) = ${r2(x).toFixed(2)}`,
+    note: sinM ? `sin α cos β + cos α sin β<br>= ${sa.toFixed(2)} × ${cb.toFixed(2)} + ${ca.toFixed(2)} × ${sb.toFixed(2)} = <b>${rhs.toFixed(2)}</b><br>그냥 더한 sin α + sin β = ${sep.toFixed(2)} 와는 달라.` : `cos α cos β − sin α sin β<br>= ${ca.toFixed(2)} × ${cb.toFixed(2)} − ${sa.toFixed(2)} × ${sb.toFixed(2)} = <b>${rhs.toFixed(2)}</b><br>그냥 더한 cos α + cos β = ${sep.toFixed(2)} 와는 달라.` };
+});
+
+/* 여러 가지 곡선의 접선 */
+LABS.tanc = (root, o) => labFrame(root, sl('t', '접점 움직이기', 0, 1, 0.01, 0.4, '#e2483d') + btns('k', [['e', 'y = eˣ'], ['l', 'y = ln x'], ['s', 'y = sin x']], 'e'), (v, g) => {
+  const C = { e: [x => Math.exp(x), x => Math.exp(x), -2, 1.5, 'e^x'], l: [x => Math.log(x), x => 1 / x, 0.25, 3.6, 'ln x'], s: [x => Math.sin(x), x => Math.cos(x), -3, 3, 'sin x'] }[g.k];
+  const a = C[2] + (C[3] - C[2]) * v.t, fa = C[0](a), m = C[1](a), p = Plane(520, 400, [-3.4, 4], [-2.8, 4.6]); let s = p.grid() + p.axes();
+  s += curve(p, C[0], '#4b5a6e', 4, g.k === 'l' ? 0.03 : -3.4, 4) + line(p, a - 6, fa - 6 * m, a + 6, fa + 6 * m, '#e2483d', 3) + fdot(p, a, fa, '#e2483d');
+  return { svg: svgWrap(520, 400, s), eq: `접선: ${lineEqStr(m, fa - m * a)}`, note: `접점 (${N(r2(a))}, ${N(r2(fa))})<br>기울기 = f′(${N(r2(a))}) = <b>${N(r2(m))}</b><br>y − f(a) = f′(a)(x − a) 에 넣으면 끝. ${g.k === 'e' ? 'x = 0 이면 y = x + 1.' : g.k === 'l' ? 'x = 1 이면 y = x − 1.' : 'x = 0 이면 y = x.'}` };
+});
+
+/* 방정식·부등식에의 활용 */
+LABS.rootk = (root, o) => labFrame(root, sl('k', '수평선 y = k', -0.8, 0.8, 0.01, 0.2, '#e2483d') + btns('f', [['l', 'y = ln x / x'], ['x', 'y = x eˣ'], ['i', 'eˣ ≥ x + 1']], 'l'), (v, g) => {
+  const p = Plane(520, 400, [-4, 8], [-1, 1.2]); let s = p.grid(1) + p.axes(false), cnt, txt;
+  if (g.f === 'i') { const q = Plane(520, 400, [-3, 2.5], [-1.5, 5]); const a = v.k * 2.5, h = Math.exp(a) - a - 1; let t = q.grid() + q.axes();
+    t += curve(q, x => Math.exp(x), '#4b5a6e', 4) + curve(q, x => x + 1, '#2f6fdb', 3) + line(q, a, a + 1, a, Math.exp(a), '#e2483d', 5) + fdot(q, 0, 1, '#f08a1c');
+    return { svg: svgWrap(520, 400, t), eq: `h(${N(r2(a))}) = e^(${N(r2(a))}) − (${N(r2(a))} + 1) = ${h.toFixed(3)}`, note: `빨간 길이 = h(x) = e^x − x − 1 (슬라이더로 x 움직이기)<br>h′(x) = e^x − 1 = 0 → x = 0 에서 최솟값 <b>0</b><br>그래서 늘 e^x ≥ x + 1. 직선 y = x + 1 은 x = 0 에서의 접선이야.` }; }
+  const k = v.k, E = Math.E;
+  if (g.f === 'l') { s += curve(p, x => Math.log(x) / x, '#4b5a6e', 4, 0.35, 8) + fdot(p, E, 1 / E, '#f08a1c'); cnt = k <= 0 ? 1 : k < 1 / E - 1e-9 ? 2 : Math.abs(k - 1 / E) < 0.006 ? 1 : 0; txt = `x = e 에서 최댓값 {1|e} ≈ 0.37 (주황).<br>x → ∞ 이면 0 에 가까워지고, x → 0 이면 −∞.`; }
+  else { s += curve(p, x => x * Math.exp(x), '#4b5a6e', 4, -4, 0.6) + fdot(p, -1, -1 / E, '#f08a1c'); cnt = k < -1 / E - 0.006 ? 0 : Math.abs(k + 1 / E) < 0.006 ? 1 : k < 0 ? 2 : 1; txt = `x = −1 에서 최솟값 −{1|e} ≈ −0.37 (주황).<br>x → −∞ 이면 0 에 가까워지지만 닿지 않아.`; }
+  s += line(p, -4, k, 8, k, '#e2483d', 3);
+  return { svg: svgWrap(520, 400, s), eq: `${g.f === 'l' ? '{ln x|x}' : 'xe^x'} = ${N(r2(k))} 의 실근: ${cnt}개`, note: `${txt}<br>수평선과 만나는 점의 개수가 곧 <b>실근의 개수</b>.` };
+});
+
+/* 평면 위의 속도와 가속도 */
+LABS.pmove = (root, o) => labFrame(root, sl('t', '시각 t', 0, 4, 0.05, 1, '#4b5a6e') + btns('k', [['c', '원 x = 2cos t, y = 2sin t'], ['p', '던진 공 x = t, y = 3t − t²']], 'c'), (v, g) => {
+  const t = v.t, circ = g.k === 'c', P = circ ? [2 * Math.cos(t), 2 * Math.sin(t)] : [t, 3 * t - t * t], V = circ ? [-2 * Math.sin(t), 2 * Math.cos(t)] : [1, 3 - 2 * t], A = circ ? [-2 * Math.cos(t), -2 * Math.sin(t)] : [0, -2];
+  const p = circ ? Plane(480, 440, [-3.6, 3.6], [-3.3, 3.3]) : Plane(520, 400, [-0.8, 5.2], [-2.2, 3.4]); let s = `<defs>${arrowDef9('pv', '#e2483d')}${arrowDef9('pa', '#2f6fdb')}</defs>` + p.grid() + p.axes();
+  let d = ''; for (let i = 0; i <= 120; i++) { const u = (circ ? 2 * PI : 4) * i / 120, q = circ ? [2 * Math.cos(u), 2 * Math.sin(u)] : [u, 3 * u - u * u]; d += (i ? 'L' : 'M') + p.X(q[0]) + ' ' + p.Y(q[1]); }
+  const sc = circ ? 0.6 : 0.5; s += `<path d="${d}" fill="none" stroke="#c9c3b5" stroke-width="3"/>` + arr(p, P[0], P[1], P[0] + V[0] * sc, P[1] + V[1] * sc, '#e2483d', 'pv') + arr(p, P[0], P[1], P[0] + A[0] * sc, P[1] + A[1] * sc, '#2f6fdb', 'pa') + fdot(p, P[0], P[1], '#1d2230');
+  const sp = Math.hypot(...V);
+  return { svg: svgWrap(circ ? 480 : 520, circ ? 440 : 400, s), eq: `속도 (${N(r2(V[0]))}, ${N(r2(V[1]))}), 속력 ${N(r2(sp))}`, note: `빨강 = 속도 (x′, y′), 파랑 = 가속도 (x″, y″)<br>${circ ? '원 위를 돌면 속력은 늘 <b>2</b>, 가속도는 늘 중심을 향해.' : '가속도는 늘 (0, −2): 중력처럼 아래로만.<br>꼭대기 (t = 1.5) 에서 속도의 y 성분이 0.'}` };
+});
+
+/* 여러 가지 함수의 적분 */
+LABS.intf = (root, o) => labFrame(root, sl('b', '위끝 b', 0.2, 1, 0.01, 0.6, '#4b5a6e') + btns('k', [['i', '1/x (1 부터)'], ['e', 'eˣ (0 부터)'], ['s', 'sin x (0 부터)']], 'i'), (v, g) => {
+  const C = { i: [x => 1 / x, 1, 1 + 5 * v.b, [-0.3, 6.5], [-0.3, 2.2], b => Math.log(b), 'ln b'], e: [x => Math.exp(x), 0, 2 * v.b, [-1, 2.4], [-0.5, 7.6], b => Math.exp(b) - 1, 'e^b − 1'], s: [x => Math.sin(x), 0, 2 * PI * v.b, [-0.4, 6.6], [-1.3, 1.3], b => 1 - Math.cos(b), '1 − cos b'] }[g.k];
+  const b = C[2], p = Plane(520, 380, C[3], C[4]); let s = p.grid(1) + p.axes();
+  s += fillUnder(p, C[0], C[1], b, '#4b5a6e44') + curve(p, C[0], '#4b5a6e', 4, g.k === 'i' ? 0.15 : C[3][0], C[3][1]) + line(p, b, 0, b, C[0](b), '#e2483d', 2, '4 4');
+  const nm = { i: '{1|x}', e: 'e^x', s: 'sin x' }[g.k];
+  return { svg: svgWrap(520, 380, s), eq: `∫_${C[1]}^(${N(r2(b))}) ${nm} dx = ${C[6].replace('b', N(r2(b)))} ≈ ${r2(C[5](b))}`, note: `${{ i: '∫ {1|x} dx = ln|x| + C<br>b = e 면 정확히 1.', e: '∫ e^x dx = e^x + C<br>미분해도 적분해도 그대로.', s: '∫ sin x dx = −cos x + C<br>π 를 넘으면 아래쪽 넓이가 빠져.' }[g.k]}<br>칠한 넓이 = F(b) − F(${C[1]})` };
+});
+
+/* 넓이 */
+LABS.area2 = (root, o) => labFrame(root, sl('b', '끝 b', 0.1, 1, 0.01, 1, '#4b5a6e') + btns('k', [['s', 'y = sin x 와 x 축'], ['t', 'y = √x 와 y = x²'], ['y', 'y = ln x 를 y 로']], 't'), (v, g) => {
+  if (g.k === 's') { const b = 2 * PI * v.b, p = Plane(520, 360, [-0.4, 6.7], [-1.4, 1.4]); let s = p.grid(1) + p.axes(); const e1 = Math.min(b, PI);
+    s += fillUnder(p, Math.sin, 0, e1, '#4b5a6e55') + (b > PI ? fillUnder(p, Math.sin, PI, b, '#e2483d55') : '') + curve(p, Math.sin, '#4b5a6e', 4);
+    const S = (1 - Math.cos(e1)) + (b > PI ? (1 + Math.cos(b)) : 0), I = 1 - Math.cos(b);
+    return { svg: svgWrap(520, 360, s), eq: `넓이 = ∫_0^b |sin x| dx = ${r2(S)}`, note: `그냥 정적분 ∫_0^b sin x dx = ${r2(I)}<br>x 축 아래 (빨강) 는 음수라서 빠져. 넓이는 절댓값으로 <b>나눠서</b> 더해.<br>b = 2π 면 정적분 0, 넓이 4.` }; }
+  if (g.k === 't') { const b = v.b, p = Plane(440, 400, [-0.15, 1.25], [-0.15, 1.25]); let s = p.grid(0.25) + p.axes(false);
+    s += fillBetween(p, Math.sqrt, x => x * x, 0, b, '#4b5a6e55') + curve(p, Math.sqrt, '#2f6fdb', 4, 0, 1.25) + curve(p, x => x * x, '#e2483d', 4, 0, 1.25) + fdot(p, 1, 1, '#1d2230') + T(p.X(1) + 16, p.Y(1) - 10, '(1, 1)', { fs: 13 });
+    const S = 2 / 3 * b ** 1.5 - b ** 3 / 3;
+    return { svg: svgWrap(440, 400, s), eq: `∫_0^(${N(r2(b))}) (√x − x^2) dx = ${S.toFixed(3)}`, note: `교점 x = 0, 1 사이에서 <b>위 (파랑) − 아래 (빨강)</b>.<br>b = 1 이면 {2|3} − {1|3} = {1|3}` }; }
+  const d = 1.5 * v.b, p = Plane(440, 400, [-0.3, 5], [-1.2, 1.8]); let s = p.grid(1) + p.axes();
+  let pth = `M${p.X(0)} ${p.Y(0)}`; for (let i = 0; i <= 60; i++) { const y = d * i / 60; pth += `L${p.X(Math.exp(y))} ${p.Y(y)}`; } pth += `L${p.X(0)} ${p.Y(d)}z`;
+  s += `<path d="${pth}" fill="#4b5a6e55"/>` + curve(p, Math.log, '#4b5a6e', 4, 0.2, 5) + line(p, 0, d, Math.exp(d), d, '#e2483d', 2, '4 4');
+  return { svg: svgWrap(440, 400, s), eq: `∫_0^(${N(r2(d))}) e^y dy = e^(${N(r2(d))}) − 1 ≈ ${r2(Math.exp(d) - 1)}`, note: `y = ln x 를 x = e^y 로 바꿔 <b>y 로 적분</b>.<br>y 축과 곡선 사이를 옆으로 잘라 쌓는 셈이야.` };
+});
+
+/* 속도와 거리 */
+LABS.pdist = (root, o) => labFrame(root, sl('t', '시각 t', 0.1, 6.28, 0.02, 3.14, '#4b5a6e') + btns('k', [['v', '직선: v = cos t'], ['c', '원: 반지름 2'], ['y', '굴러가는 바퀴 위의 점']], 'v'), (v, g) => {
+  const t = v.t;
+  if (g.k === 'v') { const p = Plane(520, 360, [-0.4, 6.7], [-1.4, 1.4]); let s = p.grid(1) + p.axes(); const c1 = Math.min(t, PI / 2), c2 = Math.min(t, 3 * PI / 2);
+    s += fillUnder(p, Math.cos, 0, c1, '#3aa65555') + (t > PI / 2 ? fillUnder(p, Math.cos, PI / 2, c2, '#e2483d55') : '') + (t > 3 * PI / 2 ? fillUnder(p, Math.cos, 3 * PI / 2, t, '#3aa65555') : '') + curve(p, Math.cos, '#4b5a6e', 4);
+    let D = 0; const n = 400; for (let i = 0; i < n; i++) D += Math.abs(Math.cos(t * (i + 0.5) / n)) * t / n;
+    return { svg: svgWrap(520, 360, s), eq: `위치 변화 ∫_0^t v dt = ${r2(Math.sin(t))},  거리 ∫_0^t |v| dt = ${r2(D)}`, note: `초록 = 앞으로 간 만큼, 빨강 = 뒤로 간 만큼 (속도 그래프 아래 넓이).<br>위치 변화는 초록 − 빨강, <b>거리는 초록 + 빨강</b>.` }; }
+  const circ = g.k === 'c', p = circ ? Plane(440, 440, [-2.8, 2.8], [-2.8, 2.8]) : Plane(520, 300, [-0.5, 6.8], [-0.6, 2.6]); let s = p.grid() + p.axes(false);
+  const F = circ ? (u => [2 * Math.cos(u), 2 * Math.sin(u)]) : (u => [u - Math.sin(u), 1 - Math.cos(u)]); let full = '', part = '';
+  for (let i = 0; i <= 160; i++) { const u = 2 * PI * i / 160, q = F(u); full += (i ? 'L' : 'M') + p.X(q[0]) + ' ' + p.Y(q[1]); }
+  for (let i = 0; i <= 120; i++) { const u = t * i / 120, q = F(u); part += (i ? 'L' : 'M') + p.X(q[0]) + ' ' + p.Y(q[1]); }
+  const P = F(t); s += `<path d="${full}" fill="none" stroke="#c9c3b5" stroke-width="2"/><path d="${part}" fill="none" stroke="#e2483d" stroke-width="5"/>` + (circ ? '' : `<circle cx="${p.X(t)}" cy="${p.Y(1)}" r="${p.X(1) - p.X(0)}" fill="none" stroke="#8a8f9c" stroke-width="1.5" stroke-dasharray="4 4"/>`) + fdot(p, P[0], P[1], '#1d2230');
+  const L = circ ? 2 * t : 4 - 4 * Math.cos(t / 2);
+  return { svg: svgWrap(circ ? 440 : 520, circ ? 440 : 300, s), eq: circ ? `∫_0^t √((−2sin t)^2 + (2cos t)^2) dt = 2t = ${r2(L)}` : `움직인 거리 = 4 − 4cos({t|2}) = ${r2(L)}`, note: circ ? `속력이 늘 2 라서 거리 = 2 × 시간.<br>t = 2π 면 원둘레 4π.` : `x = t − sin t, y = 1 − cos t (바퀴 테두리의 점)<br>속력 √((1 − cos t)^2 + sin^2 t) 를 적분.<br>한 바퀴 (t = 2π) 에 <b>8</b> 만큼 움직여.` };
+});
+
+/* 매개변수 미분에 역함수 보기 더하기 */
+LABS.param = (root, o) => labFrame(root, sl('t', '접점 움직이기', 0.1, 6.2, 0.05, 0.8, '#4b5a6e') + btns('k', [['c', '원 x = cos t, y = sin t'], ['e', '타원 x = 2cos t, y = sin t'], ['i', '역함수 eˣ ↔ ln x']], 'c'), (v, g) => {
+  if (g.k !== 'i') { const A = g.k === 'c' ? 1 : 2, t = v.t, x = A * Math.cos(t), y = Math.sin(t), dx = -A * Math.sin(t), dy = Math.cos(t), p = Plane(520, 400, [-2.6, 2.6], [-2, 2]); let s = p.grid(0.5) + p.axes();
+    s += `<ellipse cx="${p.X(0)}" cy="${p.Y(0)}" rx="${p.X(A) - p.X(0)}" ry="${p.Y(0) - p.Y(1)}" fill="none" stroke="#4b5a6e" stroke-width="4"/>`;
+    if (Math.abs(dx) > 0.02) { const m = dy / dx; s += line(p, x - 1.5, y - 1.5 * m, x + 1.5, y + 1.5 * m, '#e2483d', 3); } else s += line(p, x, -2, x, 2, '#e2483d', 3);
+    s += line(p, 0, 0, x, y, '#8a8f9c', 1.5, '4 4') + fdot(p, x, y, '#e2483d');
+    return { svg: svgWrap(520, 400, s), eq: `$\\dfrac{dy}{dx} = \\dfrac{dy/dt}{dx/dt}$ = ${Math.abs(dx) > 0.02 ? N(r2(dy / dx)) : '없음 (세로 접선)'}`, note: `dx/dt = ${N(r2(dx))}, dy/dt = ${N(r2(dy))}<br>y 를 x 의 식으로 안 풀어도 <b>t 로 각각 미분해서 나누면</b> 기울기가 나와.<br>음함수 x^2 + y^2 = 1 로 미분해도 {dy|dx} = −{x|y} 로 같아.` }; }
+  const a = -1.6 + v.t * 0.45, b = Math.exp(a), p = Plane(460, 460, [-2.2, 3.4], [-2.2, 3.4]); let s = p.grid() + p.axes();
+  s += line(p, -2.2, -2.2, 3.4, 3.4, '#c9c3b5', 2, '6 5') + curve(p, Math.exp, '#2f6fdb', 4) + curve(p, Math.log, '#e2483d', 4, 0.05, 3.4);
+  s += line(p, a - 2, b - 2 * b, a + 2, b + 2 * b, '#2f6fdb', 2) + line(p, b - 2, a - 2 / b, b + 2, a + 2 / b, '#e2483d', 2) + fdot(p, a, b, '#2f6fdb') + fdot(p, b, a, '#e2483d');
+  return { svg: svgWrap(460, 460, s), eq: `g′(${N(r2(b))}) = {1|f′(${N(r2(a))})} = {1|${N(r2(b))}} = ${N(r2(1 / b))}`, note: `파랑 f(x) = e^x, 빨강 g(x) = ln x 는 y = x 대칭.<br>f 의 점 (a, b) 와 g 의 점 (b, a) 에서 기울기는 <b>서로 역수</b>.<br>그래서 (ln x)′ = {1|e^y} = {1|x}` };
+});
+
+/* 위치벡터와 내분점 */
+const vecLab0 = LABS.vec;
+LABS.vec = (root, o) => {
+  if (o.mode !== 'pos') return vecLab0(root, o);
+  const defs = `<defs>${arrowDef9('wa', '#2f6fdb')}${arrowDef9('wb', '#e2483d')}${arrowDef9('wp', '#8b55c9')}${arrowDef9('wd', '#3aa655')}</defs>`;
+  return labFrame(root, sl('m', 'm (A 쪽)', 1, 5, 1, 1, '#8b55c9') + sl('n', 'n (B 쪽)', 1, 5, 1, 2, '#8b55c9') + sl('bx', 'B 의 x', -2, 6, 1, 5, '#e2483d') + sl('by', 'B 의 y', -2, 6, 1, 4, '#e2483d'), v => {
+    const A = [1, 1], B = [v.bx, v.by], m = v.m, n = v.n, P = [(m * B[0] + n * A[0]) / (m + n), (m * B[1] + n * A[1]) / (m + n)], p = Plane(520, 420, [-3, 7], [-3, 7]); let s = p.grid() + p.axes();
+    s += line(p, ...A, ...B, '#c9c3b5', 3) + arr(p, 0, 0, ...A, '#2f6fdb', 'wa', 3) + arr(p, 0, 0, ...B, '#e2483d', 'wb', 3) + arr(p, ...A, ...B, '#3aa655', 'wd', 2) + arr(p, 0, 0, ...P, '#8b55c9', 'wp', 4) + fdot(p, ...P, '#8b55c9');
+    s += T(p.X(A[0]) - 12, p.Y(A[1]) + 18, 'A', { fs: 15, w: 800, c: '#2f6fdb' }) + T(p.X(B[0]) + 14, p.Y(B[1]) - 8, 'B', { fs: 15, w: 800, c: '#e2483d' }) + T(p.X(P[0]) + 14, p.Y(P[1]) + 18, 'P', { fs: 15, w: 800, c: '#8b55c9' });
+    const fr = (x, d) => { const g0 = gcd(Math.round(x), d); return d / g0 === 1 ? N(Math.round(x) / d) : `${Math.round(x) < 0 ? '−' : ''}{${Math.abs(Math.round(x)) / g0}|${d / g0}}`; };
+    return { svg: svgWrap(520, 420, defs + s), eq: `$\\vec{p} = \\dfrac{${m}\\vec{b} + ${n}\\vec{a}}{${m + n}}$ → P(${fr(m * B[0] + n * A[0], m + n)}, ${fr(m * B[1] + n * A[1], m + n)})`, note: `A(1, 1) 의 위치벡터 a (파랑), B 의 위치벡터 b (빨강).<br>초록 $\\overrightarrow{AB} = \\vec{b} - \\vec{a}$ = (${B[0] - 1}, ${B[1] - 1})<br>P 는 AB 를 <b>${m} : ${n}</b> 으로 내분. m = n 이면 중점.` };
+  });
+};
+
+/* 평면과 구의 방정식 */
+LABS.plane3 = (root, o) => labFrame(root, sl('a', '법선 n 의 x 성분', -2, 2, 1, 1, '#e2483d') + sl('b', 'n 의 y 성분', -2, 2, 1, 1, '#3aa655') + sl('c', 'n 의 z 성분', -2, 2, 1, 2, '#2f6fdb') + btns('k', [['p', '평면'], ['s', '구 (중심 A, 반지름 2)']], 'p'), (v, g) => {
+  const A = [2, 2, 1], n = [v.a, v.b, v.c], ln = Math.hypot(...n); let s = `<defs>${arrowDef9('nv', '#8b55c9')}</defs>` + axes3();
+  if (g.k === 's') { const [cx, cy] = P3(...A), R = 2 * 40; s += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#2f6fdb18" stroke="#2f6fdb" stroke-width="2"/><ellipse cx="${cx}" cy="${cy}" rx="${R}" ry="${R * 0.3}" fill="none" stroke="#2f6fdb" stroke-width="1.5" stroke-dasharray="5 4"/>` + dt3(A, '#1d2230') + tx3(A, 'A(2, 2, 1)', { a: 'start', fs: 14, w: 800 });
+    return { svg: svgWrap(520, 420, s), eq: '(x − 2)^2 + (y − 2)^2 + (z − 1)^2 = 4', note: `중심 A 에서 거리가 2 인 점 전체: $|\\vec{p} - \\vec{a}| = 2$<br>성분으로 풀면 각 좌표 차의 제곱의 합 = r^2.<br>전개된 꼴은 <b>완전제곱식</b>으로 묶어 중심·반지름을 찾아.` }; }
+  if (!ln) return { svg: svgWrap(520, 420, s), eq: '법선벡터가 영벡터면 평면이 정해지지 않아', note: '성분 하나라도 0 이 아니게 해 봐.' };
+  const u0 = Math.abs(n[0]) < 0.9 * ln ? [1, 0, 0] : [0, 1, 0], cr = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], nz = q => { const l = Math.hypot(...q); return q.map(x => x / l); };
+  const e1 = nz(cr(n, u0)), e2 = nz(cr(n, e1)), S = 2.2, pt = (a, b) => A.map((x, i) => x + a * e1[i] + b * e2[i]);
+  const corners = [pt(-S, -S), pt(S, -S), pt(S, S), pt(-S, S)];
+  s += `<polygon points="${corners.map(q => P3(...q).join(',')).join(' ')}" fill="#f08a1c22" stroke="#f08a1c" stroke-width="2"/>`;
+  const tip = A.map((x, i) => x + 1.6 * n[i] / ln), [x1, y1] = P3(...A), [x2, y2] = P3(...tip);
+  s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8b55c9" stroke-width="4" marker-end="url(#nv)"/>` + dt3(A, '#1d2230') + tx3(A, 'A(2, 2, 1)', { a: 'start', fs: 14, w: 800, dy: 20 }) + tx3(tip, 'n', { fs: 16, w: 800, c: '#8b55c9', it: 1 });
+  const d = -(n[0] * A[0] + n[1] * A[1] + n[2] * A[2]), tm = (c, x, first) => !c ? '' : `${first ? (c < 0 ? '−' : '') : (c < 0 ? ' − ' : ' + ')}${Math.abs(c) === 1 ? '' : Math.abs(c)}${x}`;
+  let eq = [[n[0], 'x'], [n[1], 'y'], [n[2], 'z']].filter(q => q[0]).map((q, i) => tm(q[0], q[1], i === 0)).join('');
+  eq += d ? ` ${d < 0 ? '−' : '+'} ${Math.abs(d)} = 0` : ' = 0';
+  return { svg: svgWrap(520, 420, s), eq, note: `점 A(2, 2, 1) 을 지나고 법선벡터 n = (${n.map(N).join(', ')}) 에 수직인 평면 (주황).<br>평면 위의 점 P 는 $(\\vec{p} - \\vec{a})\\cdot\\vec{n} = 0$<br>x, y, z 의 <b>계수가 그대로 법선벡터</b>.` };
+});
 
 /* 게임 — 10문제 빠른 퀴즈. 개념 데이터 game:{gen:'이름'} 또는 game:{qs:[[문제, 정답, 오답, 오답, 오답], …]} */
 'use strict';
@@ -2509,7 +2662,7 @@ Object.assign(GEN, {
     const nn = pick([100, 400]), ph = pick([0.2, 0.5, 0.8]), h = r2(1.96 * Math.sqrt(ph * (1 - ph) / nn)), a = `${r2(ph - h)} ≤ p ≤ ${r2(ph + h)}`; return { q: `크기 ${nn} 인 표본의 표본비율이 ${ph} 일 때 모비율 p 의 신뢰도 95% 신뢰구간은? (1.96 사용)`, a, w: uniqW(a, [`${r2(ph - 2 * h)} ≤ p ≤ ${r2(ph + 2 * h)}`, `${r2(ph - h / 2)} ≤ p ≤ ${r2(ph + h / 2)}`, `${r2(Math.max(0, ph - 0.1))} ≤ p ≤ ${r2(ph + 0.1)}`]) }; },
 });
 
-/* 게임 문제 만들기 (미적분Ⅱ · 기하) */
+/* 게임 문제 만들기 (미적분Ⅱ · 기하 처음 만든 것) */
 'use strict';
 const sq9 = n => { const r = Math.round(Math.sqrt(n)); return r * r === n ? String(r) : sqStr(n); };
 Object.assign(GEN, {
@@ -2600,6 +2753,71 @@ Object.assign(GEN, {
     return pick([{ q: '중심이 C, 반지름 r 인 원의 벡터방정식은?', a: '$|\\vec{p} - \\vec{c}| = r$', w: ['$\\vec{p} - \\vec{c} = r$', '$|\\vec{p}| + |\\vec{c}| = r$', '$\\vec{p}\\cdot\\vec{c} = r$'] }, { q: '점 A 를 지나고 법선벡터가 n 인 직선의 벡터방정식은?', a: '$(\\vec{p} - \\vec{a})\\cdot\\vec{n} = 0$', w: ['$\\vec{p} = \\vec{a} + t\\vec{n}$', '$|\\vec{p} - \\vec{a}| = |\\vec{n}|$', '$\\vec{p}\\cdot\\vec{a} = 0$'] }]); },
 });
 
+/* 게임 문제 만들기 (미적분Ⅱ 보강 · 기하 보강) */
+'use strict';
+const pt3 = q => `(${q.map(N).join(', ')})`;
+const lin10 = (a, b) => { const m = a === 0 ? '' : a === 1 ? 'x' : a === -1 ? '−x' : `${N(a)}x`; return `y = ${m}${b === 0 ? (m ? '' : '0') : m ? ` ${b < 0 ? '−' : '+'} ${Math.abs(b)}` : N(b)}`; };
+const gParam0 = GEN.param, gDot0 = GEN.dot, gVline0 = GEN.vline;
+Object.assign(GEN, {
+  addf() { const k = pick(['val', 'val', 'form', 'dbl', 'rec']);
+    if (k === 'val') { const t = pick([['sin 75°', '{√6 + √2|4}'], ['cos 75°', '{√6 − √2|4}'], ['sin 15°', '{√6 − √2|4}'], ['cos 15°', '{√6 + √2|4}'], ['tan 75°', '2 + √3'], ['tan 15°', '2 − √3']]); return { q: `덧셈정리로 구한 ${t[0]} 의 값은?`, a: t[1], w: uniqW(t[1], ['{√6 + √2|4}', '{√6 − √2|4}', '2 + √3', '2 − √3', '{√3 + 1|2}', '{√2|2}']) }; }
+    if (k === 'form') return pick([{ q: 'sin(α + β) = ?', a: 'sin α cos β + cos α sin β', w: ['sin α + sin β', 'sin α sin β + cos α cos β', 'sin α cos β − cos α sin β'] }, { q: 'cos(α + β) = ?', a: 'cos α cos β − sin α sin β', w: ['cos α + cos β', 'cos α cos β + sin α sin β', 'sin α cos β + cos α sin β'] }, { q: 'cos(α − β) = ?', a: 'cos α cos β + sin α sin β', w: ['cos α − cos β', 'cos α cos β − sin α sin β', 'sin α sin β − cos α cos β'] }, { q: 'sin(α − β) = ?', a: 'sin α cos β − cos α sin β', w: ['sin α − sin β', 'sin α cos β + cos α sin β', 'cos α sin β − sin α cos β'] }]);
+    if (k === 'dbl') { const t = pick([[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13]]); const [s, c, h] = t, which = pick(['s', 'c']); const v = which === 's' ? fracN(2 * s * c, h * h) : fracN(c * c - s * s, h * h);
+      return { q: `sin α = {${s}|${h}}, cos α = {${c}|${h}} 일 때 ${which === 's' ? 'sin 2α' : 'cos 2α'} = ?`, a: v, w: uniqW(v, [fracN(2 * s, h), fracN(s * c, h * h), fracN(s * s - c * c, h * h), fracN(2 * s * c, h * h), fracN(c * c - s * s, h * h), fracN(2 * c, h)]) }; }
+    return pick([{ q: 'sec x 는 어떤 함수의 역수?', a: 'cos x', w: ['sin x', 'tan x', 'cot x'] }, { q: 'csc x 는 어떤 함수의 역수?', a: 'sin x', w: ['cos x', 'tan x', 'sec x'] }, { q: 'cot x 는 어떤 함수의 역수?', a: 'tan x', w: ['sin x', 'cos x', 'csc x'] }, { q: 'sec 60° = ?', a: '2', w: ['{1|2}', '√3', '{2|√3}'] }, { q: 'cot 45° = ?', a: '1', w: ['0', '√3', '{1|√3}'] }]); },
+  tanc() { const k = pick(['e', 'l', 's', 'imp', 'out']);
+    if (k === 'e') { const a = pick([1, 2, 3]); return pick([{ q: `y = e^(${a}x) 위의 점 (0, 1) 에서 접선의 방정식은?`, a: lin10(a, 1), w: uniqW(lin10(a, 1), [lin10(1, 1), lin10(a, 0), lin10(1, a), lin10(a, -1)]) }, { q: 'y = e^x 위의 점 (1, e) 에서 접선의 방정식은?', a: 'y = ex', w: ['y = ex + 1', 'y = x + e', 'y = e(x + 1)'] }]); }
+    if (k === 'l') return pick([{ q: 'y = ln x 위의 점 (1, 0) 에서 접선의 방정식은?', a: 'y = x − 1', w: ['y = x + 1', 'y = x', 'y = −x + 1'] }, { q: 'y = ln x 위의 점 (e, 1) 에서 접선의 방정식은?', a: 'y = {1|e}x', w: ['y = ex − 1', 'y = {1|e}x + 1', 'y = x − e + 1'] }, { q: 'y = ln x 의 접선 중 기울기가 {1|2} 인 것의 접점은?', a: '(2, ln 2)', w: ['({1|2}, −ln 2)', '(e, 1)', '(1, 0)'] }]);
+    if (k === 's') return pick([{ q: 'y = sin x 위의 점 (0, 0) 에서 접선의 방정식은?', a: 'y = x', w: ['y = −x', 'y = 0', 'y = x + 1'] }, { q: 'y = cos x 위의 점 ({π|2}, 0) 에서 접선의 기울기는?', a: '−1', w: ['1', '0', '{1|2}'] }, { q: 'y = sin x 위의 점 (π, 0) 에서 접선의 방정식은?', a: 'y = −x + π', w: ['y = x − π', 'y = −x', 'y = x + π'] }]);
+    if (k === 'imp') { const t = pick([[3, 4], [4, 3], [1, 2], [2, 1], [1, 3], [3, 1]]), r = t[0] ** 2 + t[1] ** 2, ans = `${t[0] === 1 ? '' : t[0]}x + ${t[1] === 1 ? '' : t[1]}y = ${r}`; return { q: `원 x^2 + y^2 = ${r} 위의 점 (${t[0]}, ${t[1]}) 에서 접선의 방정식은?`, a: ans, w: uniqW(ans, [`${t[1] === 1 ? '' : t[1]}x + ${t[0] === 1 ? '' : t[0]}y = ${r}`, `${t[0] === 1 ? '' : t[0]}x − ${t[1] === 1 ? '' : t[1]}y = ${r}`, `${t[0] === 1 ? '' : t[0]}x + ${t[1] === 1 ? '' : t[1]}y = ${r * 2}`, `x + y = ${t[0] + t[1]}`]) }; }
+    return pick([{ q: '원점에서 곡선 y = e^x 에 그은 접선의 기울기는?', a: 'e', w: ['1', '{1|e}', 'e^2'] }, { q: '원점에서 곡선 y = ln x 에 그은 접선의 접점은?', a: '(e, 1)', w: ['(1, 0)', '(e^2, 2)', '({1|e}, −1)'] }]); },
+  rootk() { const k = pick(['cnt', 'cnt', 'max', 'ineq']);
+    if (k === 'cnt') { const f = pick(['l', 'x']); if (f === 'l') { const t = pick([['−1', '1'], ['0', '1'], ['{1|4}', '2'], ['{1|e}', '1'], ['1', '0'], ['{1|3}', '2']]); return { q: `방정식 {ln x|x} = ${t[0]} 의 서로 다른 실근의 개수는?`, a: t[1], w: uniqW(t[1], ['0', '1', '2', '3']) }; }
+      const t = pick([['−1', '0'], ['−{1|e}', '1'], ['−{1|4}', '2'], ['1', '1'], ['0', '1']]); return { q: `방정식 xe^x = ${t[0]} 의 서로 다른 실근의 개수는?`, a: t[1], w: uniqW(t[1], ['0', '1', '2', '3']) }; }
+    if (k === 'max') return pick([{ q: '함수 y = {ln x|x} 의 최댓값은?', a: '{1|e}', w: ['e', '1', '0'] }, { q: '함수 y = xe^x 의 최솟값은?', a: '−{1|e}', w: ['−e', '0', '−1'] }, { q: '함수 y = x − ln x 의 최솟값은?', a: '1', w: ['0', 'e', 'e − 1'] }, { q: '함수 y = e^x − x 의 최솟값은?', a: '1', w: ['0', 'e − 1', '−1'] }]);
+    return pick([{ q: '모든 실수 x 에서 성립하는 것은?', a: 'e^x ≥ x + 1', w: ['e^x ≤ x + 1', 'e^x ≥ x + 2', 'e^x ≤ x'] }, { q: 'x > 0 에서 늘 성립하는 것은?', a: 'ln x ≤ x − 1', w: ['ln x ≥ x − 1', 'ln x ≥ x', 'ln x ≤ x − 2'] }, { q: 'f(x) ≥ g(x) 를 보일 때 h(x) = f(x) − g(x) 의 무엇을 확인할까?', a: '최솟값 ≥ 0', w: ['최댓값 ≥ 0', '극댓값 ≤ 0', 'h(0) = 0'] }, { q: '모든 x > 0 에서 ln x ≤ kx 이려면 k 의 최솟값은?', a: '{1|e}', w: ['1', 'e', '0'] }]); },
+  pvel() { const k = pick(['poly', 'circ', 'line', 'acc']);
+    if (k === 'poly') { const a = rnd(1, 3), b = rnd(1, 3), t = rnd(1, 3), V = [2 * a * t, 3 * b * t * t]; return { q: `점 P 의 위치가 x = ${a === 1 ? '' : a}t^2, y = ${b === 1 ? '' : b}t^3 일 때 t = ${t} 에서 속도는?`, a: pt3(V), w: uniqW(pt3(V), [pt3([a * t * t, b * t ** 3]), pt3([2 * a, 6 * b * t]), pt3([V[1], V[0]]), pt3([2 * a * t, 3 * b * t])]) }; }
+    if (k === 'circ') { const r = rnd(2, 5); return { q: `점 P 의 위치가 x = ${r}cos t, y = ${r}sin t 일 때 속력은?`, a: String(r), w: uniqW(String(r), [String(r * r), String(2 * r), '1', sqStr(2 * r * r)]) }; }
+    if (k === 'line') { const t = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [1, 1, null], [1, 2, null]]), v = t[2] ? String(t[2]) : sqStr(t[0] ** 2 + t[1] ** 2); return { q: `점 P 의 위치가 x = ${t[0] === 1 ? '' : t[0]}t, y = ${t[1] === 1 ? '' : t[1]}t 일 때 속력은?`, a: v, w: uniqW(v, [String(t[0] + t[1]), String(t[0] ** 2 + t[1] ** 2), String(Math.abs(t[1] - t[0]) || 7)]) }; }
+    return pick([{ q: '점의 위치가 x = t, y = 3t − t^2 일 때 가속도는?', a: '(0, −2)', w: ['(1, 3 − 2t)', '(0, 2)', '(1, −2)'] }, { q: '직선 위 점의 위치가 x = sin t 일 때 가속도는?', a: '−sin t', w: ['cos t', '−cos t', 'sin t'] }, { q: '직선 위 점의 위치가 x = e^(2t) 일 때 t = 0 에서 가속도는?', a: '4', w: ['2', '1', 'e^2'] }, { q: '점의 위치가 x = cos t, y = sin t 일 때 가속도의 크기는?', a: '1', w: ['0', '2', '√2'] }]); },
+  intf() { const k = pick(['pow', 'inv', 'exp', 'trig', 'def']);
+    if (k === 'pow') return pick([{ q: '∫ √x dx = ?', a: '{2|3}x√x + C', w: ['{1|2√x} + C', '{3|2}x√x + C', 'x√x + C'] }, { q: '∫ {1|x^2} dx = ?', a: '−{1|x} + C', w: ['{1|x} + C', 'ln x^2 + C', '−{2|x^3} + C'] }, { q: '∫ {1|√x} dx = ?', a: '2√x + C', w: ['√x + C', '{1|2}√x + C', '−{1|2x√x} + C'] }]);
+    if (k === 'inv') { const a = rnd(2, 5); return pick([{ q: `∫ {${a}|x} dx = ?`, a: `${a} ln|x| + C`, w: [`ln|${a}x| + C`, `−{${a}|x^2} + C`, `{${a}|2}x^2 + C`] }, { q: '∫_1^(e^2) {1|x} dx = ?', a: '2', w: ['1', 'e^2', 'e'] }]); }
+    if (k === 'exp') { const a = rnd(2, 5); return pick([{ q: `∫ ${a}^x dx = ?`, a: `{${a}^x|ln ${a}} + C`, w: [`${a}^x ln ${a} + C`, `{${a}^(x + 1)|x + 1} + C`, `${a}^x + C`] }, { q: '∫_0^1 e^x dx = ?', a: 'e − 1', w: ['e', '1', 'e + 1'] }, { q: '∫ e^x dx = ?', a: 'e^x + C', w: ['xe^(x − 1) + C', '{e^(x + 1)|x + 1} + C', 'e^x ln x + C'] }]); }
+    if (k === 'trig') return pick([{ q: '∫ sin x dx = ?', a: '−cos x + C', w: ['cos x + C', 'sin x + C', '−sin x + C'] }, { q: '∫ cos x dx = ?', a: 'sin x + C', w: ['−sin x + C', 'cos x + C', '−cos x + C'] }, { q: '∫ sec^2 x dx = ?', a: 'tan x + C', w: ['sec x + C', '−tan x + C', '2sec x + C'] }]);
+    return pick([{ q: '∫_0^π sin x dx = ?', a: '2', w: ['0', '1', 'π'] }, { q: '∫_0^({π|2}) cos x dx = ?', a: '1', w: ['0', '2', '{π|2}'] }, { q: '∫_1^e {1|x} dx = ?', a: '1', w: ['e', '0', 'e − 1'] }]); },
+  area2() { const k = pick(['sin', 'two', 'exp', 'y']);
+    if (k === 'sin') return pick([{ q: 'y = sin x (0 ≤ x ≤ π) 와 x 축으로 둘러싸인 넓이는?', a: '2', w: ['1', 'π', '0'] }, { q: 'y = sin x (0 ≤ x ≤ 2π) 와 x 축으로 둘러싸인 넓이는?', a: '4', w: ['0', '2', '2π'] }, { q: 'y = cos x (0 ≤ x ≤ {π|2}) 와 두 축으로 둘러싸인 넓이는?', a: '1', w: ['2', '{π|2}', '{1|2}'] }]);
+    if (k === 'two') return pick([{ q: 'y = x 와 y = x^2 으로 둘러싸인 넓이는?', a: '{1|6}', w: ['{1|3}', '{1|2}', '{1|12}'] }, { q: 'y = √x 와 y = x 로 둘러싸인 넓이는?', a: '{1|6}', w: ['{1|3}', '{2|3}', '{1|2}'] }, { q: 'y = √x 와 y = x^2 으로 둘러싸인 넓이는?', a: '{1|3}', w: ['{1|6}', '{2|3}', '1'] }]);
+    if (k === 'exp') return pick([{ q: 'y = e^x, x 축, x = 0, x = 1 로 둘러싸인 넓이는?', a: 'e − 1', w: ['e', '1', 'e + 1'] }, { q: 'y = {1|x}, x 축, x = 1, x = e 로 둘러싸인 넓이는?', a: '1', w: ['e', 'e − 1', '{1|e}'] }, { q: 'y = {1|x}, x 축, x = 1, x = e^2 로 둘러싸인 넓이는?', a: '2', w: ['e^2', '1', 'e^2 − 1'] }]);
+    return pick([{ q: 'y = ln x, y 축, y = 0, y = 1 로 둘러싸인 넓이를 y 로 적분하면?', a: 'e − 1', w: ['1', 'e', '{1|e}'] }, { q: '두 곡선 사이의 넓이를 구할 때 적분하는 식은?', a: '(위 곡선) − (아래 곡선)', w: ['(아래 곡선) − (위 곡선)', '(위 곡선) + (아래 곡선)', '(위 곡선) × (아래 곡선)'] }]); },
+  pdist() { const k = pick(['lin', 'abs', 'plane', 'circ']);
+    if (k === 'lin') { const t = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13]]), T2 = rnd(1, 3); return { q: `점 P 의 위치가 x = ${t[0]}t, y = ${t[1]}t 일 때 t = 0 부터 ${T2} 까지 움직인 거리는?`, a: String(t[2] * T2), w: uniqW(String(t[2] * T2), [String((t[0] + t[1]) * T2), String(t[2]), String(t[2] * T2 * T2)]) }; }
+    if (k === 'abs') return pick([{ q: 'v(t) = cos t (0 ≤ t ≤ π) 일 때 위치의 변화량은?', a: '0', w: ['2', '1', 'π'] }, { q: 'v(t) = cos t (0 ≤ t ≤ π) 일 때 움직인 거리는?', a: '2', w: ['0', '1', 'π'] }, { q: 'v(t) = sin t (0 ≤ t ≤ 2π) 일 때 움직인 거리는?', a: '4', w: ['0', '2', '2π'] }, { q: 'v(t) = e^t (0 ≤ t ≤ 1) 일 때 움직인 거리는?', a: 'e − 1', w: ['e', '1', 'e + 1'] }]);
+    if (k === 'plane') return pick([{ q: '평면 위를 움직이는 점의 거리 공식은?', a: '∫ √((x′)^2 + (y′)^2) dt', w: ['∫ (x′ + y′) dt', '√(∫ x′ dt + ∫ y′ dt)', '∫ (x′)^2 + (y′)^2 dt'] }, { q: '위치의 변화량과 움직인 거리가 다른 까닭은?', a: '뒤로 간 부분이 있어서', w: ['속도가 빨라서', '가속도가 0 이라서', '시간이 길어서'] }]);
+    const r = rnd(2, 5), t = pick([['π', 1], ['2π', 2], ['{π|2}', 0.5]]), v = t[1] === 0.5 ? (r % 2 ? `{${r}|2}π` : `${r / 2 === 1 ? '' : r / 2}π`) : `${r * t[1]}π`; return { q: `x = ${r}cos t, y = ${r}sin t 로 t = 0 부터 ${t[0]} 까지 움직인 거리는?`, a: v, w: uniqW(v, [`${r}π`, `${2 * r}π`, `${r * r}π`, `${4 * r}π`, String(r)]) }; },
+  vpos() { const k = pick(['ab', 'ab3', 'div', 'len3', 'cent']);
+    if (k === 'ab' || k === 'ab3') { const d = k === 'ab' ? 2 : 3, A = Array.from({ length: d }, () => rnd(-3, 4)), B = Array.from({ length: d }, () => rnd(-3, 4)), v = B.map((x, i) => x - A[i]); return { q: `A${pt3(A)}, B${pt3(B)} 일 때 $\\overrightarrow{AB}$ 의 성분은?`, a: pt3(v), w: uniqW(pt3(v), [pt3(A.map((x, i) => x - B[i])), pt3(A.map((x, i) => x + B[i])), pt3(v.map(x => x + 1)), pt3(B)]) }; }
+    if (k === 'div') { const [m, n] = pick([[1, 2], [2, 1], [1, 1], [1, 3], [3, 1]]), A = [rnd(-2, 2) * (m + n), rnd(-2, 2) * (m + n)], B = [rnd(-2, 3) * (m + n), rnd(-2, 3) * (m + n)], P = [(m * B[0] + n * A[0]) / (m + n), (m * B[1] + n * A[1]) / (m + n)], Q = [(n * B[0] + m * A[0]) / (m + n), (n * B[1] + m * A[1]) / (m + n)];
+      return { q: `A${pt3(A)}, B${pt3(B)} 일 때 선분 AB 를 ${m} : ${n} 으로 내분하는 점 P 는?`, a: pt3(P), w: uniqW(pt3(P), [pt3(Q), pt3([(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]), pt3([B[0] - A[0], B[1] - A[1]]), pt3([P[0] + 1, P[1]])]) }; }
+    if (k === 'len3') { const t = pick([[1, 2, 2, 3], [2, 3, 6, 7], [2, 6, 9, 11], [1, 4, 8, 9], [1, 1, 1, null], [1, 2, 3, null]]), v = t[3] ? String(t[3]) : sqStr(t[0] ** 2 + t[1] ** 2 + t[2] ** 2); return { q: `공간벡터 $(${t[0]},\\ ${t[1]},\\ ${t[2]})$ 의 크기는?`, a: v, w: uniqW(v, [String(t[0] + t[1] + t[2]), String(t[0] ** 2 + t[1] ** 2 + t[2] ** 2), sqStr(t[0] ** 2 + t[1] ** 2), String(Math.max(...t.slice(0, 3)))]) }; }
+    return pick([{ q: '삼각형 ABC 의 무게중심 G 의 위치벡터는?', a: '$\\dfrac{\\vec{a} + \\vec{b} + \\vec{c}}{3}$', w: ['$\\vec{a} + \\vec{b} + \\vec{c}$', '$\\dfrac{\\vec{a} + \\vec{b} + \\vec{c}}{2}$', '$\\dfrac{\\vec{a} + \\vec{b}}{3}$'] }, { q: '선분 AB 의 중점 M 의 위치벡터는?', a: '$\\dfrac{\\vec{a} + \\vec{b}}{2}$', w: ['$\\vec{a} + \\vec{b}$', '$\\dfrac{\\vec{b} - \\vec{a}}{2}$', '$\\vec{b} - \\vec{a}$'] }, { q: '$\\overrightarrow{AB}$ 를 위치벡터로 나타내면?', a: '$\\vec{b} - \\vec{a}$', w: ['$\\vec{a} - \\vec{b}$', '$\\vec{a} + \\vec{b}$', '$\\dfrac{\\vec{a} + \\vec{b}}{2}$'] }]); },
+  plane3() { const k = pick(['nv', 'eq', 'sph', 'sph2', 'on']);
+    if (k === 'nv') { const n = [rnd(1, 4), pick([-3, -2, -1, 1, 2, 3]), pick([-2, -1, 1, 2, 3])], d = rnd(-5, 6), tm = (c, x, f) => `${f ? (c < 0 ? '−' : '') : (c < 0 ? ' − ' : ' + ')}${Math.abs(c) === 1 ? '' : Math.abs(c)}${x}`; return { q: `평면 ${tm(n[0], 'x', 1)}${tm(n[1], 'y')}${tm(n[2], 'z')} = ${N(d)} 의 법선벡터는?`, a: pt3(n), w: uniqW(pt3(n), [pt3([n[0], n[1], d]), pt3(n.map(x => -x).reverse()), pt3([n[1], n[0], n[2]]), pt3([n[0], -n[1], n[2]])]) }; }
+    if (k === 'eq') { const A = [rnd(0, 3), rnd(-2, 2), rnd(0, 3)], n = [rnd(1, 3), pick([-2, -1, 1, 2]), pick([-1, 1, 2])], d = -(n[0] * A[0] + n[1] * A[1] + n[2] * A[2]), tm = (c, x, f) => `${f ? (c < 0 ? '−' : '') : (c < 0 ? ' − ' : ' + ')}${Math.abs(c) === 1 ? '' : Math.abs(c)}${x}`, eq = dd => `${tm(n[0], 'x', 1)}${tm(n[1], 'y')}${tm(n[2], 'z')}${dd ? ` ${dd < 0 ? '−' : '+'} ${Math.abs(dd)}` : ''} = 0`;
+      return { q: `점 ${pt3(A)} 를 지나고 법선벡터가 ${pt3(n)} 인 평면의 방정식은?`, a: eq(d), w: uniqW(eq(d), [eq(-d), eq(d + 1), eq(d - 2), eq(0)]) }; }
+    if (k === 'sph') { const C = [rnd(-3, 3), rnd(-3, 3), rnd(-3, 3)], r = rnd(1, 4), sq = (c, x) => c === 0 ? `${x}^2` : `(${x} ${c > 0 ? '−' : '+'} ${Math.abs(c)})^2`, eq = (cc, rr) => `${sq(cc[0], 'x')} + ${sq(cc[1], 'y')} + ${sq(cc[2], 'z')} = ${rr}`;
+      return { q: `중심이 ${pt3(C)} 이고 반지름이 ${r} 인 구의 방정식은?`, a: eq(C, r * r), w: uniqW(eq(C, r * r), [eq(C, r), eq(C.map(x => -x), r * r), eq(C, 2 * r), eq(C.map(x => -x), r)]) }; }
+    if (k === 'sph2') { const C = pick([[1, 0, 0], [0, 2, 0], [0, 0, 3], [1, 2, 0], [2, 0, 1]]), r = rnd(1, 3), c = r * r - C[0] ** 2 - C[1] ** 2 - C[2] ** 2, lin2 = (k2, x) => k2 ? ` − ${2 * k2}${x}` : '';
+      return { q: `x^2 + y^2 + z^2${lin2(C[0], 'x')}${lin2(C[1], 'y')}${lin2(C[2], 'z')} = ${N(c)} 인 구의 중심과 반지름은?`, a: `중심 ${pt3(C)}, 반지름 ${r}`, w: uniqW(`중심 ${pt3(C)}, 반지름 ${r}`, [`중심 ${pt3(C.map(x => -x))}, 반지름 ${r}`, `중심 ${pt3(C)}, 반지름 ${r * r}`, `중심 ${pt3(C.map(x => 2 * x))}, 반지름 ${r}`, `중심 ${pt3(C.map(x => -x))}, 반지름 ${r * r}`]) }; }
+    return pick([{ q: '평면 2x − y + z = 3 위에 있는 점은?', a: '(1, 0, 1)', w: ['(1, 1, 1)', '(0, 0, 0)', '(2, 1, 1)'] }, { q: '점 A 를 지나고 법선벡터가 n 인 평면의 벡터방정식은?', a: '$(\\vec{p} - \\vec{a})\\cdot\\vec{n} = 0$', w: ['$\\vec{p} = \\vec{a} + t\\vec{n}$', '$|\\vec{p} - \\vec{a}| = |\\vec{n}|$', '$\\vec{p}\\cdot\\vec{a} = 0$'] }, { q: '중심이 C, 반지름이 r 인 구의 벡터방정식은?', a: '$|\\vec{p} - \\vec{c}| = r$', w: ['$\\vec{p} - \\vec{c} = r$', '$|\\vec{p}| + |\\vec{c}| = r$', '$\\vec{p}\\cdot\\vec{c} = r$'] }, { q: '평면 z = 2 의 법선벡터로 알맞은 것은?', a: '(0, 0, 1)', w: ['(1, 1, 0)', '(0, 0, 0)', '(2, 2, 2)'] }]); },
+  param() { if (Math.random() < 0.3) return pick([{ q: 'f(1) = 2, f′(1) = 4 일 때 f 의 역함수 g 에 대해 g′(2) = ?', a: '{1|4}', w: ['4', '{1|2}', '2'] }, { q: 'f(x) = x^3 + x 의 역함수를 g 라 할 때 g′(2) = ?', a: '{1|4}', w: ['{1|13}', '4', '13'] }, { q: 'y = ln x 를 x = e^y 의 역함수로 보고 미분하면?', a: '{1|x}', w: ['e^x', '{1|e^x}', 'x'] }, { q: 'f(0) = 1, f′(0) = 3 일 때 f 의 역함수 g 에 대해 g′(1) = ?', a: '{1|3}', w: ['3', '1', '{1|9}'] }]); return gParam0(); },
+  dot() { if (Math.random() < 0.35) { const a = [rnd(-2, 3), rnd(-2, 3), rnd(-2, 3)], b = [rnd(-2, 3), rnd(-2, 3), rnd(-2, 3)], v = a[0] * b[0] + a[1] * b[1] + a[2] * b[2], s = q => `(${q.join(',\\ ')})`; return { q: `공간벡터 $\\vec{a} = ${s(a)},\\ \\vec{b} = ${s(b)}$ 일 때 $\\vec{a}\\cdot\\vec{b}$ 는?`, a: N(v), w: uniqW(N(v), [N(a[0] * b[0] + a[1] * b[1]), N(a[0] + b[0] + a[1] + b[1] + a[2] + b[2]), N(-v), N(v + 2)]) }; } return gDot0(); },
+  vline() { if (Math.random() < 0.35) { const A = [rnd(-2, 3), rnd(-2, 3), rnd(-2, 3)], u = [pick([1, 2, 3]), pick([1, 2, -1]), pick([1, 3, -2])], tm = (v, x) => v === 0 ? x : `${x} ${v > 0 ? '−' : '+'} ${Math.abs(v)}`, f = (num, d) => d === 1 ? num : `{${num}|${N(d)}}`, eq = (P, U) => `${f(tm(P[0], 'x'), U[0])} = ${f(tm(P[1], 'y'), U[1])} = ${f(tm(P[2], 'z'), U[2])}`;
+      return { q: `점 ${pt3(A)} 를 지나고 방향벡터가 ${pt3(u)} 인 직선의 방정식은?`, a: eq(A, u), w: uniqW(eq(A, u), [eq(A.map(x => -x), u), eq(A, [u[1], u[0], u[2]]), eq(u, A.map(x => x || 1)), eq(A.map(x => -x), [u[2], u[1], u[0]])]) }; } return gVline0(); },
+});
+
 </script>
 <script src="courses/m1.js"></script>
 <script src="courses/m2.js"></script>
@@ -2610,6 +2828,7 @@ Object.assign(GEN, {
 <script src="courses/ca.js"></script>
 <script src="courses/pr.js"></script>
 <script src="courses/c2b.js"></script>
+<script src="courses/gm.js"></script>
 <script>
 /* 수학 노선도 — 화면 */
 'use strict';
@@ -2696,7 +2915,7 @@ function cardHTML(k, i) {
   const c = k.cards[i]; return `<div class="card" style="background:${c.bg || BG[i % BG.length]};--line:${k.course.color}"><div class="no">${i + 1} / ${k.cards.length}</div><h2>${md(c.t)}</h2><div class="fig">${figure(c.f)}</div><p><span>${md(c.p)}</span></p><button class="tapL" aria-label="이전 카드"></button><button class="tapR" aria-label="다음 카드"></button></div>`;
 }
 function concept(uid) {
-  const k = byUid(uid); if (!k) { go('#/'); return; }
+  const k = byUid(uid); if (!k) { go(UID_MOVE[uid] ? '#/k/' + UID_MOVE[uid] : '#/'); return; } // 없어진 옛 주소(c2b.4~6)는 기하로
   if (cur !== k) { cardI = 0; tab = 'cards'; phTab = 'card'; }
   cur = k; const c = k.course, u = k.unit, L = lineOf(c.id);
   const rec = LS.get('recent', []).filter(x => x !== uid); rec.unshift(uid); LS.set('recent', rec.slice(0, 8));

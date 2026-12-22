@@ -102,7 +102,8 @@ const LINES = [
   { id: 'al', name: '대수', color: '#8b55c9', band: 'sel', st: ['지수', '로그', '지수·로그함수', '삼각함수', '삼각함수 그래프', '사인·코사인법칙', '등차·등비수열', '수열의 합', '수학적 귀납법'] },
   { id: 'ca', name: '미적분Ⅰ', color: '#9a6a3a', band: 'sel', st: ['함수의 극한', '연속', '미분계수', '도함수', '도함수의 활용', '부정적분', '정적분', '정적분의 활용'] },
   { id: 'pr', name: '확률과 통계', color: '#e04d93', band: 'sel', st: ['중복순열', '같은 것이 있는 순열', '중복조합', '이항정리', '확률의 뜻', '조건부확률', '확률분포', '정규분포', '통계적 추정'] },
-  { id: 'c2b', name: '미적분Ⅱ · 기하', color: '#4b5a6e', band: 'sel', st: ['수열의 극한', '여러 가지 미분법', '여러 가지 적분법', '이차곡선', '공간좌표', '벡터'] },
+  { id: 'c2b', name: '미적분Ⅱ', color: '#4b5a6e', band: 'sel', st: ['수열의 극한', '미분법', '적분법'] },
+  { id: 'gm', name: '기하', color: '#b8892a', band: 'sel', st: ['이차곡선', '공간도형과 공간좌표', '벡터'] },
 ];
 /* 환승(학년을 넘어 이어지는 단원) [노선, 역번호, 노선, 역번호] */
 const XFER = [['m1', 4, 'm2', 4], ['m2', 4, 'm3', 3], ['m3', 3, 'c1', 4], ['m2', 7, 'm3', 4], ['m1', 7, 'm3', 5], ['c1', 7, 'pr', 0], ['c2', 6, 'al', 2], ['m2', 8, 'pr', 4], ['m1', 9, 'm3', 6]];
@@ -111,6 +112,23 @@ const APPS = [
   { name: '프린트 슬라이드', sub: '학습지 PDF를 문항별 화면으로', url: 'https://hongjongtt-sys.github.io/class_slides/', c: '#7a2e3b' },
   { name: '확통 방탈출', sub: 'LAPLACE 연구소', url: 'https://hongjongtt-sys.github.io/laplace-escape/', c: '#0a9fb0' },
 ];
+
+
+/* 2026-12 「미적분Ⅱ · 기하」를 두 노선으로 나누고 개념을 넣으며 바뀐 주소. 옛 주소의 기록(최근에 연 역, 게임 최고 점수)을 새 주소로 옮긴다. */
+const UID_MOVE = { 'c2b.2.2': 'c2b.2.3', 'c2b.2.3': 'c2b.2.4', 'c2b.2.4': 'c2b.2.5', 'c2b.2.5': 'c2b.2.7', 'c2b.3.1': 'c2b.3.2', 'c2b.3.2': 'c2b.3.3', 'c2b.3.3': 'c2b.3.4', 'c2b.3.4': 'c2b.3.6',
+  'c2b.4.1': 'gm.1.1', 'c2b.4.2': 'gm.1.2', 'c2b.4.3': 'gm.1.3', 'c2b.4.4': 'gm.1.4', 'c2b.5.1': 'gm.2.1', 'c2b.5.2': 'gm.2.2', 'c2b.5.3': 'gm.2.3', 'c2b.6.1': 'gm.3.1', 'c2b.6.2': 'gm.3.3', 'c2b.6.3': 'gm.3.4' };
+(function moveOldRecords() {
+  if (LS.get('uidmove1', false)) return;
+  try {
+    const old = {}; Object.keys(UID_MOVE).forEach(u => { const v = LS.get('best_' + u, null); if (v != null) old[u] = v; });
+    const rec = LS.get('recent', []);
+    if (Object.keys(old).length || rec.some(u => UID_MOVE[u])) LS.set('uidmove1_backup', { best: old, recent: rec }); // 옮기기 전 모습을 그대로 남겨 둠
+    Object.keys(UID_MOVE).forEach(u => localStorage.removeItem('mr_best_' + u)); // 같은 주소가 다른 개념이 되므로 비우고 새 주소에 다시 씀
+    Object.entries(old).forEach(([u, v]) => LS.set('best_' + UID_MOVE[u], v));
+    LS.set('recent', [...new Set(rec.map(u => UID_MOVE[u] || u))]);
+  } catch (e) {}
+  LS.set('uidmove1', true);
+})();
 
 /* 과목 데이터 저장소: courses/*.js 가 MATH.add(...)로 넣음 */
 const MATH = window.MATH = { courses: {}, add(c) { this.courses[c.id] = c; } };

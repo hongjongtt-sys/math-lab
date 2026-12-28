@@ -23,6 +23,30 @@ function stdSearch(q, n = 6) {
 }
 const stdSubjects = () => [...new Set(STD.items.map(i => i.subj))];
 const stdCons = it => (STD.cons || {})[it.ck] || [];
+/* 고려 사항은 영역마다 묶여 있어서, 이 성취기준과 이어지는 항목만 골라낸다.
+   - '용어와 기호' 항목과 영역의 어느 성취기준 낱말도 들어 있지 않은 항목(영역 공통)은 늘 보임
+   - 성취기준·이어지는 개념의 낱말이 들어 있는 항목은 그 성취기준에서만 보임 */
+const STD_KSTOP = new Set('수 있다 이해 이해하고 이해한다 활용 활용하여 문제 해결 해결할 구하고 구할 구하는 설명 설명할 설명하고 이를 그 관련된 탐구 탐구하고 탐구할 실생활 연결 연결하여 판단 판단할 판단하고 계산 계산할 다양한 상황 뜻 알고 성질 성질을 개념 원리 이용 이용하여 표현 표현할 대한 간단한 그래프 그리고 그릴 나타내고 나타낼 수행 방법 인식 인식할 유용성 사용 사용하여 공학 도구 통해 함수 방정식 관계 경우 여러 가지 정도 다룬다'.split(' '));
+const stdStrip = w => w.replace(/(으로|에서|에게|과의|와의|이다|하고|하여|한다|하는|하게|할|된|을|를|이|가|은|는|의|와|과|에|로|도|만)$/, '');
+function stdKeys(it) {
+  const t = (it.text + ' ' + it.u.map(byUid).map(k => k.name).join(' ')).replace(/[‘’'",.()·]/g, ' '), ws = t.split(/\s+/).filter(Boolean), out = new Set();
+  ws.forEach((w, i) => { const b = stdStrip(w); if (b.length >= 2 && !STD_KSTOP.has(b) && !STD_KSTOP.has(w)) out.add(b);
+    if (/의$/.test(w) && ws[i + 1]) { const n = stdStrip(ws[i + 1]); if (n) out.add(w + ' ' + n); } });
+  return [...out];
+}
+function stdConsFor(it) {
+  const all = stdCons(it); if (!all.length) return { mine: [], rest: [] };
+  const sib = STD.items.filter(i => i.ck === it.ck), K = new Map(sib.map(i => [i, stdKeys(i)])), cnt = {};
+  K.forEach(ks => ks.forEach(k => cnt[k] = (cnt[k] || 0) + 1));
+  const lim = sib.length >= 4 ? sib.length / 2 : 99, nz = x => x.replace(/\s/g, '');
+  const words = c => new Set(c.replace(/[‘’'",.()·]/g, ' ').split(/\s+/).map(stdStrip)), W = new Map();
+  const hit = (c, i) => { if (!W.has(c)) W.set(c, words(c)); const ws = W.get(c); return K.get(i).some(k => cnt[k] <= lim && (k.includes(' ') ? nz(c).includes(nz(k)) : ws.has(k))); };
+  const mine = [], rest = [];
+  const an = nz(it.area.replace(/^\(\d+\)\s*/, '')), wide = Math.max(2, sib.length / 3);
+  all.forEach(c => { const n = sib.filter(i => hit(c, i)).length; // 영역 이름이 들어 있거나 여러 성취기준에 걸치면 영역 공통
+    if (/용어와 기호|지나치게/.test(c) || hit(c, it) || !n || n >= wide || (an.length >= 2 && nz(c).includes(an))) mine.push(c); else rest.push(c); });
+  return mine.length ? { mine, rest } : { mine: all, rest: [] };
+}
 const stdLine = it => { const k = it.u.map(byUid)[0]; return k ? k.course.color : '#8a8f9c'; };
 
 /* 성취기준 한 개 */
@@ -35,7 +59,7 @@ function stdPage(code) {
     <h1>${esc(it.text)}</h1></div>
     <div class="stdgrid"><section class="panel"><h3>성취기준 해설</h3>${it.expl ? `<p>${esc(it.expl)}</p>` : '<p class="muted">이 성취기준은 따로 해설이 없어요.</p>'}
     <h3 style="margin-top:18px">이어지는 개념</h3>${it.u.length ? `<div class="recent">${it.u.map(byUid).map(k => `<button class="stn" data-u="${k.uid}"><span class="ldot" style="border-color:${k.course.color}"></span>${k.course.name} · ${esc(k.name)}</button>`).join('')}</div>` : '<p class="muted">앱에 이어진 개념이 없어요.</p>'}</section>
-    <section class="panel"><h3>성취기준 적용 시 고려 사항 <small class="muted">(${esc(it.area)} 영역 전체)</small></h3>${stdCons(it).length ? `<ul class="cons">${stdCons(it).map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : '<p class="muted">고려 사항을 찾지 못했어요.</p>'}</section></div>
+    <section class="panel"><h3>성취기준 적용 시 고려 사항</h3>${(() => { const c = stdConsFor(it); if (!c.mine.length) return '<p class="muted">고려 사항을 찾지 못했어요.</p>'; return `<ul class="cons">${c.mine.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` + (c.rest.length ? `<details class="morecons"><summary>${esc(it.area)} 영역의 다른 고려 사항 ${c.rest.length}개 보기</summary><ul class="cons">${c.rest.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''); })()}</section></div>
     <div class="nav stdnav"><button class="navbtn" data-sc="${pv ? esc(pv.code) : ''}" ${pv ? '' : 'disabled'}>← ${pv ? esc(pv.code) : ''}</button><button class="navbtn" data-sc="${nx ? esc(nx.code) : ''}" ${nx ? '' : 'disabled'}>${nx ? esc(nx.code) : ''} →</button></div>
     <p class="muted stdsrc">원문: ${esc(STD.src || STD.name)}${STD.custom ? ' (이 기기에서 바꾼 자료)' : ''}. 수식은 PDF에서 글자만 옮겨서 원문과 모양이 다를 수 있어요.</p></div>`;
   bindBar(); stdBindCommon();

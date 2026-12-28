@@ -16,7 +16,7 @@ function go(h) { if (location.hash === h) route(); else location.hash = h; }
 
 /* ---------- 상단 띠 ---------- */
 function barHTML(right) {
-  return `<div class="bar"><button class="logo" data-home><i></i>수학 노선도</button><div class="search"><input id="q" placeholder="개념 이름으로 찾기 (예: 소인수, 절댓값, 부채꼴)" autocomplete="off"><div class="results hide"></div></div><div class="chips">${right || ''}</div></div>`;
+  return `<div class="bar"><button class="logo" data-home><i></i>수학 노선도</button><div class="search"><input id="q" placeholder="개념·성취기준 찾기 (예: 부채꼴, 10공수2-01)" autocomplete="off"><div class="results hide"></div></div><div class="chips">${right || ''}</div></div>`;
 }
 function bindBar() {
   $('[data-home]').onclick = () => go('#/');
@@ -25,11 +25,13 @@ function bindBar() {
     const t = q.value.trim().replace(/\s/g, ''); if (!t) { box.classList.add('hide'); return; }
     hits = ALL.filter(k => (k.name + k.unit.name + (k.kw || '')).replace(/\s/g, '').includes(t)).slice(0, 10);
     const soon = LINES.flatMap(l => l.st.map(s => [l, s])).filter(([l, s]) => !MATH.courses[l.id] && s.replace(/\s/g, '').includes(t)).slice(0, 4);
-    box.innerHTML = hits.map((k, i) => `<button data-u="${k.uid}" class="${i === sel ? 'sel' : ''}"><span class="ldot" style="border-color:${k.course.color}"></span><span><b>${esc(k.name)}</b> <small>${k.course.name} · ${esc(k.unit.name)}</small></span></button>`).join('') + soon.map(([l, s]) => `<button disabled><span class="ldot" style="border-color:${l.color};opacity:.5"></span><span style="color:#999">${s} <small>${l.name} · 준비 중</small></span></button>`).join('') || '<div class="empty">찾는 개념이 없어요.</div>';
+    const sh = stdSearch(q.value, hits.length > 6 ? 3 : 5);
+    box.innerHTML = (hits.map((k, i) => `<button data-u="${k.uid}" class="${i === sel ? 'sel' : ''}"><span class="ldot" style="border-color:${k.course.color}"></span><span><b>${esc(k.name)}</b> <small>${k.course.name} · ${esc(k.unit.name)}</small></span></button>`).join('') + soon.map(([l, s]) => `<button disabled><span class="ldot" style="border-color:${l.color};opacity:.5"></span><span style="color:#999">${s} <small>${l.name} · 준비 중</small></span></button>`).join('') || (sh.length ? '' : '<div class="empty">찾는 개념·성취기준이 없어요.</div>')) + (sh.length ? `<div class="rhead">성취기준</div>` + sh.map(i => `<button data-s="${esc(i.code)}"><span class="scode">[${esc(i.code)}]</span><span>${esc(i.text)}</span></button>`).join('') : '');
     box.classList.remove('hide'); $$('[data-u]', box).forEach(b => b.onclick = () => { q.value = ''; box.classList.add('hide'); go('#/k/' + b.dataset.u); });
+    $$('[data-s]', box).forEach(b => b.onclick = () => { q.value = ''; box.classList.add('hide'); go('#/s/' + encodeURIComponent(b.dataset.s)); });
   };
   q.oninput = () => { sel = 0; render(); };
-  q.onkeydown = e => { if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, hits.length - 1); render(); e.preventDefault(); } else if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); render(); e.preventDefault(); } else if (e.key === 'Enter' && hits[sel]) { q.value = ''; box.classList.add('hide'); go('#/k/' + hits[sel].uid); } else if (e.key === 'Escape') { q.value = ''; box.classList.add('hide'); } };
+  q.onkeydown = e => { if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, hits.length - 1); render(); e.preventDefault(); } else if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); render(); e.preventDefault(); } else if (e.key === 'Enter' && hits[sel]) { q.value = ''; box.classList.add('hide'); go('#/k/' + hits[sel].uid); } else if (e.key === 'Enter' && !hits.length && $('[data-s]', box)) $('[data-s]', box).click(); else if (e.key === 'Escape') { q.value = ''; box.classList.add('hide'); } };
   q.onblur = () => setTimeout(() => box.classList.add('hide'), 200);
 }
 
@@ -64,12 +66,13 @@ function home() {
   const rec = LS.get('recent', []).map(byUid).filter(Boolean).slice(0, 6);
   const nC = ALL.length;
   app.innerHTML = barHTML(['all:전체', 'mid:중학교', 'com:고등 공통', 'sel:고등 선택'].map(s => { const [k, t] = s.split(':'); return `<button class="chip ${mapFilter === k ? 'on' : ''}" data-f="${k}">${t}</button>`; }).join('')) +
-    `<div class="home"><div class="hrow"><div><h1>어디로 갈까?</h1><p>과목이 노선, 단원이 역이야. 역을 누르면 그 단원의 개념 카드가 열려. (지금 ${nC}개 개념 준비됨)</p></div>
+    `<div class="home"><div class="hrow"><div><h1>어디로 갈까?</h1><p>과목이 노선, 단원이 역이야. 역을 누르면 그 단원의 개념 카드가 열려. (지금 ${nC}개 개념 준비됨)</p><button class="chip stdlink" data-stdall>성취기준·해설·고려 사항 모아 보기 →</button></div>
     <div class="legend"><span><span class="badge b-k">카</span> 카드뉴스</span><span><span class="badge b-s">설</span> 쉬운 설명</span><span><span class="badge b-x">실</span> 실험</span><span><span class="badge b-g">게</span> 게임</span><span>◯ 환승 = 이어지는 개념</span></div></div>
     <div class="mapbox">${mapSVG()}</div>
     <div class="below"><div class="panel"><h3>내 수업 도구로 바로 가기</h3><div class="apps">${APPS.map(a => `<a class="app" href="${a.url}" target="_blank" rel="noopener"><span class="dot" style="background:${a.c}"></span><div><b>${a.name}</b><small>${a.sub}</small></div></a>`).join('')}</div></div>
     <div class="panel"><h3>최근에 연 역</h3><div class="recent">${rec.length ? rec.map(k => `<button class="stn" data-u="${k.uid}"><span class="ldot" style="border-color:${k.course.color}"></span>${esc(k.name)}</button>`).join('') : '<span class="muted">아직 없어. 노선도에서 역을 눌러 봐.</span>'}</div></div></div></div>`;
   bindBar();
+  $('[data-stdall]').onclick = () => go('#/std');
   $$('[data-f]').forEach(b => b.onclick = () => { mapFilter = b.dataset.f; home(); });
   $$('#map .st').forEach(g => g.onclick = () => { const c = MATH.courses[g.dataset.line]; if (!c) { toast(lineOf(g.dataset.line).name + ' 노선은 준비 중이에요.'); return; } go('#/k/' + c.id + '.' + (+g.dataset.i + 1) + '.1'); });
   $$('[data-u]').forEach(b => b.onclick = () => go('#/k/' + b.dataset.u));
@@ -97,13 +100,14 @@ function concept(uid) {
     <div class="grid ph-${phTab}"><div class="box cardbox"><div class="tabs"><button class="tab" data-t="cards"><span class="badge b-k">카</span>카드뉴스</button><button class="tab" data-t="easy"><span class="badge b-s">설</span>쉬운 설명</button><button class="tab" data-t="game"><span class="badge b-g">게</span>게임</button></div><div class="pane"></div></div>
     <div class="box labbox lab"><div class="labhead"><h3><span class="badge b-x">실</span> 실험대 — ${esc(k.labTitle || '숫자를 움직여 봐')}</h3><div class="eq"></div></div><div class="labroot"></div>
     <div class="actions"><button class="act main" data-t2="game">▶ 게임: ${esc(k.name)} 10문제</button>${k.lab && FIG_LABS.includes(k.lab.t) ? `<a class="act" href="${APPS[0].url}" target="_blank" rel="noopener">수학 그림에서 열기 ↗</a>` : ''}<button class="act" data-print>학습지로 인쇄</button></div>
-    ${links ? `<div class="transfer">이어지는 역: ${links}</div>` : ''}</div></div></div><div class="printsheet"></div>`;
+    ${links ? `<div class="transfer">이어지는 역: ${links}</div>` : ''}</div></div></div>${stdForConcept(k.uid)}<div class="printsheet"></div>`;
   bindBar();
   $('[data-home2]').onclick = () => go('#/');
   $('[data-present]').onclick = present;
   if (k.prev) $('[data-prev]').onclick = () => go('#/k/' + k.prev.uid);
   if (k.next) $('[data-next]').onclick = () => go('#/k/' + k.next.uid);
   $$('[data-u]').forEach(b => b.onclick = () => go('#/k/' + b.dataset.u));
+  $$('.stdbox [data-sc]').forEach(b => b.onclick = () => go('#/s/' + encodeURIComponent(b.dataset.sc)));
   $$('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; pane(); });
   $('[data-t2]').onclick = () => { tab = 'game'; phTab = 'card'; $('.grid').className = 'grid ph-card'; $$('[data-ph]').forEach(x => x.classList.toggle('on', x.dataset.ph === 'card')); pane(); $('.cardbox').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   $$('[data-ph]').forEach(b => b.onclick = () => { phTab = b.dataset.ph; $('.grid').className = 'grid ph-' + phTab; $$('[data-ph]').forEach(x => x.classList.toggle('on', x === b)); });
@@ -156,9 +160,13 @@ function printSheet() {
 /* ---------- 길 찾기 ---------- */
 function route() {
   const h = location.hash || '#/';
-  if (h.indexOf('#/k/') === 0) concept(h.slice(4)); else { cur = null; home(); }
+  if (h.indexOf('#/k/') === 0) concept(h.slice(4));
+  else if (h.indexOf('#/s/') === 0) { cur = null; stdPage(decodeURIComponent(h.slice(4))); }
+  else if (h === '#/std') { cur = null; stdList(); }
+  else { cur = null; home(); }
 }
 indexAll();
+stdLoad();
 window.addEventListener('hashchange', route);
 route();
 document.body.dataset.ready = 1;

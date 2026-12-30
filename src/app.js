@@ -99,7 +99,7 @@ function concept(uid) {
     <div class="tabs" style="justify-content:center"><button class="tab ph ${phTab === 'card' ? 'on' : ''}" data-ph="card"><span class="badge b-k">카</span>카드·설명·게임</button><button class="tab ph ${phTab === 'lab' ? 'on' : ''}" data-ph="lab"><span class="badge b-x">실</span>실험</button></div>
     <div class="grid ph-${phTab}"><div class="box cardbox"><div class="tabs"><button class="tab" data-t="cards"><span class="badge b-k">카</span>카드뉴스</button><button class="tab" data-t="easy"><span class="badge b-s">설</span>쉬운 설명</button><button class="tab" data-t="game"><span class="badge b-g">게</span>게임</button></div><div class="pane"></div></div>
     <div class="box labbox lab"><div class="labhead"><h3><span class="badge b-x">실</span> 실험대 — ${esc(k.labTitle || '숫자를 움직여 봐')}</h3><div class="eq"></div></div><div class="labroot"></div>
-    <div class="actions"><button class="act main" data-t2="game">▶ 게임: ${esc(k.name)} 10문제</button>${k.lab && FIG_LABS.includes(k.lab.t) ? `<a class="act" href="${APPS[0].url}" target="_blank" rel="noopener">수학 그림에서 열기 ↗</a>` : ''}<button class="act" data-print>학습지로 인쇄</button></div>
+    <div class="actions"><button class="act main" data-t2="game">▶ 게임: ${esc(k.name)} 10문제</button>${k.lab && FIG_LABS.includes(k.lab.t) ? `<a class="act" href="${APPS[0].url}" target="_blank" rel="noopener">수학 그림에서 열기 ↗</a>` : ''}<button class="act" data-sheet>한 장 정리</button><button class="act" data-print>학습지로 인쇄</button></div>
     ${links ? `<div class="transfer">이어지는 역: ${links}</div>` : ''}</div></div></div>${stdForConcept(k.uid)}<div class="printsheet"></div>`;
   bindBar();
   $('[data-home2]').onclick = () => go('#/');
@@ -112,6 +112,7 @@ function concept(uid) {
   $('[data-t2]').onclick = () => { tab = 'game'; phTab = 'card'; $('.grid').className = 'grid ph-card'; $$('[data-ph]').forEach(x => x.classList.toggle('on', x.dataset.ph === 'card')); pane(); $('.cardbox').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   $$('[data-ph]').forEach(b => b.onclick = () => { phTab = b.dataset.ph; $('.grid').className = 'grid ph-' + phTab; $$('[data-ph]').forEach(x => x.classList.toggle('on', x === b)); });
   $('[data-print]').onclick = printSheet;
+  $('[data-sheet]').onclick = () => go('#/p/' + k.uid);
   const lr = $('.labroot');
   if (k.lab && LABS[k.lab.t]) LABS[k.lab.t](lr, k.lab, $('.labhead .eq')); else lr.innerHTML = '<p class="muted">이 개념의 실험대는 준비 중이에요.</p>';
   pane();
@@ -160,7 +161,9 @@ function printSheet() {
 /* ---------- 길 찾기 ---------- */
 function route() {
   const h = location.hash || '#/';
-  if (h.indexOf('#/k/') === 0) concept(h.slice(4));
+  document.body.classList.remove('sheetmode');
+  if (h.indexOf('#/p/') === 0) { cur = null; sheetPage(decodeURIComponent(h.slice(4))); }
+  else if (h.indexOf('#/k/') === 0) concept(h.slice(4));
   else if (h.indexOf('#/s/') === 0) { cur = null; stdPage(decodeURIComponent(h.slice(4))); }
   else if (h === '#/std') { cur = null; stdList(); }
   else { cur = null; home(); }

@@ -9,6 +9,6 @@ t = t.replace('/*JS_CORE*/', (src / 'core.js').read_text() + '\n' + (src / 'labs
 order = ['m1', 'm2', 'm3', 'c1', 'c2', 'al', 'ca', 'pr', 'c2b', 'gm']
 cs = [c for c in order if (R / 'courses' / f'{c}.js').exists()]
 t = t.replace('<!--COURSES-->', '<script src="std/2022.js"></script>\n' + '\n'.join(f'<script src="courses/{c}.js"></script>' for c in cs))
-t = t.replace('/*JS_APP*/', (src / 'std.js').read_text() + '\n' + (src / 'app.js').read_text())
+t = t.replace('/*JS_APP*/', (src / 'std.js').read_text() + '\n' + (src / 'sheet.js').read_text() + '\n' + (src / 'app.js').read_text())
 (R / 'index.html').write_text(t)
 print('index.html', len(t.encode()) // 1024, 'KB, 과목:', cs)

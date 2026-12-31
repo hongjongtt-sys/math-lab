@@ -319,6 +319,43 @@ a{color:inherit}
   .sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 
+/* ---------- 내 순서로 묶기 ---------- */
+.pack{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+.packhead h1{margin:0 0 4px;font-size:26px}.packhead p{margin:0 0 14px;color:var(--mute)}
+.packgrid{display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:start}
+.packlist,.packmain{background:#fff;border:1.5px solid var(--rule);border-radius:14px;padding:14px}
+.packlist h3,.packmain h3{margin:0 0 10px;font-size:16px}.packmain h3 small{color:var(--mute);font-weight:500;font-size:13px;margin-left:6px}
+.pk{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:1.5px solid var(--rule);background:var(--paper);border-radius:10px;padding:9px 11px;margin-bottom:6px;font-size:15px}
+.pk.on{border-color:var(--sign);background:var(--sign);color:#fff}.pk small{opacity:.7}
+.pkfile{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px}.pkfile label{cursor:pointer}
+.small{font-size:12.5px;line-height:1.5}
+.pkname{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.pkname input{flex:1;min-width:220px;font-size:18px;font-weight:700;padding:9px 12px;border:1.5px solid var(--rule);border-radius:10px}
+.pkcols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pkitems{list-style:none;margin:0;padding:0;counter-reset:pk}
+.pkitems li{display:flex;align-items:center;gap:8px;border:1.5px solid var(--rule);border-radius:10px;padding:7px 8px;margin-bottom:6px;background:#fff;counter-increment:pk}
+.pkitems li::before{content:counter(pk);min-width:22px;text-align:right;font-weight:800;color:var(--mute);font-size:13px}
+.pkitems li.empty0{color:var(--mute);justify-content:center;padding:24px}.pkitems li.empty0::before{content:none}
+.pkitems li.drag{opacity:.4}.pkitems li.over{border-color:var(--blue);background:#eef3fc}
+.pkitems .grip{cursor:grab;color:#aab;user-select:none}
+.pkitems .nm{flex:1;min-width:0;display:flex;flex-direction:column}.pkitems .nm small{color:var(--mute);font-size:12px}
+.pkitems button{border:1px solid var(--rule);background:var(--paper);border-radius:7px;width:30px;height:30px;padding:0}
+.pkitems button:disabled{opacity:.3}.pkitems .rm{color:var(--red)}
+.pkbtm{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
+.pkadd input{width:100%;font-size:15px;padding:8px 11px;border:1.5px solid var(--rule);border-radius:10px;margin-bottom:6px}
+.pkres{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.pkcourse{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}
+.pkunits{max-height:560px;overflow:auto;padding-right:4px}
+.pku{margin-bottom:10px}.pkuh{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;font-size:14px}
+.pkk{display:block;width:100%;text-align:left;border:1px solid var(--rule);background:#fff;border-radius:8px;padding:6px 10px;margin-bottom:4px;font-size:14px}
+.pkk.in{background:#eef8f0;border-color:#9fd3ad;color:#2c8446}.pkk small{color:var(--mute)}
+.packempty{display:flex;align-items:center;justify-content:center;min-height:200px;color:var(--mute)}
+.pkaddbox{display:inline-flex;gap:4px;align-items:center}.pkaddbox select{font-size:14px;padding:6px 8px;border-radius:8px;border:1.5px solid var(--rule);max-width:170px}
+@media (max-width:900px){.packgrid,.pkcols{grid-template-columns:1fr}.pkunits{max-height:none}}
+.pack .chip,.sheettools .chip{color:var(--ink);border-color:var(--rule);background:#fff;min-height:36px;padding:6px 12px;font-size:14px}
+.pack .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pack .chip:disabled{opacity:.4}
+
 </style>
 </head>
 <body>
@@ -3149,21 +3186,99 @@ function sheetHTML(k) {
 }
 /* #/p/<uid> 한 장, #/p/<과목id> 그 과목 전체(인쇄하면 책처럼) */
 function sheetPage(arg) {
-  const k = byUid(arg), c = !k && MATH.courses[arg];
-  if (!k && !c) { go('#/'); return; }
-  const ks = k ? [k] : ALL.filter(x => x.course === c);
+  const pk = arg.indexOf('pack:') === 0 && packsGet().find(x => x.id === arg.slice(5));
+  const k = !pk && byUid(arg), c = !pk && !k && MATH.courses[arg];
+  if (!pk && !k && !c) { go('#/'); return; }
+  const ks = pk ? pk.uids.map(byUid).filter(Boolean) : k ? [k] : ALL.filter(x => x.course === c);
   const crs = k ? k.course : c, done = ks.filter(x => x.sheet).length;
-  document.documentElement.style.setProperty('--line', crs.color);
+  document.documentElement.style.setProperty('--line', crs ? crs.color : '#20263a');
   document.body.classList.add('sheetmode');
-  app.innerHTML = barHTML(`<button class="chip" data-back>← ${k ? '개념으로' : '노선도'}</button>`) +
-    `<div class="sheettools"><div><b>${k ? '한 장 정리' : esc(crs.name) + ' 한 장 정리 모음'}</b><small>${k ? 'A4 한 장으로 인쇄돼요.' : `${ks.length}장 · 손으로 다듬은 정리 ${done}장, 나머지는 카드·설명에서 자동으로 모은 것`}</small></div>
-    <div class="sheetbtns">${k ? `<button class="chip" data-all>${esc(crs.name)} 전체 보기</button>` : ''}<button class="act main" data-pp>인쇄 · PDF로 저장</button></div></div>
+  const title = pk ? esc(pk.name) : k ? '한 장 정리' : esc(crs.name) + ' 한 장 정리 모음';
+  const sub = k ? 'A4 한 장으로 인쇄돼요.' : `${ks.length}장${pk ? ' · 내가 정한 순서' : ''}${done < ks.length ? ` · ${ks.length - done}장은 카드·설명에서 자동으로 모은 것` : ''}`;
+  app.innerHTML = barHTML(`<button class="chip" data-back>← ${pk ? '묶음 고치기' : k ? '개념으로' : '노선도'}</button>`) +
+    `<div class="sheettools"><div><b>${title}</b><small>${sub}</small></div>
+    <div class="sheetbtns">${k ? packAddBox(k) + `<button class="chip" data-all>${esc(crs.name)} 전체 보기</button>` : ''}${!pk ? '<button class="chip" data-packs>내 순서로 묶기</button>' : ''}<button class="act main" data-pp>인쇄 · PDF로 저장</button></div></div>
     <div class="sheets">${ks.map(sheetHTML).join('')}</div>`;
   bindBar();
-  $('[data-back]').onclick = () => go(k ? '#/k/' + k.uid : '#/');
-  if (k) $('[data-all]').onclick = () => go('#/p/' + crs.id);
+  $('[data-back]').onclick = () => go(pk ? '#/pack/' + pk.id : k ? '#/k/' + k.uid : '#/');
+  if (k) { $('[data-all]').onclick = () => go('#/p/' + crs.id); packAddBind(k); }
+  const pb = $('[data-packs]'); if (pb) pb.onclick = () => go('#/pack');
   $('[data-pp]').onclick = () => window.print();
   window.scrollTo(0, 0);
+}
+
+/* ---------- 내 순서로 묶기 (#/pack) ----------
+   교과서마다 순서·학년 배치가 달라서, 선생님이 개념을 골라 순서대로 묶어 두고 한 번에 인쇄.
+   저장: localStorage mr_packs = [{id, name, uids:[...]}] (이 기기에만), 파일로 내보내기/불러오기. */
+const packsGet = () => LS.get('packs', []);
+const packsSet = a => LS.set('packs', a);
+let packCur = null, packCourse = null;
+function packNew(name) { const a = packsGet(), p = { id: 'p' + Date.now().toString(36), name: name || '새 묶음 ' + (a.length + 1), uids: [] }; a.push(p); packsSet(a); return p; }
+function packSave(p) { const a = packsGet(), i = a.findIndex(x => x.id === p.id); if (i < 0) a.push(p); else a[i] = p; packsSet(a); }
+function packPage(id) {
+  let a = packsGet();
+  if (id) packCur = id;
+  if (!a.find(p => p.id === packCur)) packCur = a[0] ? a[0].id : null;
+  const p = a.find(x => x.id === packCur);
+  if (!packCourse) packCourse = Object.keys(MATH.courses)[0];
+  const crs = MATH.courses[packCourse];
+  document.documentElement.style.setProperty('--line', '#20263a');
+  app.innerHTML = barHTML(`<button class="chip" data-home2>← 노선도</button>`) +
+  `<div class="pack"><div class="packhead"><div><h1>내 순서로 묶기</h1><p>교과서 순서대로 개념을 담아 두면, 한 장 정리를 그 순서대로 한 번에 인쇄할 수 있어요. 학년이 달라도 한 묶음에 넣을 수 있어요.</p></div></div>
+  <div class="packgrid">
+   <aside class="packlist"><h3>내 묶음</h3>${a.map(x => `<button class="pk ${x.id === packCur ? 'on' : ''}" data-pk="${x.id}"><b>${esc(x.name)}</b><small>${x.uids.length}장</small></button>`).join('') || '<p class="muted">아직 묶음이 없어요.</p>'}
+    <button class="act" data-pnew>＋ 새 묶음</button>
+    <div class="pkfile"><button class="chip" data-pexp ${a.length ? '' : 'disabled'}>파일로 저장</button><label class="chip">파일 불러오기<input type="file" accept=".json" data-pimp hidden></label></div>
+    <p class="muted small">묶음은 이 기기에만 저장돼요. 다른 컴퓨터에서 쓰려면 파일로 저장해 옮겨 불러오세요.</p></aside>
+   ${p ? `<section class="packmain">
+    <div class="pkname"><input data-pname value="${esc(p.name)}" placeholder="묶음 이름 (예: 2027 중2 ○○출판사)"><button class="act main" data-pview ${p.uids.length ? '' : 'disabled'}>한 장 정리로 보기 · 인쇄 (${p.uids.length}장)</button></div>
+    <div class="pkcols"><div class="pkorder"><h3>순서 <small>끌어서 옮기거나 ↑↓ 를 눌러요</small></h3>
+     <ol class="pkitems">${p.uids.map((u, i) => { const k = byUid(u); return k ? `<li draggable="true" data-i="${i}"><span class="grip">⋮⋮</span><span class="ldot" style="border-color:${k.course.color}"></span><span class="nm"><b>${md(k.name)}</b><small>${k.course.name} · ${esc(k.unit.name)}</small></span><button data-up="${i}" ${i ? '' : 'disabled'}>↑</button><button data-dn="${i}" ${i < p.uids.length - 1 ? '' : 'disabled'}>↓</button><button class="rm" data-rm="${i}">✕</button></li>` : ''; }).join('') || '<li class="empty0">오른쪽에서 개념을 담아 주세요.</li>'}</ol>
+     ${p.uids.length ? `<div class="pkbtm"><button class="chip" data-pclear>모두 빼기</button><button class="chip" data-pdel>이 묶음 지우기</button></div>` : `<div class="pkbtm"><button class="chip" data-pdel>이 묶음 지우기</button></div>`}</div>
+    <div class="pkadd"><h3>개념 담기</h3><input data-pq placeholder="개념 찾기 (예: 일차함수, 피타고라스)"><div class="pkres"></div>
+     <div class="pkcourse">${Object.values(MATH.courses).map(c => `<button class="chip ${c.id === packCourse ? 'on' : ''}" data-pc="${c.id}">${c.name}</button>`).join('')}</div>
+     <div class="pkunits">${crs.units.map((u, ui) => `<div class="pku"><div class="pkuh"><b>${['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ'][ui]}. ${esc(u.name)}</b><button class="chip" data-addu="${ui}">단원째 담기</button></div>${u.ks.map(k => `<button class="pkk ${p.uids.includes(k.uid) ? 'in' : ''}" data-add="${k.uid}">${p.uids.includes(k.uid) ? '✓' : '＋'} ${md(k.name)}</button>`).join('')}</div>`).join('')}</div></div></div>
+   </section>` : `<section class="packmain packempty"><p>왼쪽의 <b>＋ 새 묶음</b>을 눌러 시작해요.</p></section>`}
+  </div></div>`;
+  bindBar();
+  $('[data-home2]').onclick = () => go('#/');
+  $$('[data-pk]').forEach(b => b.onclick = () => { packCur = b.dataset.pk; packPage(); });
+  $('[data-pnew]').onclick = () => { packCur = packNew().id; packPage(); setTimeout(() => { const i = $('[data-pname]'); if (i) { i.focus(); i.select(); } }, 0); };
+  $('[data-pexp]').onclick = () => { const b = new Blob([JSON.stringify({ app: 'math-lab', kind: 'packs', packs: packsGet() }, null, 1)], { type: 'application/json' }), l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = 'math-lab-packs.json'; l.click(); };
+  $('[data-pimp]').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { let d; try { d = JSON.parse(t); } catch (er) { toast('파일을 읽을 수 없어요.'); return; } const inn = (d.packs || []).filter(x => x && x.name && Array.isArray(x.uids)); if (!inn.length) { toast('묶음이 들어 있지 않은 파일이에요.'); return; } const cur = packsGet(); inn.forEach(x => { const same = cur.find(c => c.id === x.id); if (same) Object.assign(same, x); else cur.push({ id: x.id || 'p' + Math.random().toString(36).slice(2, 8), name: x.name, uids: x.uids }); }); packsSet(cur); toast(`묶음 ${inn.length}개를 불러왔어요.`); packPage(); }); };
+  if (!p) return;
+  const upd = () => { packSave(p); packPage(); };
+  $('[data-pname]').onchange = e => { p.name = e.target.value.trim() || p.name; upd(); };
+  $('[data-pview]').onclick = () => go('#/p/pack:' + p.id);
+  $$('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; [p.uids[i - 1], p.uids[i]] = [p.uids[i], p.uids[i - 1]]; upd(); });
+  $$('[data-dn]').forEach(b => b.onclick = () => { const i = +b.dataset.dn; [p.uids[i + 1], p.uids[i]] = [p.uids[i], p.uids[i + 1]]; upd(); });
+  $$('[data-rm]').forEach(b => b.onclick = () => { p.uids.splice(+b.dataset.rm, 1); upd(); });
+  const cl = $('[data-pclear]'); if (cl) cl.onclick = () => { if (confirm('이 묶음의 개념을 모두 뺄까요?')) { p.uids = []; upd(); } };
+  $('[data-pdel]').onclick = () => { if (confirm(`'${p.name}' 묶음을 지울까요? 되돌릴 수 없어요.`)) { packsSet(packsGet().filter(x => x.id !== p.id)); packCur = null; packPage(); } };
+  $$('[data-pc]').forEach(b => b.onclick = () => { packCourse = b.dataset.pc; packPage(); });
+  const add = u => { if (!p.uids.includes(u)) p.uids.push(u); };
+  $$('[data-add]').forEach(b => b.onclick = () => { const u = b.dataset.add; if (p.uids.includes(u)) p.uids = p.uids.filter(x => x !== u); else add(u); upd(); });
+  $$('[data-addu]').forEach(b => b.onclick = () => { crs.units[+b.dataset.addu].ks.forEach(k => add(k.uid)); upd(); });
+  const pq = $('[data-pq]'), pr = $('.pkres');
+  pq.oninput = () => { const t = pq.value.replace(/\s/g, ''); if (!t) { pr.innerHTML = ''; return; } const hs = ALL.filter(k => (k.name + k.unit.name + (k.kw || '')).replace(/\s/g, '').includes(t)).slice(0, 8); pr.innerHTML = hs.map(k => `<button class="pkk ${p.uids.includes(k.uid) ? 'in' : ''}" data-add2="${k.uid}">${p.uids.includes(k.uid) ? '✓' : '＋'} ${md(k.name)} <small>${k.course.name}</small></button>`).join('') || '<span class="muted">없어요.</span>'; $$('[data-add2]', pr).forEach(b => b.onclick = () => { add(b.dataset.add2); packSave(p); const keep = pq.value; packPage(); const q2 = $('[data-pq]'); q2.value = keep; q2.oninput(); q2.focus(); }); };
+  // 끌어서 순서 바꾸기 (컴퓨터)
+  let from = null;
+  $$('.pkitems li[draggable]').forEach(li => {
+    li.ondragstart = e => { from = +li.dataset.i; li.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; };
+    li.ondragend = () => li.classList.remove('drag');
+    li.ondragover = e => { e.preventDefault(); li.classList.add('over'); };
+    li.ondragleave = () => li.classList.remove('over');
+    li.ondrop = e => { e.preventDefault(); const to = +li.dataset.i; if (from == null || from === to) return; const [m] = p.uids.splice(from, 1); p.uids.splice(to, 0, m); from = null; upd(); };
+  });
+}
+/* 한 장 정리 화면의 '묶음에 담기' */
+function packAddBox(k) {
+  const a = packsGet(); const last = LS.get('packLast', a[0] && a[0].id);
+  return `<span class="pkaddbox"><select data-psel>${a.map(p => `<option value="${p.id}" ${p.id === last ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}<option value="__new">＋ 새 묶음</option></select><button class="chip" data-padd>묶음에 담기</button></span>`;
+}
+function packAddBind(k) {
+  const b = $('[data-padd]'); if (!b) return;
+  b.onclick = () => { const v = $('[data-psel]').value; const p = v === '__new' ? packNew() : packsGet().find(x => x.id === v); if (!p) return; if (!p.uids.includes(k.uid)) p.uids.push(k.uid); packSave(p); LS.set('packLast', p.id); toast(`'${p.name}'에 담았어요 (${p.uids.length}장).`); if (v === '__new') sheetPage(k.uid); };
 }
 
 /* 수학 노선도 — 화면 */
@@ -3234,13 +3349,14 @@ function home() {
   const rec = LS.get('recent', []).map(byUid).filter(Boolean).slice(0, 6);
   const nC = ALL.length;
   app.innerHTML = barHTML(['all:전체', 'mid:중학교', 'com:고등 공통', 'sel:고등 선택'].map(s => { const [k, t] = s.split(':'); return `<button class="chip ${mapFilter === k ? 'on' : ''}" data-f="${k}">${t}</button>`; }).join('')) +
-    `<div class="home"><div class="hrow"><div><h1>어디로 갈까?</h1><p>과목이 노선, 단원이 역이야. 역을 누르면 그 단원의 개념 카드가 열려. (지금 ${nC}개 개념 준비됨)</p><button class="chip stdlink" data-stdall>성취기준·해설·고려 사항 모아 보기 →</button></div>
+    `<div class="home"><div class="hrow"><div><h1>어디로 갈까?</h1><p>과목이 노선, 단원이 역이야. 역을 누르면 그 단원의 개념 카드가 열려. (지금 ${nC}개 개념 준비됨)</p><button class="chip stdlink" data-stdall>성취기준·해설·고려 사항 모아 보기 →</button> <button class="chip stdlink" data-packs>한 장 정리 내 순서로 묶기 →</button></div>
     <div class="legend"><span><span class="badge b-k">카</span> 카드뉴스</span><span><span class="badge b-s">설</span> 쉬운 설명</span><span><span class="badge b-x">실</span> 실험</span><span><span class="badge b-g">게</span> 게임</span><span>◯ 환승 = 이어지는 개념</span></div></div>
     <div class="mapbox">${mapSVG()}</div>
     <div class="below"><div class="panel"><h3>내 수업 도구로 바로 가기</h3><div class="apps">${APPS.map(a => `<a class="app" href="${a.url}" target="_blank" rel="noopener"><span class="dot" style="background:${a.c}"></span><div><b>${a.name}</b><small>${a.sub}</small></div></a>`).join('')}</div></div>
     <div class="panel"><h3>최근에 연 역</h3><div class="recent">${rec.length ? rec.map(k => `<button class="stn" data-u="${k.uid}"><span class="ldot" style="border-color:${k.course.color}"></span>${esc(k.name)}</button>`).join('') : '<span class="muted">아직 없어. 노선도에서 역을 눌러 봐.</span>'}</div></div></div></div>`;
   bindBar();
   $('[data-stdall]').onclick = () => go('#/std');
+  $('[data-packs]').onclick = () => go('#/pack');
   $$('[data-f]').forEach(b => b.onclick = () => { mapFilter = b.dataset.f; home(); });
   $$('#map .st').forEach(g => g.onclick = () => { const c = MATH.courses[g.dataset.line]; if (!c) { toast(lineOf(g.dataset.line).name + ' 노선은 준비 중이에요.'); return; } go('#/k/' + c.id + '.' + (+g.dataset.i + 1) + '.1'); });
   $$('[data-u]').forEach(b => b.onclick = () => go('#/k/' + b.dataset.u));
@@ -3330,7 +3446,8 @@ function printSheet() {
 function route() {
   const h = location.hash || '#/';
   document.body.classList.remove('sheetmode');
-  if (h.indexOf('#/p/') === 0) { cur = null; sheetPage(decodeURIComponent(h.slice(4))); }
+  if (h.indexOf('#/pack') === 0) { cur = null; packPage(h.slice(7)); }
+  else if (h.indexOf('#/p/') === 0) { cur = null; sheetPage(decodeURIComponent(h.slice(4))); }
   else if (h.indexOf('#/k/') === 0) concept(h.slice(4));
   else if (h.indexOf('#/s/') === 0) { cur = null; stdPage(decodeURIComponent(h.slice(4))); }
   else if (h === '#/std') { cur = null; stdList(); }

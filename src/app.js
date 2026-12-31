@@ -66,13 +66,14 @@ function home() {
   const rec = LS.get('recent', []).map(byUid).filter(Boolean).slice(0, 6);
   const nC = ALL.length;
   app.innerHTML = barHTML(['all:전체', 'mid:중학교', 'com:고등 공통', 'sel:고등 선택'].map(s => { const [k, t] = s.split(':'); return `<button class="chip ${mapFilter === k ? 'on' : ''}" data-f="${k}">${t}</button>`; }).join('')) +
-    `<div class="home"><div class="hrow"><div><h1>어디로 갈까?</h1><p>과목이 노선, 단원이 역이야. 역을 누르면 그 단원의 개념 카드가 열려. (지금 ${nC}개 개념 준비됨)</p><button class="chip stdlink" data-stdall>성취기준·해설·고려 사항 모아 보기 →</button></div>
+    `<div class="home"><div class="hrow"><div><h1>어디로 갈까?</h1><p>과목이 노선, 단원이 역이야. 역을 누르면 그 단원의 개념 카드가 열려. (지금 ${nC}개 개념 준비됨)</p><button class="chip stdlink" data-stdall>성취기준·해설·고려 사항 모아 보기 →</button> <button class="chip stdlink" data-packs>한 장 정리 내 순서로 묶기 →</button></div>
     <div class="legend"><span><span class="badge b-k">카</span> 카드뉴스</span><span><span class="badge b-s">설</span> 쉬운 설명</span><span><span class="badge b-x">실</span> 실험</span><span><span class="badge b-g">게</span> 게임</span><span>◯ 환승 = 이어지는 개념</span></div></div>
     <div class="mapbox">${mapSVG()}</div>
     <div class="below"><div class="panel"><h3>내 수업 도구로 바로 가기</h3><div class="apps">${APPS.map(a => `<a class="app" href="${a.url}" target="_blank" rel="noopener"><span class="dot" style="background:${a.c}"></span><div><b>${a.name}</b><small>${a.sub}</small></div></a>`).join('')}</div></div>
     <div class="panel"><h3>최근에 연 역</h3><div class="recent">${rec.length ? rec.map(k => `<button class="stn" data-u="${k.uid}"><span class="ldot" style="border-color:${k.course.color}"></span>${esc(k.name)}</button>`).join('') : '<span class="muted">아직 없어. 노선도에서 역을 눌러 봐.</span>'}</div></div></div></div>`;
   bindBar();
   $('[data-stdall]').onclick = () => go('#/std');
+  $('[data-packs]').onclick = () => go('#/pack');
   $$('[data-f]').forEach(b => b.onclick = () => { mapFilter = b.dataset.f; home(); });
   $$('#map .st').forEach(g => g.onclick = () => { const c = MATH.courses[g.dataset.line]; if (!c) { toast(lineOf(g.dataset.line).name + ' 노선은 준비 중이에요.'); return; } go('#/k/' + c.id + '.' + (+g.dataset.i + 1) + '.1'); });
   $$('[data-u]').forEach(b => b.onclick = () => go('#/k/' + b.dataset.u));
@@ -162,7 +163,8 @@ function printSheet() {
 function route() {
   const h = location.hash || '#/';
   document.body.classList.remove('sheetmode');
-  if (h.indexOf('#/p/') === 0) { cur = null; sheetPage(decodeURIComponent(h.slice(4))); }
+  if (h.indexOf('#/pack') === 0) { cur = null; packPage(h.slice(7)); }
+  else if (h.indexOf('#/p/') === 0) { cur = null; sheetPage(decodeURIComponent(h.slice(4))); }
   else if (h.indexOf('#/k/') === 0) concept(h.slice(4));
   else if (h.indexOf('#/s/') === 0) { cur = null; stdPage(decodeURIComponent(h.slice(4))); }
   else if (h === '#/std') { cur = null; stdList(); }
